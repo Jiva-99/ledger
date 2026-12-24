@@ -2633,7 +2633,7 @@ table.ol-table .ol-bar-btns .btn{ padding:5px 14px; }
     onAuthStateChanged, signOut
   } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
   import {
-    getFirestore, doc, setDoc, getDoc, enableIndexedDbPersistence
+    getFirestore, doc, setDoc, getDoc, getDocFromServer, runTransaction, enableIndexedDbPersistence
   } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -2674,19 +2674,34 @@ table.ol-table .ol-bar-btns .btn{ padding:5px 14px; }
       }
     },
     signOutUser(){ return signOut(auth); },
+    // V4.31 — reads ask the server, never the saved offline copy: "is the cloud
+    // newer than this device?" can only be answered by the cloud. With no
+    // connection the read fails, and the app keeps the change on the device.
     async pullMeta(uid){
-      const snap = await getDoc(doc(db, 'users', uid, 'meta', 'profiles'));
+      const snap = await getDocFromServer(doc(db, 'users', uid, 'meta', 'profiles'));
       return snap.exists() ? snap.data() : null;
     },
     async pushMeta(uid, metaObj){
       await setDoc(doc(db, 'users', uid, 'meta', 'profiles'), clean(metaObj));
     },
     async pullProfile(uid, profileId){
-      const snap = await getDoc(doc(db, 'users', uid, 'profiles', profileId));
+      const snap = await getDocFromServer(doc(db, 'users', uid, 'profiles', profileId));
       return snap.exists() ? snap.data() : null;
     },
-    async pushProfile(uid, profileId, dataObj){
-      await setDoc(doc(db, 'users', uid, 'profiles', profileId), clean(dataObj));
+    // V4.31 — the only way a profile is written. Check and write are one step (a
+    // transaction): the copy in the cloud is read, `unchanged(copy)` decides, and
+    // the write goes through only if nothing else was saved in between. Returns
+    // { written:true } or { written:false, cloud:<the copy that is there> }.
+    async pushProfileIfUnchanged(uid, profileId, dataObj, unchanged){
+      const ref = doc(db, 'users', uid, 'profiles', profileId);
+      const data = clean(dataObj);
+      return runTransaction(db, async (tx)=>{
+        const snap = await tx.get(ref);
+        const cur = snap.exists() ? snap.data() : null;
+        if(!unchanged(cur)) return { written:false, cloud:cur };
+        tx.set(ref, data);
+        return { written:true };
+      });
     }
   };
 
@@ -2877,13 +2892,23 @@ let editTimer = null;
 
 function restoreBaseline(){ restoreSig[profiles.activeId] = stateSig(state); }
 
+/* V4.31 — exchange rates, month-end rates, rate locks and the monthly liquidity
+   snapshot arrive by themselves. They are saved on the device like anything else,
+   but they are not YOUR edits: they don't start an upload and can't set off the
+   "another device's copy replaced this one" notice. They go up with your next edit. */
+let _autoSave = false;
+function saveStateAuto(){ _autoSave = true; try{ saveState(); } finally { _autoSave = false; } }
+let localEditSeq = 0;         // counts your edits this session, so an upload knows if more arrived while it ran
+
 function noteEditForRestore(){
   const id = profiles.activeId;
   const sig = stateSig(state);
   if(restoreSig[id] === undefined){ restoreSig[id] = sig; return; }
   if(restoreSig[id] === sig) return;              // only the view changed
   restoreSig[id] = sig;
-  try{ if(cloudUser) markUnsynced(id); }catch(e){}  // cleared once the push lands
+  if(_autoSave) return;
+  localEditSeq++;
+  markUnsynced(id);                               // cleared once the upload lands
   if(!editBurst || editBurst.profileId !== id) editBurst = { profileId: id, since: new Date().toISOString() };
   clearTimeout(editTimer);
   editTimer = setTimeout(flushEditPoint, RESTORE_EDIT_IDLE_MS);
@@ -2932,8 +2957,11 @@ function restoreFromPoint(index){
   if(!p) return false;
   writeRestorePoint(id, state, 'Before restoring');
   try{
-    state = mergeWithDefaults(JSON.parse(p.data));
+    const restored = mergeWithDefaults(JSON.parse(p.data));
+    clearUnreadable(id);
+    state = restored;
     restoreSig[id] = stateSig(state);            // a restore is not a new edit to keep
+    localEditSeq++; markUnsynced(id);            // ...but it is a change the cloud hasn't seen
     saveState();
     render();
     return true;
@@ -3553,7 +3581,23 @@ const THEME_KEY = 'ledgerApp_theme_v1';
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const TYPES = ['Income','Expenses','Savings'];
 const NET_WORTH_GROUPS = ['Pocket Money','Emergency Fund','Investment','Retirement Savings','Family Saving Account','Co-saving Account','Insurance Account','Other'];
-const TODAY = new Date();
+let TODAY = new Date();
+/* V4.31 — "today" used to be fixed when the page loaded, so an app left open
+   overnight (or an iPhone app resumed the next day) kept yesterday's date for new
+   records, overdue to-dos and the calendar. It now moves on: when the app comes
+   back to the front, and at midnight if it is open. */
+function rollToday(){
+  const now = new Date();
+  if(isoDate(now) === isoDate(TODAY)) return false;
+  TODAY = now;
+  try{ if(!formOpen()) render(); }catch(e){ /* not drawn yet */ }
+  return true;
+}
+function armMidnight(){
+  const n = new Date();
+  const next = new Date(n.getFullYear(), n.getMonth(), n.getDate()+1, 0, 0, 2);
+  setTimeout(()=>{ rollToday(); armMidnight(); }, Math.max(1000, next - n));
+}
 /* A scheduled entry is money out, money in, or money moved to savings. Saving is
    its own kind rather than an expense: it leaves the spendable balance, so the
    cashflow projection has to subtract it, but it is not spending and must never
@@ -3695,6 +3739,7 @@ function loadProfiles(){
 function saveProfiles(){
   try{ localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); }
   catch(e){ console.error('Failed to save profiles', e); }
+  metaDirty = true;
   scheduleCloudPush();
 }
 
@@ -3718,23 +3763,22 @@ async function switchProfile(id){
   const meta = profiles.list.find(p=>p.id===id);
   if(!meta) return;
   flushEditPoint();
+  // V4.31 — anything this profile still has to upload goes first (if the cloud can
+  // be reached; otherwise it stays marked and goes up when you come back to it).
+  clearTimeout(cloudSyncTimer);
+  if(cloudUser && hasUnsynced(profiles.activeId) && navigator.onLine !== false){ try{ await syncNow('switch'); }catch(e){} }
   profiles.activeId = id;
   saveProfiles();
-  if(cloudUser){
-    try{
-      const cloudData = await window.LedgerCloud.pullProfile(cloudUser.uid, id);
-      if(cloudData) protectBeforeReplace(id, loadState(id), cloudData);
-      state = cloudData ? mergeWithDefaults(cloudData) : loadState(id);
-    }catch(e){ console.error('Cloud pull on switch failed', e); state = loadState(id); }
-  } else {
-    state = loadState(id);
-  }
+  // The device's own copy first, then the same check as on opening: the cloud copy
+  // replaces it only if it is one this device hasn't seen.
+  state = loadState(id);
   autoSaveHandle = null;
   if(state.settings) state.settings.autoSaveEnabled = false;
   restoreBaseline();
   renderProfileSwitcher();
   render();
   refreshFxRates(false);
+  if(cloudUser) syncNow('switch');
 }
 
 function renameProfile(id, newName){
@@ -3764,12 +3808,16 @@ function renderProfileSwitcher(){
   const sel = document.getElementById('profileSelect');
   if(!sel) return;
   sel.innerHTML = profiles.list.map(p=>
-    `<option value="${p.id}" ${p.id===profiles.activeId?'selected':''}>${p.name}</option>`
+    `<option value="${p.id}" ${p.id===profiles.activeId?'selected':''}>${escHTML(p.name)}</option>`
   ).join('');
 }
 
 let profiles = loadProfiles();
-let state = loadState(profiles.activeId);
+/* V4.31 — a placeholder until INIT, at the bottom of this script. Reading the saved
+   book runs mergeWithDefaults(), which needs definitions that only exist further
+   down (the bill cycles, for one). Read here, a book with any bill threw, and the
+   app started empty with the saved copy unread. */
+let state = defaultState();
 
 function mergeWithDefaults(parsed){
   const base = defaultState();
@@ -3779,6 +3827,7 @@ function mergeWithDefaults(parsed){
     categories: {...base.categories, ...(parsed.categories||{})},
     ui: {...base.ui, ...(parsed.ui||{})}
   };
+  delete merged._sync;   // V4.31 upload stamp: belongs to the cloud copy, not the book
   // One-time migration for profiles created before "Opening Balance" existed
   if(!merged.categories.Income.includes('Opening Balance')){
     merged.categories.Income = ['Opening Balance', ...merged.categories.Income];
@@ -3990,12 +4039,56 @@ function mergeWithDefaults(parsed){
   return merged;
 }
 
+/* V4.31 — a saved copy that can't be read is left exactly where it is. Before, the
+   app carried on with an empty book and the next save wrote that over the copy.
+   Now the profile is flagged: nothing is saved over it until it is replaced on
+   purpose (cloud copy, restore point, imported backup), and a notice says so. */
+const UNREADABLE_PREFIX = 'ledgerApp_unreadable_v1_';
+let dataUnreadable = {};      // profileId -> true while its saved copy could not be read
 function loadState(profileId){
+  let raw = null;
+  try{ raw = localStorage.getItem(DATA_PREFIX + profileId); }catch(e){ raw = null; }
+  if(!raw){ delete dataUnreadable[profileId]; return defaultState(); }
+  try{
+    const st = mergeWithDefaults(JSON.parse(raw));
+    delete dataUnreadable[profileId];
+    return st;
+  }catch(e){
+    console.error('The data saved on this device could not be read. It has been left untouched.', e);
+    dataUnreadable[profileId] = true;
+    return defaultState();
+  }
+}
+/* The copy is being replaced on purpose. What was there is set aside first, so it
+   can still be downloaded from the notice's button until the next replacement. */
+function clearUnreadable(profileId){
+  if(!dataUnreadable[profileId]) return;
   try{
     const raw = localStorage.getItem(DATA_PREFIX + profileId);
-    if(!raw) return defaultState();
-    return mergeWithDefaults(JSON.parse(raw));
-  }catch(e){ console.error('Failed to load saved data, starting fresh.', e); return defaultState(); }
+    if(raw) localStorage.setItem(UNREADABLE_PREFIX + profileId, raw);
+  }catch(e){ /* no room to set it aside: the replacement still goes ahead */ }
+  delete dataUnreadable[profileId];
+}
+function unreadableBannerHTML(){
+  if(!dataUnreadable[profiles.activeId]) return '';
+  return `<div class="fx-alert cu-alert" role="alert"><b>The data saved on this device couldn't be read.</b>
+    It has been left untouched and nothing will be saved over it. ${cloudUser ? 'Your cloud copy will be used once it loads.' : 'Sign in to load your cloud copy, restore a copy in Settings › Restore points, or import a backup.'}
+    <button type="button" class="dash-link" id="unreadGet">Download the unreadable copy</button>
+    <button type="button" class="dash-link" id="unreadRestore">Open restore points</button></div>`;
+}
+function downloadUnreadable(){
+  let raw = null;
+  try{ raw = localStorage.getItem(DATA_PREFIX + profiles.activeId); }catch(e){}
+  if(!raw){ toast('Nothing to download.'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([raw], { type:'application/json' }));
+  a.download = `Ledger_unreadable_${profiles.activeId}_${isoDate(new Date())}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=> URL.revokeObjectURL(a.href), 2000);
+}
+function goToRestorePoints(){
+  goToTab('settings');
+  setTimeout(()=>{ const el = document.getElementById('set-restore'); if(el && el.scrollIntoView) el.scrollIntoView({ block:'start' }); }, 30);
 }
 
 /* V4.25 — each profile goes to the cloud as ONE Firestore document, and Firestore
@@ -4019,6 +4112,8 @@ function cloudUsageBannerHTML(){
     At 100% changes stop syncing to your other devices (they still save on this one). <button type="button" class="dash-link" id="cuAlertGo">See Settings › Data</button></div>`;
 }
 function saveState(){
+  // An unread copy is never overwritten by whatever the app started with instead.
+  if(dataUnreadable[profiles.activeId]) return;
   let str = '';
   try{ str = JSON.stringify(state); measureData(str); localStorage.setItem(DATA_PREFIX + profiles.activeId, str); }
   catch(e){ toast('Could not save — storage may be full.'); console.error(e); }
@@ -4032,14 +4127,19 @@ function saveState(){
    live collaborative editing. If the same profile is edited on
    two devices before either syncs, the later push wins.
 ========================================================= */
-let cloudUser = null;
-/* Set when a cloud read failed, or when this device has nothing worth uploading.
-   While it's on, this session will not write to the cloud at all. */
-let cloudBlocked = false; // {uid,email,name} or null when signed out
+let cloudUser = null;        // {uid,email,name} or null when signed out
 let cloudAuthChecked = false; // true once Firebase confirms sign-in state at least once (avoids a "flash" of the Sign In button right after a redirect completes)
 let cloudSignInPending = false; // true the instant the button is tapped, until the redirect navigates away
+let cloudUnavailable = false; // V4.31: Firebase never answered (blocked, or no connection on first load)
 let cloudSyncTimer = null;
-let cloudStatus = 'signed-out'; // 'signed-out' | 'pulling' | 'syncing' | 'synced' | 'error'
+let cloudStatus = 'signed-out'; // 'signed-out' | 'pulling' | 'syncing' | 'synced' | 'offline' | 'error'
+const CLOUD_STATUS_TEXT = {
+  pulling: 'Checking the cloud…',
+  syncing: 'Syncing…',
+  synced:  'Synced',
+  offline: 'Offline — changes are kept on this device',
+  error:   'Sync failed — will retry'
+};
 
 function renderCloudStatus(){
   const el = document.getElementById('cloudStatusArea');
@@ -4047,9 +4147,12 @@ function renderCloudStatus(){
   // The collapsed sidebar has no room for the status text, so a dot carries it.
   document.body.dataset.sync = !cloudAuthChecked ? 'checking' : (!cloudUser ? 'signedout' : (cloudStatus || 'synced'));
   const dot = document.getElementById('navSyncDot');
-  if(dot) dot.title = !cloudUser ? 'Not signed in to cloud sync' : ({ pulling:'Loading from cloud…', syncing:'Syncing…', synced:'Synced', error:'Sync failed — retrying' }[cloudStatus] || 'Cloud sync');
+  if(dot) dot.title = !cloudUser ? 'Not signed in to cloud sync' : (CLOUD_STATUS_TEXT[cloudStatus] || 'Cloud sync');
   if(!cloudAuthChecked){
-    el.innerHTML = `<button disabled style="opacity:0.5; cursor:default;">☁ Checking sign-in…</button>`;
+    // V4.31 — "Checking sign-in…" used to stay for ever when Firebase couldn't load.
+    el.innerHTML = cloudUnavailable
+      ? `<div class="muted" style="font-size:11px; line-height:1.4;">☁ Cloud sync unavailable.<br>Changes are saved on this device. Reload when you're online.</div>`
+      : `<button disabled style="opacity:0.5; cursor:default;">☁ Checking sign-in…</button>`;
     return;
   }
   if(!cloudUser){
@@ -4066,15 +4169,10 @@ function renderCloudStatus(){
     };
     return;
   }
-  const statusText = {
-    pulling: 'Loading from cloud…',
-    syncing: 'Syncing…',
-    synced: 'Synced',
-    error: 'Sync failed — retrying'
-  }[cloudStatus] || '';
-  const statusColor = cloudStatus==='error' ? 'var(--red)' : (cloudStatus==='synced' ? 'var(--green)' : 'var(--text-faint)');
+  const statusText = CLOUD_STATUS_TEXT[cloudStatus] || '';
+  const statusColor = cloudStatus==='error' ? 'var(--red)' : (cloudStatus==='synced' ? 'var(--green)' : (cloudStatus==='offline' ? 'var(--amber, #d9a441)' : 'var(--text-faint)'));
   el.innerHTML = `
-    <div class="muted" style="font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${cloudUser.email||''}"><span style="color:var(--green);">✓</span> ${cloudUser.name || cloudUser.email || 'Signed in'}</div>
+    <div class="muted" style="font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escHTML(cloudUser.email||'')}"><span style="color:var(--green);">✓</span> ${escHTML(cloudUser.name || cloudUser.email || 'Signed in')}</div>
     <div style="font-size:10.5px; margin:2px 0 6px 0; color:${statusColor};">${statusText}</div>
     <button id="cloudSignOutBtn">Sign out</button>
   `;
@@ -4101,27 +4199,21 @@ window.onLedgerAuthChange = async function(user){
   cloudUser = user;
   cloudAuthChecked = true;
   cloudSignInPending = false;
+  cloudUnavailable = false;
+  syncReady = false; cloudHasMeta = false; syncRetryDelay = 0;
+  clearTimeout(cloudSyncTimer); clearTimeout(syncRetryTimer);
   if(user){
     cloudStatus = 'pulling';
     renderCloudStatus();
-    try{
-      await pullFromCloudOrSeed();
-      cloudStatus = 'synced';
-    }catch(e){
-      console.error('Cloud pull failed', e);
-      cloudStatus = 'error';
-    }
-    renderProfileSwitcher();
-    render();
+    await syncNow('signin');
   } else {
     cloudStatus = 'signed-out';
   }
   renderCloudStatus();
 };
+// If Firebase hasn't answered after a while, say so instead of "Checking…" for ever.
+setTimeout(()=>{ if(!cloudAuthChecked){ cloudUnavailable = true; renderCloudStatus(); } }, 8000);
 
-/* On sign-in: if the cloud already has data, it becomes the source of truth (pulled down,
-   overwriting the local cache). If the cloud is empty — first time signing in — whatever's
-   local right now gets pushed up to seed it, so nothing already entered is lost. */
 /* A profile with no transactions, no accounts and no bills is almost certainly a
    blank slate rather than someone's real book. Uploading one over a good cloud
    copy is the single worst thing this app can do, so it never happens by itself. */
@@ -4132,88 +4224,312 @@ function stateLooksEmpty(st){
       && !(st.bills||[]).length;
 }
 
-async function pullFromCloudOrSeed(){
-  if(!cloudUser) return;
+/* =========================================================
+   V4.31 — SYNC THAT CHECKS FIRST
 
-  let cloudMeta = null;
-  try{
-    cloudMeta = await window.LedgerCloud.pullMeta(cloudUser.uid);
-  }catch(e){
-    // A failed read is NOT proof the cloud is empty. Treating it as such and
-    // seeding from local is how good data gets overwritten by a blank profile.
-    console.error('Could not read cloud data', e);
-    cloudStatus = 'error';
-    cloudBlocked = true;
-    renderCloudStatus();
-    toast("Couldn't reach your cloud data. Nothing has been uploaded — reload before making changes.");
-    return;
+   Up to V4.30 the cloud was read once, when the page loaded, and every upload
+   after that replaced the cloud copy with whatever this device held. A device
+   left open (or an iPhone app resumed days later) therefore wrote its old copy
+   over newer work from another device.
+
+   Now this device remembers a fingerprint of the cloud copy as it last saw it,
+   and every decision starts by reading the cloud:
+
+     cloud since last seen | unsynced edits here | what happens
+     ----------------------+---------------------+------------------------------
+     unchanged             | no                  | nothing
+     unchanged             | yes                 | upload this device's copy
+     changed               | no                  | take the cloud copy, quietly
+     changed               | yes                 | cloud wins; this device's copy
+                           |                     | is kept as a restore point and
+                           |                     | a notice says so
+
+   The same check runs when the app opens, when it comes back to the front or
+   back online, and as part of every upload (check + write are one transaction,
+   so two devices saving in the same second can't both win).
+
+   Fingerprints are always taken from a copy as READ from the cloud, never from
+   what was sent, so a round trip through Firestore can't make a copy look
+   different from itself. Straight after an upload, until it has been read back,
+   the upload's own stamp (_sync.id) stands in for the fingerprint.
+========================================================= */
+const SYNCBASE_PREFIX = 'ledgerApp_syncbase_v1_';
+const CONFLICT_PREFIX = 'ledgerApp_conflict_v1_';
+let syncReady = false;        // the profile list has been read from the cloud this session
+let cloudHasMeta = false;     // the cloud holds a profile list (so there's no need to send one)
+let metaDirty = false;        // the profile list changed here and hasn't been sent
+let syncBusy = false, syncQueued = false;
+let syncRetryTimer = null, syncRetryDelay = 0;
+let syncDeferTimer = null;
+let lastSyncCheck = 0;
+
+/* Keys in a fixed order, so the same book always gives the same text whatever
+   order Firestore hands its fields back in. */
+function canonJSON(v){
+  if(v === null || typeof v !== 'object') return JSON.stringify(v);
+  if(Array.isArray(v)) return '[' + v.map(canonJSON).join(',') + ']';
+  return '{' + Object.keys(v).sort().map(k=> JSON.stringify(k) + ':' + canonJSON(v[k])).join(',') + '}';
+}
+/* Fingerprint of a cloud copy. View settings (ui) are left out: which tab another
+   device was on is not a change to the book. */
+function syncSig(data){
+  if(!data) return 'none';
+  let plain;
+  try{ plain = JSON.parse(JSON.stringify(data)); }catch(e){ return 'unreadable'; }
+  delete plain.ui;
+  const str = canonJSON(plain);
+  let h1 = 5381, h2 = 0x811c9dc5;
+  for(let i=0; i<str.length; i++){
+    const c = str.charCodeAt(i);
+    h1 = ((h1 << 5) + h1 + c) | 0;
+    h2 = Math.imul(h2 ^ c, 0x01000193);
   }
+  return (h1 >>> 0).toString(36) + '.' + (h2 >>> 0).toString(36) + ':' + str.length;
+}
+function syncBaseKey(profileId){ return SYNCBASE_PREFIX + (cloudUser ? cloudUser.uid : 'none') + '_' + profileId; }
+function getSyncBase(profileId){ try{ return localStorage.getItem(syncBaseKey(profileId)); }catch(e){ return null; } }
+function setSyncBase(profileId, v){ try{ localStorage.setItem(syncBaseKey(profileId), v); }catch(e){} }
+/* Is the copy in the cloud the one this device last saw? */
+function cloudMatchesBase(cloud, base){
+  if(base === null || base === undefined) return false;
+  if(base.slice(0,2) === 't:') return !!(cloud && cloud._sync && cloud._sync.id === base.slice(2));
+  return syncSig(cloud) === base;
+}
 
-  if(cloudMeta && Array.isArray(cloudMeta.list) && cloudMeta.list.length){
-    const prevActive = profiles.activeId, prevState = state;
-    flushEditPoint();
-    profiles = cloudMeta;
-    try{ localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); }catch(e){}
-    let cloudProfileData = null;
-    try{
-      cloudProfileData = await window.LedgerCloud.pullProfile(cloudUser.uid, profiles.activeId);
-    }catch(e){
-      console.error('Could not read profile from cloud', e);
-      cloudStatus = 'error';
-      cloudBlocked = true;
-      renderCloudStatus();
-      toast("Couldn't read this profile from the cloud. Nothing has been uploaded.");
-      return;
+/* A newer cloud copy never swaps the book under a form you have open or a box you
+   are typing in. The swap waits until you close it. */
+function formOpen(){
+  const mr = document.getElementById('modalRoot');
+  if(mr && mr.innerHTML.trim()) return true;
+  const a = document.activeElement;
+  if(!a || a === document.body) return false;
+  if(a.id === 'profileSelect') return false;
+  return !!(a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+}
+function deferSyncUntilFormCloses(){
+  if(syncDeferTimer) return;
+  syncDeferTimer = setInterval(()=>{
+    if(formOpen()) return;
+    clearInterval(syncDeferTimer); syncDeferTimer = null;
+    syncNow('form-closed');
+  }, 700);
+}
+
+/* ---- the notice shown when this device's unsynced work was set aside ---- */
+function setConflictNotice(profileId){ try{ localStorage.setItem(CONFLICT_PREFIX + profileId, new Date().toISOString()); }catch(e){} }
+function clearConflictNotice(profileId){ try{ localStorage.removeItem(CONFLICT_PREFIX + profileId); }catch(e){} }
+function hasConflictNotice(profileId){ try{ return !!localStorage.getItem(CONFLICT_PREFIX + profileId); }catch(e){ return false; } }
+function conflictBannerHTML(){
+  if(!hasConflictNotice(profiles.activeId)) return '';
+  return `<div class="fx-alert cu-alert" role="alert" id="syncConflictBanner"><b>This device had changes that hadn't synced, and a newer copy from another device replaced them.</b>
+    The device's version is saved in Settings › Restore points.
+    <button type="button" class="dash-link" id="conflictRestore">Open restore points</button>
+    <button type="button" class="dash-link" id="conflictDismiss">Dismiss</button></div>`;
+}
+
+function isOfflineError(e){
+  if(navigator.onLine === false) return true;
+  const code = e && e.code, msg = String(e && e.message || '');
+  return !!(e && e.offline) || code === 'unavailable' || /offline|network/i.test(msg);
+}
+function scheduleSyncRetry(){
+  clearTimeout(syncRetryTimer);
+  syncRetryDelay = Math.min(syncRetryDelay ? syncRetryDelay * 2 : 15000, 5*60*1000);
+  syncRetryTimer = setTimeout(()=> syncNow('retry'), syncRetryDelay);
+}
+
+/* The one place the cloud is read or written. Never throws. */
+async function syncNow(why){
+  if(!cloudUser || !window.LedgerCloud) return;
+  if(syncBusy){ syncQueued = true; return; }
+  syncBusy = true;
+  lastSyncCheck = Date.now();
+  clearTimeout(syncRetryTimer);
+  const userId = cloudUser.uid;
+  try{
+    if(navigator.onLine === false) throw Object.assign(new Error('offline'), { offline:true });
+    if(!syncReady) await syncBoot(userId);
+    if(!cloudUser || cloudUser.uid !== userId) return;
+    if(metaDirty && cloudHasMeta){
+      metaDirty = false;
+      try{ await window.LedgerCloud.pushMeta(userId, profiles); }catch(e){ metaDirty = true; throw e; }
     }
-    // The cloud copy is about to replace what's on this device. If the two differ,
-    // this is the exact moment local work disappears — so keep a copy of the local
-    // one, filed under the profile it belongs to.
-    const localCopy = profiles.activeId === prevActive ? prevState : loadState(profiles.activeId);
-    if(cloudProfileData) protectBeforeReplace(profiles.activeId, localCopy, cloudProfileData);
-    state = cloudProfileData ? mergeWithDefaults(cloudProfileData) : loadState(profiles.activeId);
-    restoreBaseline();
-    try{ localStorage.setItem(DATA_PREFIX + profiles.activeId, JSON.stringify(state)); }catch(e){}
-  } else {
-    // Genuinely nothing up there yet: seed it, but only from profiles that hold
-    // something. Otherwise a fresh browser would write blanks over the account.
-    const worth = profiles.list.filter(p=> !stateLooksEmpty(loadState(p.id)));
-    if(!worth.length){
-      cloudBlocked = true;
-      cloudStatus = 'idle';
-      renderCloudStatus();
-      return;
-    }
-    await window.LedgerCloud.pushMeta(cloudUser.uid, profiles);
-    for(const p of worth){
-      await window.LedgerCloud.pushProfile(cloudUser.uid, p.id, loadState(p.id));
-    }
+    await reconcileProfile(userId);
+    syncRetryDelay = 0;
+  }catch(e){
+    if(!cloudUser || cloudUser.uid !== userId) return;
+    const off = isOfflineError(e);
+    if(!off) console.error('Cloud sync failed', e);
+    cloudStatus = off ? 'offline' : 'error';
+    scheduleSyncRetry();
+  }finally{
+    syncBusy = false;
+    renderCloudStatus();
+    if(syncQueued){ syncQueued = false; setTimeout(()=> syncNow('queued'), 0); }
   }
 }
 
-function scheduleCloudPush(){
-  if(!cloudUser) return;
-  // Belt and braces: even if something above goes wrong, an empty book is never
-  // pushed automatically over whatever is already stored.
-  if(cloudBlocked || stateLooksEmpty(state)){
-    cloudStatus = 'idle';
-    renderCloudStatus();
+/* First contact this session: the list of profiles. If the read fails, nothing is
+   assumed about the cloud (a failed read is not an empty cloud) and it is tried again. */
+async function syncBoot(userId){
+  const cloudMeta = await window.LedgerCloud.pullMeta(userId);
+  if(!cloudUser || cloudUser.uid !== userId) return;
+  if(cloudMeta && Array.isArray(cloudMeta.list) && cloudMeta.list.length){
+    cloudHasMeta = true;
+    if(!metaDirty){
+      // The cloud's list of profiles is the list. Which one is OPEN stays this
+      // device's own choice, as long as that profile still exists.
+      const keep = cloudMeta.list.some(p=> p.id === profiles.activeId);
+      const prevActive = profiles.activeId;
+      profiles = { list: cloudMeta.list, activeId: keep ? prevActive : (cloudMeta.list.some(p=> p.id === cloudMeta.activeId) ? cloudMeta.activeId : cloudMeta.list[0].id) };
+      try{ localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); }catch(e){}
+      if(profiles.activeId !== prevActive){
+        flushEditPoint();
+        state = loadState(profiles.activeId);
+        restoreBaseline();
+      }
+      renderProfileSwitcher();
+    }
+  } else {
+    // Genuinely nothing up there yet: seed it, but only from profiles that hold
+    // something. A fresh browser never writes blanks into the account.
+    const worth = profiles.list.filter(p=> !stateLooksEmpty(p.id === profiles.activeId ? state : loadState(p.id)));
+    if(worth.length){
+      await window.LedgerCloud.pushMeta(userId, profiles);
+      cloudHasMeta = true; metaDirty = false;
+      for(const p of worth){
+        if(p.id === profiles.activeId) continue;     // the open profile goes up through the normal check below
+        await window.LedgerCloud.pushProfileIfUnchanged(userId, p.id, loadState(p.id), cur=> cur === null);
+      }
+    }
+  }
+  syncReady = true;
+}
+
+function hasWorkToUpload(profileId){
+  return hasUnsynced(profileId) && !stateLooksEmpty(state) && !dataUnreadable[profileId];
+}
+
+/* The table at the top of this section, for the open profile. */
+async function reconcileProfile(userId){
+  const pid = profiles.activeId;
+  const stillHere = ()=> cloudUser && cloudUser.uid === userId && profiles.activeId === pid;
+  for(let attempt = 0; attempt < 4; attempt++){
+    const base = getSyncBase(pid);     // null: this device has never seen the cloud copy
+    let cloud, haveCloud = false;
+
+    if(hasWorkToUpload(pid) && base !== null){
+      // Unsynced edits and a known starting point: straight to the upload. The
+      // transaction reads the cloud copy and only writes if it is the one we know.
+      const up = await uploadIfUnchanged(userId, pid, cur=> cloudMatchesBase(cur, base));
+      if(!stillHere()) return;
+      if(up.written) return;
+      cloud = up.cloud; haveCloud = true;
+    }
+    if(!haveCloud){
+      cloud = await window.LedgerCloud.pullProfile(userId, pid);
+      if(!stillHere()) return;
+    }
+
+    if(!cloud){
+      // Nothing stored for this profile yet.
+      // An empty (or unreadable) book is never sent; a book with something in
+      // it is, whether or not it has edits waiting — that is how a first sign-in
+      // puts this device's data into the account.
+      if(stateLooksEmpty(state) || dataUnreadable[pid]){ setSyncBase(pid, 'none'); cloudStatus = 'synced'; return; }
+      const up = await uploadIfUnchanged(userId, pid, cur=> cur === null);
+      if(!stillHere()) return;
+      if(up.written) return;
+      continue;                        // something appeared meanwhile: look again
+    }
+
+    if(cloudMatchesBase(cloud, base)){
+      setSyncBase(pid, syncSig(cloud));          // (replaces an upload stamp with the real fingerprint)
+      if(!hasWorkToUpload(pid)){ cloudStatus = 'synced'; return; }
+      continue;                        // unchanged, and there is work to send: next pass uploads
+    }
+
+    // The cloud holds a copy this device hasn't seen.
+    if(formOpen()){ cloudStatus = 'syncing'; deferSyncUntilFormCloses(); return; }
+    adoptCloudCopy(pid, cloud, base === null);
+    cloudStatus = 'synced';
     return;
   }
+  throw new Error('The cloud copy kept changing while syncing.');
+}
+async function uploadIfUnchanged(userId, pid, unchanged){
+  const seq = localEditSeq;
+  const token = uid() + '-' + Date.now().toString(36);
+  const payload = JSON.parse(JSON.stringify(state));
+  payload._sync = { id: token, at: new Date().toISOString() };
+  cloudStatus = 'syncing'; renderCloudStatus();
+  const r = await window.LedgerCloud.pushProfileIfUnchanged(userId, pid, payload, unchanged);
+  if(!r || !r.written) return { written:false, cloud: r ? r.cloud : null };
+  // It's up. From this moment the cloud copy is ours: remember it by its stamp...
+  setSyncBase(pid, 't:' + token);
+  if(profiles.activeId === pid && localEditSeq === seq) clearUnsynced(pid);
+  // ...then by its fingerprint as the cloud returns it (which is also what tells
+  // us if a device on an older version writes over it later).
+  try{
+    const back = await window.LedgerCloud.pullProfile(userId, pid);
+    if(back && back._sync && back._sync.id === token) setSyncBase(pid, syncSig(back));
+  }catch(e){ /* the stamp stands in until the next check */ }
+  if(!cloudHasMeta){
+    try{ await window.LedgerCloud.pushMeta(userId, profiles); cloudHasMeta = true; metaDirty = false; }catch(e){ /* sent with the next sync */ }
+  }
+  if(profiles.activeId === pid && hasUnsynced(pid)){ cloudStatus = 'syncing'; scheduleCloudPush(); }
+  else cloudStatus = 'synced';
+  return { written:true };
+}
+
+/* Another device's copy replaces this one. */
+function adoptCloudCopy(pid, cloud, firstSight){
+  flushEditPoint();
+  const localEmpty = stateLooksEmpty(state);
+  const hadWork = hasWorkToUpload(pid);
+  if(!localEmpty && !dataUnreadable[pid] && (hadWork || firstSight)){
+    // Kept only if the two really differ. With unsynced edits the reason says so,
+    // and the notice goes up; a first meeting just keeps the copy quietly.
+    const kept = protectBeforeReplace(pid, state, cloud);
+    if(kept && hadWork) setConflictNotice(pid);
+  }
+  clearUnreadable(pid);
+  const keepUi = !localEmpty && state.ui ? state.ui : null;   // each device keeps its own view
+  state = mergeWithDefaults(JSON.parse(JSON.stringify(cloud)));
+  if(keepUi) state.ui = keepUi;
+  restoreBaseline();
+  try{ const str = JSON.stringify(state); measureData(str); localStorage.setItem(DATA_PREFIX + pid, str); }catch(e){}
+  setSyncBase(pid, syncSig(cloud));
+  clearUnsynced(pid);
+  renderProfileSwitcher();
+  render();
+  refreshFxRates(false);
+}
+
+/* After an edit: upload shortly, once typing has paused. Nothing is sent for a
+   change of view, or for an automatic update on its own. */
+function scheduleCloudPush(){
+  if(!cloudUser) return;
+  if(!hasWorkToUpload(profiles.activeId) && !metaDirty) return;
   clearTimeout(cloudSyncTimer);
-  cloudStatus = 'syncing';
+  cloudStatus = navigator.onLine === false ? 'offline' : 'syncing';
   renderCloudStatus();
-  cloudSyncTimer = setTimeout(async ()=>{
-    try{
-      await window.LedgerCloud.pushProfile(cloudUser.uid, profiles.activeId, state);
-      await window.LedgerCloud.pushMeta(cloudUser.uid, profiles);
-      clearUnsynced(profiles.activeId);
-      cloudStatus = 'synced';
-    }catch(e){
-      console.error('Cloud push failed', e);
-      cloudStatus = 'error';
-    }
-    renderCloudStatus();
-  }, 1500);
+  cloudSyncTimer = setTimeout(()=>{ cloudSyncTimer = null; syncNow('edit'); }, 1500);
+}
+
+/* The app is in front again (or back online): today's date may have moved on, and
+   another device may have saved since. */
+function onAppReturn(){
+  rollToday();
+  if(!cloudUser) return;
+  if(hasWorkToUpload(profiles.activeId) || !syncReady || Date.now() - lastSyncCheck > 10000) syncNow('return');
+}
+/* Put away with an upload still waiting: send it now instead of in 1.5 seconds.
+   If the page is closed before it lands, the edit stays marked on this device
+   and goes up the next time the app opens. */
+function onAppHide(){
+  flushEditPoint();
+  if(cloudUser && cloudSyncTimer && hasWorkToUpload(profiles.activeId)){ clearTimeout(cloudSyncTimer); cloudSyncTimer = null; syncNow('hide'); }
 }
 
 /* =========================================================
@@ -4590,7 +4906,7 @@ async function _lockTxRatesRun(){
       }
     }
     if(n){
-      saveState(); render();
+      saveStateAuto(); render();
       if(n > 1 && !_txLockQuiet) toast(`Locked the exchange rate on ${n} transactions, each at the rate for its date.`);
     }
     return n;
@@ -5098,6 +5414,20 @@ function render(){
   renderTab(c, tab);
   // Every figure on every tab flows through toAUD(), so the warning belongs above
   // all of them rather than tucked into the Net Worth tab where it started.
+  const cf = conflictBannerHTML();
+  if(cf){
+    c.insertAdjacentHTML('afterbegin', cf);
+    const r1 = document.getElementById('conflictRestore'), r2 = document.getElementById('conflictDismiss');
+    if(r1) r1.onclick = goToRestorePoints;
+    if(r2) r2.onclick = ()=>{ clearConflictNotice(profiles.activeId); render(); };
+  }
+  const ur = unreadableBannerHTML();
+  if(ur){
+    c.insertAdjacentHTML('afterbegin', ur);
+    const g1 = document.getElementById('unreadGet'), g2 = document.getElementById('unreadRestore');
+    if(g1) g1.onclick = downloadUnreadable;
+    if(g2) g2.onclick = goToRestorePoints;
+  }
   const cu = cloudUsageBannerHTML();
   if(cu){
     c.insertAdjacentHTML('afterbegin', cu);
@@ -5258,7 +5588,7 @@ function donutLegendHTML(type, segments, totalTracked){
           <div style="display:flex; justify-content:space-between; gap:10px; font-size:12px; padding:1px 0;">
             <span style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
               <span style="width:8px; height:8px; border-radius:2px; background:${s.color}; flex-shrink:0; display:inline-block;"></span>
-              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${s.label}</span>
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escHTML(s.label)}</span>
             </span>
             <span style="font-family:var(--mono); flex-shrink:0; width:60px; text-align:right;">${moneyWhole(s.value)}</span>
             <span class="muted" style="font-family:var(--mono); flex-shrink:0; width:42px; text-align:right;">${totalTracked>0 ? ((s.value/totalTracked)*100).toFixed(0)+'%' : '—'}</span>
@@ -5485,9 +5815,9 @@ function compactDonutHTML(type, segments, totalTracked){
       <div class="dash-donut-ring" style="background:conic-gradient(${stops});" role="img" aria-label="${type} by category"><div class="dash-donut-hole">${type.slice(0,3)}</div></div>
       <div class="dash-donut-legend">
         ${segments.map(s=>`
-          <div class="dash-leg-row" title="${s.label}: ${moneyWhole(s.value)}">
+          <div class="dash-leg-row" title="${escHTML(s.label)}: ${moneyWhole(s.value)}">
             <span class="dash-sw" style="background:${s.color};"></span>
-            <span class="dash-leg-name">${s.label}</span>
+            <span class="dash-leg-name">${escHTML(s.label)}</span>
             <span class="muted">${totalTracked>0 ? ((s.value/totalTracked)*100).toFixed(0)+'%' : '—'}</span>
           </div>`).join('')}
       </div>
@@ -5754,7 +6084,7 @@ function heatmapCardHTML(y, m, viewMode, memo){
   const mixBg = (color, pct)=> `background:color-mix(in srgb, ${color} ${pct.toFixed(0)}%, var(--surface-raised))`;
   const colLabel = k=> MONTHS[mMonth(k)] + (viewMode==='month' && mYear(k)!==y ? ' ’' + String(mYear(k)).slice(2) : '') + (k===nowK ? ' · MTD' : '');
   const cellHTML = (r, c)=>{
-    if(c.future) return `<td><div class="hm-cell future" aria-label="${r.cat}, ${colLabel(c.k)}: not yet"></div></td>`;
+    if(c.future) return `<td><div class="hm-cell future" aria-label="${escHTML(r.cat)}, ${colLabel(c.k)}: not yet"></div></td>`;
     const name = `${r.cat} · ${MONTHS[mMonth(c.k)]} ${mYear(c.k)}${c.partial?' (month to date)':''} · ${moneyWhole(c.v)}${c.n ? ' · 6-mo avg ' + moneyWhole(c.avg) : ''}`;
     let style = '', text = '·', weak = true;
     if(mode==='raw'){
@@ -5777,7 +6107,7 @@ function heatmapCardHTML(y, m, viewMode, memo){
         }
       }
     }
-    return `<td><div class="hm-cell${weak?' weak':''}${c.partial?' partial':''}${mode==='dev' && c.irregular ? ' irr' : ''}" style="${style}" title="${name}" data-hm="${r.cat}|${c.k}">${text}</div></td>`;
+    return `<td><div class="hm-cell${weak?' weak':''}${c.partial?' partial':''}${mode==='dev' && c.irregular ? ' irr' : ''}" style="${style}" title="${escHTML(name)}" data-hm="${escHTML(r.cat)}|${c.k}">${text}</div></td>`;
   };
   const scale = mode==='raw'
     ? `<span>less</span>${[8,25,42,60,78].map(p=> `<span class="sw" style="${mixBg('var(--pink)', p)}"></span>`).join('')}<span>more</span>`
@@ -5796,7 +6126,7 @@ function heatmapCardHTML(y, m, viewMode, memo){
       <div class="dash-heat-wrap">
         <table class="dash-heat">
           <thead><tr><th>Category</th>${cols.map(k=> `<th class="${k===nowK?'cur':''}">${colLabel(k)}</th>`).join('')}<th class="avg">6-mo avg</th></tr></thead>
-          <tbody>${rows.map(r=> `<tr><td title="${r.cat}">${r.cat}</td>${r.cells.map(c=> cellHTML(r,c)).join('')}<td class="avg">${r.rowAvg===null ? '—' : moneyWhole(r.rowAvg)}</td></tr>`).join('')}</tbody>
+          <tbody>${rows.map(r=> `<tr><td title="${escHTML(r.cat)}">${escHTML(r.cat)}</td>${r.cells.map(c=> cellHTML(r,c)).join('')}<td class="avg">${r.rowAvg===null ? '—' : moneyWhole(r.rowAvg)}</td></tr>`).join('')}</tbody>
         </table>
       </div>`}
     </div>`;
@@ -6076,7 +6406,7 @@ function renderDashboard(c){
               return `
               <tr>
                 <td><div class="dash-cat">
-                  <span class="dash-cat-name">${r.cat}</span>
+                  <span class="dash-cat-name">${escHTML(r.cat)}</span>
                   <span class="dash-bar"><span class="bar-fill ${barClass}" style="width:${barWidth}%"></span></span>
                   <span class="dash-pct muted">${r.p===null ? '—' : (r.p*100).toFixed(0)+'%'}</span>
                 </div></td>
@@ -6373,8 +6703,8 @@ function renderTransactions(c){
       <tr class="tx-row">
         <td class="tx-date"><span>${shortIsoDate(r.date)}</span> <span class="muted">${wd}</span></td>
         <td class="tx-type"><span class="dash-sw tx-sw ${r.type}"></span>${r.type}</td>
-        <td>${r.category}</td>
-        <td class="muted tx-details">${r.details||''}</td>
+        <td>${escHTML(r.category)}</td>
+        <td class="muted tx-details">${escHTML(r.details||'')}</td>
         <td class="num ${r.type==='Income'?'pos':(r.type==='Savings'?'tx-sav':'neg')}">
           ${r.type==='Income'?'+':'−'}${moneyCur(r.amount, cur, 2)}${showAUD ? ` <span class="muted tx-aud" title="${escHTML(txRateNote(r))}">≈${moneyWhole(txAmountAUD(r))}</span>` : ''}
         </td>
@@ -6651,7 +6981,7 @@ function renderPlanning(c){
         return `<td class="${curCls(i).trim()}"><input type="number" step="1" class="${cls}" value="${v||''}" placeholder="0" data-m="${i}" title="Actual so far: ${moneyWhole(actual)}" aria-label="${cat}, ${MONTHS[i]} budget"></td>`;
       }).join('');
       return `<tr data-cat="${cat}" data-type="${type}">
-        <td class="catname ${type} pl-cat">${cat}${isSpecial?' <span class="muted" title="Special — excluded from graphs/donuts/breakdown totals" style="font-size:11px;">☆</span>':''}</td>
+        <td class="catname ${type} pl-cat">${escHTML(cat)}${isSpecial?' <span class="muted" title="Special — excluded from graphs/donuts/breakdown totals" style="font-size:11px;">☆</span>':''}</td>
         ${cells}
         <td class="num" style="font-weight:600;">${moneyWhole(rowTotal)}</td>
       </tr>`;
@@ -7000,7 +7330,7 @@ async function backfillFxHistory(){
       try{ const r = await fetchFawazRate(monthEndISO(k)); put(k, r, r.rateDate, 'currency-api'); }
       catch(e){ errors.push(e && e.message ? e.message : String(e)); break; }
     }
-    if(n){ saveState(); if(state.ui.activeTab==='networth') render(); }
+    if(n){ saveStateAuto(); if(state.ui.activeTab==='networth') render(); }
     if(!n && errors.length) throw new Error(errors.join('; '));
     return n;
   } finally { _fxBackfillBusy = false; }
@@ -7052,7 +7382,7 @@ function openFxHistoryModal(){
 
 async function refreshFxRates(force){
   // Rates already on hand still belong to the month they were fetched in.
-  if(state.fxRates && state.fxRates.fetchedAt && recordFxSnapshot(state.fxRates, 'fetched', isoDate(new Date(state.fxRates.fetchedAt)))) saveState();
+  if(state.fxRates && state.fxRates.fetchedAt && recordFxSnapshot(state.fxRates, 'fetched', isoDate(new Date(state.fxRates.fetchedAt)))) saveStateAuto();
   backfillFxHistory().catch(()=>{});
   const stale = !state.fxRates || !state.fxRates.fetchedAt || (Date.now() - new Date(state.fxRates.fetchedAt).getTime()) > 24*60*60*1000
              || FX_CURS.some(c=> !(state.fxRates[c] > 0));   // a currency added since the last fetch
@@ -7086,7 +7416,7 @@ async function refreshFxRates(force){
       state.fxRates = Object.assign(fxPick(rates), { fetchedAt: new Date().toISOString() });
       recordFxSnapshot(state.fxRates, 'fetched');
       lockTxRates().catch(()=>{});
-      saveState();
+      saveStateAuto();
       if(state.ui.activeTab==='networth') render();
       if(force) toast('Exchange rates updated.');
       return;
@@ -7183,7 +7513,7 @@ function openAccountTargetModal(accId){
   root.innerHTML = `
     <div class="modal-backdrop" id="mb">
       <div class="modal">
-        <h2>Target — ${acc.name}</h2>
+        <h2>Target — ${escHTML(acc.name)}</h2>
         <div class="page-sub">This account is split into sub-categories in different currencies, so pick which currency this target is in — it'll compare against the account's AUD total, converted.</div>
         <div class="form-grid">
           <label class="field">Target amount <input type="number" id="atAmount" min="0" step="0.01" inputmode="decimal" value="${acc.target||''}" placeholder="e.g. 30000"></label>
@@ -7264,7 +7594,7 @@ function netWorthDonutHTML(){
           <div style="display:flex; justify-content:space-between; gap:10px; font-size:12px; padding:1px 0;">
             <span style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
               <span style="width:8px; height:8px; border-radius:2px; background:${s.color}; flex-shrink:0; display:inline-block;"></span>
-              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${s.label}</span>
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escHTML(s.label)}</span>
             </span>
             <span style="font-family:var(--mono); flex-shrink:0; width:70px; text-align:right;">${moneyWhole(s.value)}</span>
             <span class="muted" style="font-family:var(--mono); flex-shrink:0; width:42px; text-align:right;">${((s.value/total)*100).toFixed(0)}%</span>
@@ -7314,7 +7644,7 @@ function investmentDonutHTML(){
       <div class="toolbar" style="margin-bottom:12px; flex-wrap:wrap;">
         ${options.map(o=>`
           <label style="display:flex; align-items:center; gap:5px; font-size:12px;">
-            <input type="radio" name="invDonutFilter" value="${o.id}" data-invdonutfilter="${o.id}" ${filter===o.id?'checked':''}> ${o.label}
+            <input type="radio" name="invDonutFilter" value="${o.id}" data-invdonutfilter="${o.id}" ${filter===o.id?'checked':''}> ${escHTML(o.label)}
           </label>
         `).join('')}
       </div>
@@ -7327,7 +7657,7 @@ function investmentDonutHTML(){
             <div style="display:flex; justify-content:space-between; gap:10px; font-size:12px; padding:1px 0;">
               <span style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
                 <span style="width:8px; height:8px; border-radius:2px; background:${s.color}; flex-shrink:0; display:inline-block;"></span>
-                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${s.label}</span>
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escHTML(s.label)}</span>
               </span>
               <span style="font-family:var(--mono); flex-shrink:0; width:70px; text-align:right;">${moneyWhole(s.value)}</span>
               <span class="muted" style="font-family:var(--mono); flex-shrink:0; width:42px; text-align:right;">${((s.value/total)*100).toFixed(0)}%</span>
@@ -7638,7 +7968,7 @@ function renderNetWorth(c){
     const parent = `
       <tr class="nwt-acc">
         <td class="nwt-ncell"><div class="nwt-name">
-          <span class="nwt-label">${a.name}</span><span class="nwt-cur">${hasSubs?'AUD total':a.currency}</span>${nwEditing()?`<button class="icon-btn" data-renameacc="${a.id}" style="font-size:10px; padding:0 2px; color:var(--text-faint);" title="Rename">✎</button>`:''}
+          <span class="nwt-label">${escHTML(a.name)}</span><span class="nwt-cur">${hasSubs?'AUD total':a.currency}</span>${nwEditing()?`<button class="icon-btn" data-renameacc="${a.id}" style="font-size:10px; padding:0 2px; color:var(--text-faint);" title="Rename">✎</button>`:''}
           ${setup}
           ${!hasSubs ? pricedInfoHTML(a, a.currency) : ''}
         </div></td>
@@ -7659,7 +7989,7 @@ function renderNetWorth(c){
       return `
       <tr class="nwt-subrow">
         <td class="nwt-ncell"><div class="nwt-name">
-          <span class="nwt-label"><span class="muted">↳</span> ${sub.name}</span>${nwEditing()?`<button class="icon-btn" data-renamesub="${a.id}|||${sub.id}" style="font-size:9.5px; padding:0 2px; color:var(--text-faint);" title="Rename">✎</button>`:''}
+          <span class="nwt-label"><span class="muted">↳</span> ${escHTML(sub.name)}</span>${nwEditing()?`<button class="icon-btn" data-renamesub="${a.id}|||${sub.id}" style="font-size:9.5px; padding:0 2px; color:var(--text-faint);" title="Rename">✎</button>`:''}
           ${pricedInfoHTML(sub, subCur)}
         </div></td>
         ${targetCell(`${a.id}|||${sub.id}`, subBal, sub.target, subCur, true)}
@@ -7970,7 +8300,7 @@ function openSubCategoryModal(accId){
   root.innerHTML = `
     <div class="modal-backdrop" id="mb">
       <div class="modal">
-        <h2>Split ${acc.name}</h2>
+        <h2>Split ${escHTML(acc.name)}</h2>
         <div class="page-sub">Sub-categories are net-worth-only (e.g. Core / Satellite, or one per bank) — they don't connect to Transactions. Each can be in its own currency; the account's total converts everything to AUD automatically.</div>
         <div class="form-grid">
           <label class="field">Name <input type="text" id="subName" placeholder="e.g. Core, or KBank"></label>
@@ -8559,8 +8889,8 @@ function investBarChart(items, opts){
     const h = Math.max(1, Math.abs(Y(it.value) - zeroY));
     const fill = it.colour || (it.value >= 0 ? 'var(--green)' : 'var(--red)');
     return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${fill}" rx="2">
-        <title>${it.label}: ${o.fmt ? o.fmt(it.value) : it.value}</title></rect>
-      <text x="${(x+w/2).toFixed(1)}" y="${H-26}" text-anchor="middle" font-size="10" fill="var(--text-dim)">${it.label}</text>
+        <title>${escHTML(it.label)}: ${o.fmt ? o.fmt(it.value) : it.value}</title></rect>
+      <text x="${(x+w/2).toFixed(1)}" y="${H-26}" text-anchor="middle" font-size="10" fill="var(--text-dim)">${escHTML(it.label)}</text>
       <text x="${(x+w/2).toFixed(1)}" y="${H-13}" text-anchor="middle" font-size="9.5" fill="var(--text-faint)">${o.fmt ? o.fmt(it.value) : ''}</text>`;
   }).join('');
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;" role="img" aria-label="${o.aria||''}">
@@ -8609,12 +8939,12 @@ function investStackedChart(labels, series, opts){
         const y0 = Y(up+v), y1 = Y(up);
         up += v;
         cols += `<rect x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0.5,y1-y0).toFixed(1)}" fill="${sr.colour}">
-          <title>${lab} · ${sr.name}: ${o.fmt ? o.fmt(raw) : raw}${o.percent&&total>0?` (${(raw/total*100).toFixed(1)}%)`:''}</title></rect>`;
+          <title>${lab} · ${escHTML(sr.name)}: ${o.fmt ? o.fmt(raw) : raw}${o.percent&&total>0?` (${(raw/total*100).toFixed(1)}%)`:''}</title></rect>`;
       } else if(raw < 0 && !o.percent){
         const y0 = Y(down), y1 = Y(down+raw);
         down += raw;
         cols += `<rect class="stk-neg" x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0.5,y1-y0).toFixed(1)}" fill="${sr.colour}" opacity="0.55">
-          <title>${lab} · ${sr.name}: ${o.fmt ? o.fmt(raw) : raw} (sold more than bought)</title></rect>`;
+          <title>${lab} · ${escHTML(sr.name)}: ${o.fmt ? o.fmt(raw) : raw} (sold more than bought)</title></rect>`;
       }
     });
   });
@@ -8633,7 +8963,7 @@ function investStackedChart(labels, series, opts){
 
 function investLegend(series){
   return `<div class="chart-key">${series.map(sr=>
-    `<span><i style="background:${sr.colour}"></i>${sr.name}</span>`).join('')}</div>`;
+    `<span><i style="background:${sr.colour}"></i>${escHTML(sr.name)}</span>`).join('')}</div>`;
 }
 
 function renderInvestments(c){
@@ -8670,7 +9000,7 @@ function renderInvestments(c){
       </tr></thead>
       <tbody>
         ${rows.map(r=>`<tr>
-          <td><span class="inv-hname"><span class="swatch" style="background:${r.colour}"></span><b>${r.name}</b><span class="inv-hsleeve">${sleeveLabel(r.sleeve)}</span>
+          <td><span class="inv-hname"><span class="swatch" style="background:${r.colour}"></span><b>${escHTML(r.name)}</b><span class="inv-hsleeve">${sleeveLabel(r.sleeve)}</span>
             <button class="icon-btn" data-ledger="${r.key}" title="Order record: view and edit purchases and dividends" style="font-size:11px;">🕐</button></span></td>
           <td class="r">${investMoney(r.cost)}</td>
           <td class="r">${investMoney(r.value)}</td>
@@ -8743,7 +9073,7 @@ function renderInvestments(c){
       <button class="dash-link inv-reset" id="invResetBtn">Reset investment records</button>
     </div>
     ${stale.length ? `<div class="inv-stale" role="status"><b>${stale.length} holding${stale.length>1?'s have':' has'} a stale price:</b>
-      ${stale.slice(0,3).map(x=> `${x.name} (${x.days===null?'never priced':x.days+'d'})`).join(', ')}${stale.length>3?` and ${stale.length-3} more`:''}.
+      ${stale.slice(0,3).map(x=> `${escHTML(x.name)} (${x.days===null?'never priced':x.days+'d'})`).join(', ')}${stale.length>3?` and ${stale.length-3} more`:''}.
       Values, drift and your runway are all based on these — Update prices above.</div>` : ''}
 
     ${isPhone() ? invPhoneHeroHTML({ totalCost, totalValue, totalUnrealised, totalRealised, totalPnl, rows }) : `
@@ -8908,7 +9238,7 @@ function investingSectionHTML(){
 
   const rowsHTML = plan.rows.map(r=>`
     <tr data-rebrow="${r.key}">
-      <td>${r.name}${scope==='holdings' ? ` <span class="inv-hsleeve">${sleeveLabel(r.sleeve)}</span>` : ''}</td>
+      <td>${escHTML(r.name)}${scope==='holdings' ? ` <span class="inv-hsleeve">${sleeveLabel(r.sleeve)}</span>` : ''}</td>
       <td class="r">${moneyWhole(r.value)}</td>
       <td class="r">${r.currentPct.toFixed(1)}%</td>
       ${readOnlyTarget
@@ -8965,8 +9295,8 @@ function investingSectionHTML(){
   const whole = rebalancePlan('whole', 0, 'gaps');
   const sleeveBars = whole.rows.map(r=>`
     <div class="inv-sleeve-row">
-      <span class="inv-sleeve-name">${r.name}</span>
-      <span class="inv-sleeve-track" role="img" aria-label="${r.name}: ${r.currentPct.toFixed(1)}% now, target ${r.target.toFixed(0)}%">
+      <span class="inv-sleeve-name">${escHTML(r.name)}</span>
+      <span class="inv-sleeve-track" role="img" aria-label="${escHTML(r.name)}: ${r.currentPct.toFixed(1)}% now, target ${r.target.toFixed(0)}%">
         <span class="fill ${r.key||r.name}" style="width:${Math.max(0,Math.min(100,r.currentPct))}%"></span>
         <span class="mark" style="left:${Math.max(0,Math.min(100,r.target))}%"></span>
       </span>
@@ -9144,7 +9474,7 @@ function openPurchaseModal(){
           <tbody>
             ${rows.map((u,i)=>`
               <tr>
-                <td class="hold"><div class="hn">${u.unit.name || u.acc.name}</div>
+                <td class="hold"><div class="hn">${escHTML(u.unit.name || u.acc.name)}</div>
                   <div class="sub">${u.subId ? u.acc.name + ' · ' : ''}${u.currency}</div></td>
                 <td class="r"><input type="number" step="any" min="0" id="bu${i}" placeholder="—"></td>
                 <td class="r"><input type="number" step="any" min="0" id="bp${i}" placeholder="—"></td>
@@ -9242,7 +9572,7 @@ function openSaleModal(){
               const avg = hasOrderData(u.unit) && cb.units > 0 ? cb.cost/cb.units : null;
               return `
               <tr>
-                <td class="hold"><div class="hn">${u.unit.name || u.acc.name}</div>
+                <td class="hold"><div class="hn">${escHTML(u.unit.name || u.acc.name)}</div>
                   <div class="sub">${u.subId ? u.acc.name + ' · ' : ''}${u.currency} · holding ${fmtU(held)}${avg!==null ? ` · avg cost ${moneyCur(avg, u.currency, 2)}` : ''}</div></td>
                 <td class="r"><input type="number" step="any" min="0" max="${held}" id="su${i}" placeholder="—"></td>
                 <td class="r"><input type="number" step="any" min="0" id="sp${i}" placeholder="${Number(u.unit.price)}"></td>
@@ -9345,7 +9675,7 @@ function openDividendModal(){
           <tbody>
             ${rows.map((u,i)=>`
               <tr>
-                <td class="hold"><div class="hn">${u.unit.name || u.acc.name}</div>
+                <td class="hold"><div class="hn">${escHTML(u.unit.name || u.acc.name)}</div>
                   <div class="sub">${u.subId ? u.acc.name + ' · ' : ''}${u.currency}</div></td>
                 <td class="r"><input type="number" step="any" min="0" id="da${i}" placeholder="—"></td>
                 <td class="r"><input type="number" step="any" min="0" id="ds${i}" placeholder="leave blank"></td>
@@ -9421,10 +9751,10 @@ function openPriceModal(){
               return `
               <tr>
                 <td class="hold">
-                  <div class="hn">${u.unit.name || u.acc.name}</div>
+                  <div class="hn">${escHTML(u.unit.name || u.acc.name)}</div>
                   <div class="sub" id="pn${i}">${u.subId ? u.acc.name + ' · ' : ''}${cur}${u.unit.pricedAt?` · priced ${age===0?'today':age+'d ago'}`:' · never priced'}</div>
                 </td>
-                <td><input type="text" id="pt${i}" value="${u.unit.ticker||''}" placeholder="${manual ? 'manual' : (auto||'—')}" class="ticker-in" title="${manual ? 'Thai holding — type the price in; Fetch prices skips it' : (auto?`Blank uses “${auto}”, taken from the name`:'No ticker detected from the name')}"></td>
+                <td><input type="text" id="pt${i}" value="${escHTML(u.unit.ticker||'')}" placeholder="${manual ? 'manual' : (auto||'—')}" class="ticker-in" title="${manual ? 'Thai holding — type the price in; Fetch prices skips it' : (auto?`Blank uses “${auto}”, taken from the name`:'No ticker detected from the name')}"></td>
                 <td class="r"><input type="number" step="any" min="0" id="pu${i}" value="${isPriced(u.unit)?u.unit.units:''}" placeholder="—"></td>
                 <td class="r"><input type="number" step="any" min="0" id="pp${i}" value="${isPriced(u.unit)?u.unit.price:''}" placeholder="—"></td>
                 <td class="r val" id="pv${i}">${moneyCur(bal, cur)}<div class="sub" id="ps${i}">${cur!=='AUD'?'≈'+moneyWhole(toAUD(bal,cur)):''}</div></td>
@@ -9564,7 +9894,7 @@ function openAdjustModal(accId, subId){
   root.innerHTML = `
     <div class="modal-backdrop" id="mb">
       <div class="modal">
-        <h2>Adjust — ${label}</h2>
+        <h2>Adjust — ${escHTML(label)}</h2>
         <div class="page-sub">Current balance: ${moneyCur(currentBal, cur)}</div>
         <div class="form-grid">
           <label class="field">Change (use negative for withdrawal) <input type="number" id="delta" step="0.01" inputmode="decimal" placeholder="e.g. 200 or -50"></label>
@@ -9679,7 +10009,7 @@ function openOrderLedger(key){
     root.innerHTML = `
       <div class="modal-backdrop" id="olb">
         <div class="modal" style="width:680px; max-width:96vw;">
-          <h2>Order record — ${label}</h2>
+          <h2>Order record — ${escHTML(label)}</h2>
           <div class="page-sub">Every purchase, sale and dividend behind this holding's cost and return. Sales take out their cost at the average cost on the day. Click a record to edit it, then Save; the return recalculates and the balance correction is dated to the record, not to today.</div>
           <div class="row" style="margin-bottom:12px;">
             <div class="card metric"><h3>Cost basis</h3><div class="big">${moneyCur(cb.cost, cur)}</div><div class="cap">what you paid, ${cur}</div></div>
@@ -9872,7 +10202,7 @@ function openHistoryModal(accId, subId){
         <tr>
           <td class="muted">${h.date}</td>
           <td class="num ${h.delta>=0?'pos':'neg'}">${h.delta>=0?'+':''}${moneyCur(h.delta, cur)}</td>
-          <td class="muted" style="font-size:12px;">${h.note||''}</td>
+          <td class="muted" style="font-size:12px;">${escHTML(h.note||'')}</td>
           <td class="num">${moneyCur(running, cur)}</td>
           <td>
             <button class="icon-btn" style="color:var(--gold);" data-histedit="${h._idx}" title="Edit">✎</button>
@@ -9885,7 +10215,7 @@ function openHistoryModal(accId, subId){
     root.innerHTML = `
       <div class="modal-backdrop" id="mb">
         <div class="modal" style="width:540px;">
-          <h2>History — ${label}</h2>
+          <h2>History — ${escHTML(label)}</h2>
           <div class="page-sub">Newest first. "Balance" is the running total after each entry.</div>
           ${hasOrderData(unit) ? `<div class="liq-note" style="margin-bottom:10px;">This holding's cost and return come from its purchase, sale and dividend records, not from this list. Editing here changes the balance only — to correct what you paid, open the order record on the Investments tab.</div>` : ''}
           <div style="max-height:360px; overflow-y:auto;">
@@ -10228,7 +10558,7 @@ function renderBills(c){
       ${items.map(({b, idx})=>{
         return `
         <tr class="bl-row">
-          <td class="bl-name">${b.name}${b.notes?` <span class="muted bl-notes">${b.notes}</span>`:''}</td>
+          <td class="bl-name">${escHTML(b.name)}${b.notes?` <span class="muted bl-notes">${escHTML(b.notes)}</span>`:''}</td>
           <td class="num bl-amt kind-${k}">${moneyCur(b.amount, b.currency||'AUD')}</td>
           <td class="muted bl-freq">${billFreqLabel(b)}</td>
           <td class="bl-due">${dueBadge(b)}</td>
@@ -10261,7 +10591,7 @@ function renderBills(c){
       <div class="dash-kpi"><div class="k-label">To savings</div><div class="k-val" style="color:var(--blue-bright);">${moneyWhole(saveM)}</div><div class="k-sub">leaves spendable cash, not spending${toCome('saving')?` · ${toCome('saving')} still to come`:''}</div></div>
       <div class="dash-kpi"><div class="k-label">Left over</div><div class="k-val ${netM>=0?'pos':'neg'}">${moneyWhole(netM)}</div><div class="k-sub">scheduled in less out and saved</div></div>
       <div class="dash-kpi"><div class="k-label">Due in 7 days</div><div class="k-val ${week.length?'':'muted'}" style="${week.length?'color:var(--amber);':''}">${week.length ? `${week.length} · ${moneyWhole(weekSum)}` : 'Nothing'}</div>
-        <div class="k-sub">${week.length ? week.slice(0,2).map(x=> `${x.b.name} ${shortIsoDate(x.d)}`).join(' · ') : 'money out, next 7 days'}</div></div>
+        <div class="k-sub">${week.length ? week.slice(0,2).map(x=> `${escHTML(x.b.name)} ${shortIsoDate(x.d)}`).join(' · ') : 'money out, next 7 days'}</div></div>
     </div>
 
     ${state.bills.length===0 ? `<div class="empty-state"><div class="glyph">·</div>Nothing scheduled yet. Add a bill, your salary, or a monthly transfer to savings.</div>` : `
@@ -10280,7 +10610,7 @@ function renderBills(c){
           <div class="bl-soon-row${x.late?' late':''}">
             <span class="bl-soon-date muted">${x.late ? 'late' : shortIsoDate(x.d)}</span>
             <span class="dash-sw bl-sw kind-${x.b.kind}"></span>
-            <span class="bl-soon-name">${x.b.name}</span>
+            <span class="bl-soon-name">${escHTML(x.b.name)}</span>
             <span class="num-font ${kindCls(x.b.kind)}">${x.b.kind==='income'?'+':'−'}${moneyCur(x.b.amount, x.b.currency||'AUD')}</span>
           </div>`).join('') : `<div class="muted" style="font-size:12px;">Nothing dated in the next 21 days.</div>`}
         <div class="muted bl-soon-foot">Entries linked to Transactions drop off once the payment shows up. The Calendar shows these against your cash.</div>
@@ -11819,7 +12149,7 @@ function renderSettings(c){
     ['appearance','Appearance'], ['general','General'], ['categories','Categories'], ['profiles','Profiles'], ['data','Data'],
     ['liquidity','Liquidity limits'], ['autosave','Auto-save to Excel'], ['restore','Restore points']
   ];
-  const sw = (on, label, attr, disabled, title)=> `<button type="button" class="set-switch ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${label}" ${attr} ${disabled?'disabled':''} ${title?`title="${title}"`:''}><span></span></button>`;
+  const sw = (on, label, attr, disabled, title)=> `<button type="button" class="set-switch ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${escHTML(label)}" ${attr} ${disabled?'disabled':''} ${title?`title="${title}"`:''}><span></span></button>`;
   const na = '<span class="set-na" aria-hidden="true">—</span>';
   const catRows = TYPES.map(t=>{
     const list = state.categories[t];
@@ -11833,10 +12163,10 @@ function renderSettings(c){
         const isInv = t==='Savings' && isInvestingCategory(cat);
         return `
         <tr class="set-cat-row">
-          <td class="set-cat-name">${cat}</td>
-          <td class="c">${t==='Expenses' ? sw(isEss, `Essential: ${cat}`, `data-toggleessential="${cat}"`) : na}</td>
+          <td class="set-cat-name">${escHTML(cat)}</td>
+          <td class="c">${t==='Expenses' ? sw(isEss, `Essential: ${cat}`, `data-toggleessential="${escHTML(cat)}"`) : na}</td>
           <td class="c">${t==='Savings' ? sw(isInv, `Investing: ${cat}`, `data-toggleinvesting="${cat}"`) : na}</td>
-          <td class="c">${sw(isSpecial, `Special: ${cat}`, `data-togglespecial="${key}"`)}</td>
+          <td class="c">${sw(isSpecial, `Special: ${cat}`, `data-togglespecial="${escHTML(key)}"`)}</td>
           <td class="c">${isSpecial ? sw(offBal, `Off balance: ${cat}`, `data-togglebalance="${key}"`) : sw(false, `Off balance: ${cat}`, '', true, 'Only for Special categories')}</td>
           <td class="r"><div class="set-cat-actions">
             <button class="icon-btn" data-moveup="${key}" title="Move up" ${idx===0?'disabled':''}>↑</button>
@@ -11926,7 +12256,7 @@ function renderSettings(c){
               <tbody>
                 ${profiles.list.map(p=>`
                   <tr>
-                    <td>${p.name}${p.id===profiles.activeId ? ' <span class="pill Savings" style="margin-left:6px;">Active</span>' : ''}</td>
+                    <td>${escHTML(p.name)}${p.id===profiles.activeId ? ' <span class="pill Savings" style="margin-left:6px;">Active</span>' : ''}</td>
                     <td class="r"><div class="set-cat-actions">
                       ${p.id===profiles.activeId ? '' : `<button class="btn secondary set-sm" data-switchprofile="${p.id}">Switch to</button>`}
                       <button class="icon-btn" style="color:var(--gold);" data-renameprofile="${p.id}" title="Rename">✎</button>
@@ -12715,7 +13045,7 @@ function captureSnapshot(force){
   if(idx >= 0) L.snapshots[idx] = snap; else L.snapshots.push(snap);
   L.snapshots.sort((a,b)=> a.month < b.month ? -1 : 1);
   if(L.snapshots.length > SNAPSHOT_CAP) L.snapshots = L.snapshots.slice(-SNAPSHOT_CAP);
-  saveState();
+  if(force) saveState(); else saveStateAuto();   // the monthly snapshot takes itself; "capture now" is yours
   return true;
 }
 
@@ -12790,7 +13120,7 @@ function renderLiquidity(c){
 
   const notice = [];
   if(!sp.essCount) notice.push('No categories are marked essential yet, so the essentials-only runway is empty. Tick them in Settings → Categories.');
-  if(lad.untagged.length) notice.push(`${lad.untagged.length} account${lad.untagged.length>1?'s have':' has'} no cash speed set and ${lad.untagged.length>1?'are':'is'} being counted as “this month”: ${lad.untagged.join(', ')}. Set them on the Net Worth tab.`);
+  if(lad.untagged.length) notice.push(`${lad.untagged.length} account${lad.untagged.length>1?'s have':' has'} no cash speed set and ${lad.untagged.length>1?'are':'is'} being counted as “this month”: ${escHTML(lad.untagged.join(', '))}. Set them on the Net Worth tab.`);
 
   const max = Math.max(lad.net, 1);
   const rung = (label, val, cls)=> `
@@ -12840,7 +13170,7 @@ function renderLiquidity(c){
 
     <div class="liq-status ${flagged.some(r=>r.st==='breach')?'breach':(flagged.length?'close':'pass')}" role="status">
       <span class="liq-status-main">${passing} of ${rules.length} rules hold</span>
-      ${flagged.map(r=> `<span class="pill ${r.st}">${r.st==='breach'?'Breach':'Close'}</span><span class="liq-status-rule">${r.label}</span>`).join('')}
+      ${flagged.map(r=> `<span class="pill ${r.st}">${r.st==='breach'?'Breach':'Close'}</span><span class="liq-status-rule">${escHTML(r.label)}</span>`).join('')}
       <span class="spacer"></span>
       <span class="muted">${sp.label}</span>
     </div>
@@ -12914,7 +13244,7 @@ function renderLiquidity(c){
             <td class="ls">${limitPill(fixedPct, L.limits.fixedPct, false)}</td>
           </tr>
           <tr>
-            <td>No single holding over ${L.limits.concPct}% of reachable cash <span class="muted" style="font-size:11px;">(${conc.name})</span></td>
+            <td>No single holding over ${L.limits.concPct}% of reachable cash <span class="muted" style="font-size:11px;">(${escHTML(conc.name)})</span></td>
             <td class="lv">${conc.pct.toFixed(0)}%</td>
             <td class="ls">${limitPill(conc.pct, L.limits.concPct, false)}</td>
           </tr>
@@ -12924,7 +13254,7 @@ function renderLiquidity(c){
             <td class="ls">${limitPill(lad.cum.today, L.limits.bufferToday, true)}</td>
           </tr>
         </table>
-        ${conc.splitCount > 0 ? `<div class="liq-note">Holdings inside split accounts are measured separately. At account level the largest single exposure is ${conc.acctName} at ${conc.acctPct.toFixed(0)}% — that's one provider between you and that money, which the limit above doesn't capture.</div>` : ''}
+        ${conc.splitCount > 0 ? `<div class="liq-note">Holdings inside split accounts are measured separately. At account level the largest single exposure is ${escHTML(conc.acctName)} at ${conc.acctPct.toFixed(0)}% — that's one provider between you and that money, which the limit above doesn't capture.</div>` : ''}
         <div class="liq-note">Change the limits in <button type="button" class="dash-link" id="liqToSettings">Settings → Liquidity limits</button>.</div>`)}
 
       ${liquidityTrendHTML()}
@@ -13915,7 +14245,24 @@ function openWishModal(id){
 
 const VERSION_LOG = [
   {
-    no: 'V4.30', name: 'Separate investments', date: 'Nov 2026', current: true,
+    no: 'V4.31', name: 'Safe saving and syncing', date: 'Dec 2026', current: true,
+    items: [
+      'Fixed: the copy saved on this device was not being read when the app opened if the book had any bill. The app started empty and waited for the cloud copy, so an edit made just before closing (inside the 1.5 seconds before it uploads) was lost on the next open. The device copy now loads first, as intended.',
+      'Sync now checks before it writes. This device remembers the cloud copy it last saw, and looks again when the app opens, when it comes back to the front or back online, and as part of every upload. An app left open no longer writes its old copy over newer work from another device.',
+      'What happens: cloud unchanged and nothing new here, nothing. Cloud unchanged and edits here, they upload. Cloud changed and nothing new here, the cloud copy is taken quietly. Both changed: the cloud copy wins, this device\'s version is kept in Settings › Restore points, and a notice at the top of every tab says so until you dismiss it.',
+      'Nothing uploads until the cloud has been read, however slow the connection. With no connection, edits stay on the device (the sidebar says Offline) and follow the same rules when it returns.',
+      'Exchange rates, month-end rates, rate locks and the monthly liquidity snapshot are not counted as your edits. They are saved on the device and go up with your next real edit. Changing tab or month no longer uploads anything.',
+      'A newer cloud copy never replaces the book while a form is open or you are typing in a box; it waits until you finish. Each device keeps its own view (tab, month, chart choices) and its own open profile.',
+      'Putting the app away with an upload waiting sends it at once instead of after the pause. Restoring a restore point or importing a backup uploads like any other edit.',
+      'If the data saved on a device ever can\'t be read, it is left untouched: a notice appears, nothing is saved over it, and the unreadable copy can be downloaded.',
+      'Today\'s date moves on at midnight and when the app comes back to the front. Before, an app left open overnight kept yesterday for new records, overdue to-dos and the calendar.',
+      'Names with < or & in them (accounts, holdings, bills, categories, transaction details) now show exactly as typed.',
+      'If cloud sync can\'t load, the sidebar says Cloud sync unavailable instead of Checking sign-in… for ever.',
+      'Only index.html changed. A device still on V4.30 keeps working alongside; update it when convenient.'
+    ]
+  },
+  {
+    no: 'V4.30', name: 'Separate investments', date: 'Nov 2026', current: false,
     items: [
       'A third sleeve on the Net Worth tab (Edit setup): Separate (outside DCA). Use it for an account such as Satellite Investment (2) that you invest in outside your monthly plan.',
       'Separate holdings count everywhere an investment counts: Net Worth, the Holdings table, Price or currency, Update prices and all six charts, where each holding has its own colour.',
@@ -14443,7 +14790,9 @@ document.getElementById('importFile').addEventListener('change', e=>{
         // Through the same migration a saved profile gets, not a shallow spread over
         // the defaults — otherwise a backup taken before a field existed comes back
         // missing it, and the tabs that rely on it break on data that looks fine.
-        state = mergeWithDefaults(parsed);
+        const imported = mergeWithDefaults(parsed);
+        clearUnreadable(profiles.activeId);
+        state = imported;
         saveState(); render(); toast('Backup imported.');
       }
     }catch(err){
@@ -14458,6 +14807,7 @@ document.getElementById('importFile').addEventListener('change', e=>{
 /* =========================================================
    INIT
 ========================================================= */
+state = loadState(profiles.activeId);
 if(AUTO_SAVE_SUPPORTED && state.settings.autoSaveEnabled && !autoSaveHandle){
   // The file handle can't survive a page reload — require a conscious re-link
   // rather than silently falling back to downloading a new copy every change.
@@ -14519,8 +14869,13 @@ render();
 refreshFxRates(false);
 // V4.17 — no copy on opening any more (it was usually identical, or empty). A burst
 // of edits is kept when the app is put away, so the last minute isn't lost.
-document.addEventListener('visibilitychange', ()=>{ if(document.hidden) flushEditPoint(); });
-window.addEventListener('pagehide', ()=> flushEditPoint());
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) onAppHide(); else onAppReturn(); });
+window.addEventListener('pagehide', onAppHide);
+// V4.31 — back in front, back from the page cache, or back online: check the date and the cloud.
+window.addEventListener('pageshow', e=>{ if(e.persisted) onAppReturn(); });
+window.addEventListener('focus', onAppReturn);
+window.addEventListener('online', onAppReturn);
+armMidnight();
 </script>
 </body>
 </html>
