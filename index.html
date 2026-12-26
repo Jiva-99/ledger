@@ -2716,11 +2716,13 @@ body[data-theme="dark"] .pill.breach{ color:#ff93a8; }
 .ast-brief p{ margin:0 0 4px; }
 .ast-brief small{ display:block; font-size:11px; }
 p.ast-brief{ font-size:12px; }
-.ast-cols{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:4px 22px; }
+.ast-cols{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px 22px; }
+@media (max-width: 1180px){ .ast-cols{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 22px; } }
 .ast-col{ min-width:0; }
 .ast-col-h{ font-size:11px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-dim); margin:2px 0 3px; }
 .ast-fact{ display:flex; align-items:baseline; gap:8px; font-size:12.5px; line-height:1.35; padding:2px 0; min-width:0; }
 .ast-fact > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ast-col:last-child .ast-fact > span{ white-space:normal; overflow:visible; }   /* a money line is never cut: its figure matters */
 .ast-fact > i{ flex:none; width:7px; height:7px; border-radius:4px; background:var(--text-faint); transform:translateY(-1px); }
 .ast-fact.event > i{ background:var(--pink); }
 .ast-fact.todo > i{ border-radius:2px; background:none; border:1.5px solid var(--text-dim); }
@@ -2781,6 +2783,12 @@ p.ast-brief{ font-size:12px; }
 .ast-send svg{ width:15px; height:15px; }
 .ast-off{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:12.5px; line-height:1.5; }
 .ast-off > div{ flex:1; min-width:240px; }
+/* V4.34: a delete card, the list picker on a new to-do, links */
+.ast-card.danger{ border-color:rgba(255,105,97,0.55); }
+.ast-card.danger .ast-card-h small{ color:var(--red); }
+.ast-card.danger .ast-dot{ background:var(--red); border-color:var(--red); }
+.ast-pick{ max-width:100%; padding:2px 6px; font-size:12.5px; }
+.ast-a a, .ast-src a, .ast-brief a{ color:var(--gold-bright); word-break:break-all; }
 /* Settings › Assistant */
 .ast-set{ display:flex; flex-direction:column; }
 .ast-set-r{ display:grid; grid-template-columns:150px minmax(0,1fr); gap:14px; padding:10px 0; border-top:1px solid var(--border); align-items:start; }
@@ -2794,6 +2802,7 @@ p.ast-brief{ font-size:12px; }
 .ast-set-line input{ flex:1; min-width:180px; max-width:340px; font-family:var(--mono); font-size:12px; }
 .ast-set-how summary{ cursor:pointer; font-size:12.5px; padding:5px 0; width:fit-content; }
 .ast-set-how ol{ margin:4px 0 0; padding-left:20px; font-size:12.5px; line-height:1.6; }
+.ast-set textarea{ width:100%; max-width:560px; box-sizing:border-box; min-height:64px; padding:6px 8px; resize:vertical; font:inherit; font-size:12.5px; line-height:1.45; }
 .ast-set code{ font-family:var(--mono); font-size:11.5px; background:var(--surface-raised); border:1px solid var(--border); border-radius:4px; padding:1px 5px; user-select:all; }
 @media (max-width: 820px){
   .ast-cols{ grid-template-columns:1fr; gap:6px; }
@@ -2814,6 +2823,8 @@ p.ast-brief{ font-size:12px; }
   .ast-send{ width:36px; height:36px; border-radius:18px; }
   .ast-send svg{ width:18px; height:18px; }
   .ast-set-line input{ max-width:none; }
+  .ast-set textarea{ max-width:none; font-size:16px; }
+  .ast-pick{ font-size:16px; min-height:36px; }
 }
 #mtbSheet .sheet button.mtb-tile[data-tab="assistant"] svg{ background:#8944ab; }
 </style>
@@ -13750,7 +13761,7 @@ function tdDelete(id){
 }
 function tdDeleteList(listId){
   const list = tdList(listId);
-  if(!list || list.locked) return;
+  if(!list || todoLists().length < 2) return;     // the last list stays: a to-do always needs somewhere to go
   const n = todoItems().filter(t=> t.listId === listId).length;
   confirmDestructive({
     title:'Delete list',
@@ -14133,7 +14144,7 @@ function tdViewHeadHTML(v){
           <option value="due" ${l.sort === 'due' ? 'selected' : ''}>Due date</option>
           <option value="pri" ${l.sort === 'pri' ? 'selected' : ''}>Priority</option></select></label>
         <button type="button" class="td-link" id="tdRenameList">Rename</button>
-        ${l.locked ? '' : `<button type="button" class="td-link danger" id="tdDelList">Delete list</button>`}` : ''}
+        ${todoLists().length < 2 ? '' : `<button type="button" class="td-link danger" id="tdDelList">Delete list</button>`}` : ''}
       ${v === 'done' && todoItems().some(t=> t.done) ? `<button type="button" class="td-link danger" id="tdClearDone">Clear completed</button>` : ''}
     </div>`;
 }
@@ -14456,7 +14467,24 @@ function openWishModal(id){
 
 const VERSION_LOG = [
   {
-    no: 'V4.33', name: 'Assistant', date: 'Dec 2026', current: true,
+    no: 'V4.34', name: 'Assistant: your rules, links, to-dos', date: 'Dec 2026', current: true,
+    items: [
+      'Standing instructions: a new box in Settings › Assistant. Type how you want it to answer, once, and it is sent with every question. For example: when I ask what is on, list only events; for Monte, Grace or Tete, include the link from the event\'s note. Kept on this device like the other assistant settings.',
+      'It can now read the Note field of a calendar event, so it can give you a link you keep there. Web addresses in its answers, and under From your book, can be clicked.',
+      'To-dos: it can now change any part of one (wording, due date or no date, list, priority, tick or untick, a note, a step) and it can delete one. A delete shows a red card and only happens when you press Delete on that card. Typing yes never deletes. Undo puts the to-do back.',
+      'A new to-do goes in the list that fits it, and when you have more than one list the card lets you pick the list before saving.',
+      'It no longer gives a to-do a priority you did not ask for.',
+      'Its sentence now sits above the card, so nothing says ready to confirm underneath a card you already saved.',
+      'Today is now four columns: Today, Tomorrow, Next 7 days (from the day after tomorrow) and Money. The first three list events and to-dos only. Bills and paydays are no longer listed there.',
+      'The sentence written by the model is shorter: at most two sentences, from today, tomorrow and the main money lines only.',
+      'Money has more lines, each shown only when there is something to say: safe to spend a day (what is left of the month\'s budget after the bills still to come, shared over the days left), a bill that is late, the one or two categories furthest over budget, a rebalance due within 7 days, and what was spent yesterday. Today also counts high-priority to-dos that have no date.',
+      'Still not possible for it: deleting an event or anything else, and changing a transaction, net worth, an investment, a bill, a budget, a category or a setting.',
+      'To-dos tab: the first list can now be deleted like any other. Before, the list your book started with could only be renamed. The one rule left is that the last remaining list cannot be deleted. Deleting a list still deletes the items in it, after asking.',
+      'Only index.html changed. The format of your book is unchanged. This version includes everything in V4.33.'
+    ]
+  },
+  {
+    no: 'V4.33', name: 'Assistant', date: 'Dec 2026', current: false,
     items: [
       'New Assistant tab, in the sidebar and under More on a phone. At the top is Today: what is on today, the next 7 days, and how the month\'s money stands, read straight from your book. That part works on every device with nothing to set up.',
       'The chat is off until you turn it on in Settings › Assistant. It needs a model running on this computer through Ollama, and was built for qwen3.5:9b. Nothing goes to the internet: your questions, and what Ledger looks up for them, go only to the address in Settings, which is this computer.',
@@ -15235,22 +15263,25 @@ function fitChartText(root){
 })();
 
 /* =========================================================
-   V4.33 — ASSISTANT
+   V4.33 — ASSISTANT (V4.34: standing instructions, event notes and links, full to-do access)
    A chat tab that answers from the book and prepares to-dos and events, using a
    model that runs on this computer through Ollama. Nothing here talks to the
    internet: the only address it calls is the one typed in Settings › Assistant,
    which is this computer unless you change it.
 
-   · Off until switched on in Settings. Its address, model name and the chat itself
-     live in this device's storage only: never in the book, so never synced to the
-     cloud, never in a backup or an export.
+   · Off until switched on in Settings. Its address, model name, standing
+     instructions and the chat itself live in this device's storage only: never in
+     the book, so never synced to the cloud, never in a backup or an export.
    · The model cannot touch the book. It can only ask for one of the actions listed
      in astTools(). Seven of them read; Ledger does every sum and hands back plain
      lines of text, which are also shown under the answer ("From your book").
-     Four of them prepare a to-do or an event as a card; nothing is written until
-     Save is pressed on the card, and each saved card has an Undo.
-   · There is no action that deletes anything, and none that changes a transaction,
-     net worth, an investment, a bill, a budget, a category or a setting.
+     Five of them prepare a card: a new to-do, a change to a to-do, deleting a
+     to-do, a new event, moving an event. Nothing is written until the button on
+     the card is pressed, and each card that was acted on has an Undo.
+   · To-dos are the only thing it can delete (B's decision, 27 Dec 2026), and a
+     delete needs the card's own button: typing "yes" never deletes. There is no
+     action that deletes an event, and none that changes a transaction, net worth,
+     an investment, a bill, a budget, a category or a setting.
 ========================================================= */
 const AST_SET_KEY   = 'ledgerApp_assistant_v1';
 const AST_CHAT_KEY  = 'ledgerApp_assistantChat_v1';
@@ -15261,15 +15292,17 @@ const AST_MAX_VIEW  = 200;     // chat items kept on this device
 const AST_MAX_STEPS = 6;       // look-ups the model may chain in one answer
 const AST_HIST_CHARS = 9000;   // how much earlier chat is sent with each question
 const AST_TOOL_CHARS = 5000;   // the most one look-up hands the model
+const AST_RULES_MAX = 600;     // length of the standing instructions typed in Settings
 
-function astDefaults(){ return { on:false, url:AST_DEFAULT_URL, model:AST_DEFAULT_MODEL }; }
+function astDefaults(){ return { on:false, url:AST_DEFAULT_URL, model:AST_DEFAULT_MODEL, rules:'' }; }
 function astLoadSet(){
   const d = astDefaults();
   try{
     const s = JSON.parse(localStorage.getItem(AST_SET_KEY) || 'null');
     if(!s || typeof s !== 'object') return d;
     return { on: s.on === true, url: typeof s.url === 'string' && s.url.trim() ? s.url.trim() : d.url,
-             model: typeof s.model === 'string' && s.model.trim() ? s.model.trim() : d.model };
+             model: typeof s.model === 'string' && s.model.trim() ? s.model.trim() : d.model,
+             rules: typeof s.rules === 'string' ? s.rules.slice(0, AST_RULES_MAX) : '' };
   }catch(e){ return d; }
 }
 let astSet = astLoadSet();
@@ -15286,7 +15319,7 @@ function astIsLocal(){
 function astPid(){ return (typeof profiles !== 'undefined' && profiles && profiles.activeId) || 'default'; }
 
 const AST = {
-  busy:false, profile:null, abort:null, live:'', draft:'', status:'',
+  busy:false, profile:null, abort:null, live:'', draft:'', status:'', lastAsk:'',
   msgs:[], view:[], cards:{}, plans:{}, undos:{}, outcomes:[],
   refs:{}, refSeq:{ T:0, E:0 }, seq:0,
   brief:null, briefBusy:false, briefTried:'', test:null
@@ -15361,7 +15394,18 @@ function astResolve(kind, v){
 function astListName(id){ const l = todoLists().find(x=> x.id === id); return l ? l.name : ''; }
 function astListByName(name){
   const n = String(name || '').trim().toLowerCase();
-  return n ? (todoLists().find(l=> l.name.toLowerCase() === n) || null) : null;
+  if(!n) return null;
+  const lists = todoLists(), low = l=> String(l.name || '').trim().toLowerCase();
+  const exact = lists.find(l=> low(l) === n);
+  if(exact) return exact;
+  // "work" for a list called "Work stuff", or "the Work list" for "Work": taken only when one list fits.
+  const near = lists.filter(l=> low(l) && (low(l).includes(n) || n.includes(low(l))));
+  return near.length === 1 ? near[0] : null;
+}
+/* A note as one line for the model, long enough to keep a web link whole. */
+function astNote(text, max){
+  const t = String(text || '').replace(/\s+/g, ' ').trim(), m = max || 300;
+  return t.length > m ? t.slice(0, m) + '…' : t;
 }
 function astCatByName(name){
   const n = String(name || '').trim().toLowerCase();
@@ -15369,9 +15413,22 @@ function astCatByName(name){
 }
 function astStrip(line){ return String(line).replace(/\s*\[[TE]\d+\]/g, ''); }
 function astWords(q){ return String(q || '').toLowerCase().split(/\s+/).filter(Boolean); }
-/* Bold, bullets and line breaks, after escaping everything. */
+/* Web addresses in text that is ALREADY escaped become links. Only http and https, and the
+   address can hold no quote or angle bracket (those are entities by now), so nothing can break
+   out of the href. Handles a bare address and the [words](address) form models like to write. */
+const AST_URL = /\[([^\]\n]{1,120})\]\((https?:\/\/(?:(?!&quot;|&lt;|&gt;)[^\s<>)])+)\)|(https?:\/\/(?:(?!&quot;|&lt;|&gt;)[^\s<>])+)/g;
+function astLinks(escaped){
+  const a = (url, words)=> `<a href="${url}" target="_blank" rel="noopener noreferrer">${words}</a>`;
+  return String(escaped).replace(AST_URL, (m, words, u1, u2)=>{
+    if(u1) return a(u1, words);
+    const tail = (u2.match(/[.,;:!?)\]}'*]+$/) || [''])[0];     // the full stop ending a sentence is not part of the address
+    const url = tail ? u2.slice(0, -tail.length) : u2;
+    return /^https?:\/\/[^\/]/.test(url) ? a(url, url) + tail : m;
+  });
+}
+/* Bold, bullets, links and line breaks, after escaping everything. */
 function astMD(text){
-  const lines = astEsc(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n');
+  const lines = astLinks(astEsc(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')).split('\n');
   let out = '', inList = false;
   lines.forEach(l=>{
     const m = l.match(/^\s*(?:[-•*]|\d+[.)])\s+(.*)$/);
@@ -15421,7 +15478,7 @@ function astAgenda(inp){
     push(o.startISO < from ? from : o.startISO, '0' + (ev.startTime || ''),
       `event "${ev.title}"${ev.startTime ? ' at ' + astTime(ev.startTime) : ' (all day)'}`
       + (o.span ? `, ${astDay(o.startISO)} to ${astDay(o.endISO)}` : '')
-      + (rep ? ` (repeats: ${rep})` : '') + ` [${astRef('E', ev.id)}]`);
+      + (rep ? ` (repeats: ${rep})` : '') + (ev.note ? ` · note: ${astNote(ev.note)}` : '') + ` [${astRef('E', ev.id)}]`);
   }));
   todoItems().filter(t=> !t.done && t.dueDate && t.dueDate >= from && t.dueDate <= to).forEach(t=>
     push(t.dueDate, '1', `to-do "${t.text}"${tdPri(t) ? ' (' + TD_PRI[tdPri(t)][1].toLowerCase() + ' priority)' : ''} [${astRef('T', t.id)}]`));
@@ -15496,7 +15553,7 @@ function astFind(inp){
     const next = eventOccurrences(ev, today, far)[0];
     const rep = repeatSummary(ev);
     lines.push(`- event "${ev.title}" · ${next ? 'next on ' + astDay(next.startISO) + astRel(next.startISO) : 'no dates from today on; started ' + astDay(ev.startDate)}`
-      + `${ev.startTime ? ' at ' + astTime(ev.startTime) : ' (all day)'}${rep ? ` · repeats: ${rep}` : ''}${ev.note ? ` · note: ${String(ev.note).replace(/\s+/g,' ').slice(0,100)}` : ''} [${astRef('E', ev.id)}]`);
+      + `${ev.startTime ? ' at ' + astTime(ev.startTime) : ' (all day)'}${rep ? ` · repeats: ${rep}` : ''}${ev.note ? ` · note: ${astNote(ev.note)}` : ''} [${astRef('E', ev.id)}]`);
   });
   const tds = todoItems().filter(t=>{ const hay = (t.text + ' ' + (t.notes || '') + ' ' + (t.steps || []).map(s=> s.text).join(' ')).toLowerCase(); return w.every(x=> hay.includes(x)); });
   tds.slice(0, 15).forEach(t=> lines.push(astTodoLine(t).replace(/^- /, '- to-do ')));
@@ -15754,17 +15811,26 @@ function astSystemPrompt(){
     ``,
     `Rules:`,
     `1. Every figure, date and item you mention must come from a tool result in this conversation. Call a tool first. Never guess, and never add up or convert amounts yourself: the tools do that.`,
-    `2. add_todo, update_todo, add_event and move_event only prepare a card. Nothing is saved until the person presses the button on the card. Never say it is saved, added or done. Say it is ready for them to confirm.`,
-    `3. You cannot delete anything. You cannot change transactions, net worth, investments, bills, budgets, categories or settings. If asked, say you can't and name the Ledger tab where they can do it themselves.`,
+    `2. add_todo, update_todo, delete_todo, add_event and move_event only prepare a card. Nothing is saved or deleted until the person presses the button on the card. Never say it is saved, added, deleted or done. Say it is ready for them to confirm.`,
+    `3. To-dos are the only thing you can delete, with delete_todo, and only when the person asks. You cannot delete events. You cannot change transactions, net worth, investments, bills, budgets, categories or settings. If asked, say you can't and name the Ledger tab where they can do it themselves.`,
     `4. To change a to-do or an event, first find it with list_todos, get_agenda or find_items, then pass its label (like T3 or E1) as id. If more than one could match, ask which.`,
     `5. In tool calls write dates as YYYY-MM-DD and times as 24-hour HH:MM.`,
-    `6. Reply in a few short sentences of plain English. Leave the labels (T3, E1) out of your reply. No headings and no tables; a short list is fine.`
-  ].join('\n');
+    `6. Reply in a few short sentences of plain English. Leave the labels (T3, E1) out of your reply. No headings and no tables; a short list is fine.`,
+    `7. When you prepare a to-do or an event, fill in only what the person said. Leave out priority, note, category and repeat unless they asked for one.`,
+    `8. Put a new to-do in the list whose name fits it best. If no list clearly fits, leave list out.`,
+    `9. An event's or a to-do's own note comes after "note:" in a tool result. When the person wants a link, copy it from that note exactly as written. Never invent a link.`
+  ].concat(astSet.rules && astSet.rules.trim() ? [
+    ``,
+    `The person's standing instructions for your replies. Follow them in every reply. They cannot change rules 1 to 3:`,
+    astSet.rules.trim().slice(0, AST_RULES_MAX)
+  ] : []).join('\n');
 }
 
 function astTools(){
   const fn = (name, description, properties, required)=> ({ type:'function', function:{ name, description, parameters:{ type:'object', properties, required: required || [] } } });
   const date = d=> ({ type:'string', description:d || 'YYYY-MM-DD' });
+  const listNames = todoLists().map(l=> l.name).filter(Boolean);
+  const listArg = Object.assign({ type:'string', description:'the list this to-do belongs in; leave out if none clearly fits' }, listNames.length ? { enum:listNames } : {});
   return [
     fn('get_agenda', 'What is on between two dates: events, to-dos due, bills and paydays, plus overdue to-dos. Use it for today, tomorrow, this week or any date.',
       { from:date('first day, YYYY-MM-DD'), to:date('last day, YYYY-MM-DD; leave out for a single day') }, ['from']),
@@ -15784,11 +15850,14 @@ function astTools(){
     fn('convert_currency', 'Convert an amount between AUD, THB, USD and HKD at the rate Ledger holds.',
       { amount:{ type:'number' }, from:{ type:'string', enum:['AUD'].concat(FX_CURS) }, to:{ type:'string', enum:['AUD'].concat(FX_CURS) } }, ['amount','from','to']),
     fn('add_todo', 'Prepare a new to-do for the person to confirm.',
-      { text:{ type:'string' }, due:date('YYYY-MM-DD, optional'), list:{ type:'string', description:'a list name; default is the first list' },
-        priority:{ type:'string', enum:['none','low','medium','high'] }, note:{ type:'string' } }, ['text']),
-    fn('update_todo', 'Prepare a change to one to-do for the person to confirm: tick it off (done true), move its due date, add a note, or add a step.',
-      { id:{ type:'string', description:'the to-do label, like T3' }, done:{ type:'boolean', description:'true ticks it off' }, due:date('new due date, YYYY-MM-DD'),
-        note:{ type:'string', description:'a note to add' }, step:{ type:'string', description:'a step to add' } }, ['id']),
+      { text:{ type:'string' }, due:date('YYYY-MM-DD, optional'), list:listArg,
+        priority:{ type:'string', enum:['none','low','medium','high'], description:'only when the person asked for a priority' }, note:{ type:'string', description:'only when the person gave one' } }, ['text']),
+    fn('update_todo', 'Prepare a change to one to-do for the person to confirm. Give id and only the fields that change: tick or untick, new text, due date, list, priority, a note to add, a step to add.',
+      { id:{ type:'string', description:'the to-do label, like T3' }, done:{ type:'boolean', description:'true ticks it off, false unticks it' }, text:{ type:'string', description:'new wording' },
+        due:date('new due date YYYY-MM-DD, or "" for no date'), list:Object.assign({}, listArg, { description:'move it to this list' }),
+        priority:{ type:'string', enum:['none','low','medium','high'] }, note:{ type:'string', description:'a note to add' }, step:{ type:'string', description:'a step to add' } }, ['id']),
+    fn('delete_todo', 'Prepare deleting one to-do. The person must press Delete on the card. Only when they asked to delete or remove it.',
+      { id:{ type:'string', description:'the to-do label, like T3' } }, ['id']),
     fn('add_event', 'Prepare a new calendar event for the person to confirm.',
       { title:{ type:'string' }, date:date('start date, YYYY-MM-DD'), time:{ type:'string', description:'HH:MM 24-hour; leave out for all day' },
         end_date:date('last day, for an event over several days'), category:{ type:'string' }, note:{ type:'string' },
@@ -15799,7 +15868,7 @@ function astTools(){
 }
 const AST_READ  = { get_agenda:astAgenda, list_todos:astListTodos, find_items:astFind, get_spending:astSpending,
                     find_transactions:astFindTx, get_overview:astOverview, convert_currency:astConvert };
-const AST_WRITE = ['add_todo', 'update_todo', 'add_event', 'move_event'];
+const AST_WRITE = ['add_todo', 'update_todo', 'delete_todo', 'add_event', 'move_event'];
 
 /* ---------- the four things it may prepare: each becomes a card ---------- */
 function astPlanFor(name, inp){
@@ -15811,15 +15880,19 @@ function astPlanFor(name, inp){
     if(due === null) return err('due must be a date written YYYY-MM-DD.');
     const list = inp.list ? astListByName(inp.list) : null;
     if(inp.list && !list) return err(`There is no list called "${inp.list}". Lists: ${todoLists().map(x=> x.name).join(', ')}.`);
-    const listId = list ? list.id : (todoLists()[0] || {}).id;
+    let listId = list ? list.id : (todoLists()[0] || {}).id;
     const pk = String(inp.priority == null ? '' : inp.priority).trim().toLowerCase();
-    const pri = ({ low:1, medium:2, high:3, '1':1, '2':2, '3':3 })[pk] || 0;
+    let pri = ({ low:1, medium:2, high:3, '1':1, '2':2, '3':3 })[pk] || 0;
+    // A small model likes to add "high priority" nobody asked for. It is kept only when the
+    // person's own message spoke of priority or urgency.
+    if(pri && AST.lastAsk && !/priorit|\bprio\b|urgent|important|critical|asap|\bhigh\b|\blow\b|\bmedium\b|\btop\b/i.test(AST.lastAsk)) pri = 0;
     const note = String(inp.note || '').trim();
     const rows = [['To-do', text], ['Due', due ? astDay(due) + astRel(due) : 'No date'], ['List', astListName(listId)]];
     if(pri) rows.push(['Priority', TD_PRI[pri][1]]);
     if(note) rows.push(['Note', note]);
     let made = null;
-    return { kind:'todo', title:'New to-do', rows, yes:'Add to-do',
+    return { kind:'todo', title:'New to-do', rows, yes:'Add to-do', listId,
+      setList:id=>{ if(!tdList(id)) return false; listId = id; rows[2][1] = astListName(id); return true; },
       done:()=> `Added “${text}”${due ? ' · due ' + astDay(due) : ''}`,
       tell:()=> `Added the to-do "${text}"${made ? ` [${astRef('T', made)}]` : ''}`,
       apply:()=>{
@@ -15832,42 +15905,93 @@ function astPlanFor(name, inp){
   if(name === 'update_todo'){
     const t = astResolve('T', inp.id);
     if(!t) return err(`No to-do matches "${inp.id}". Look it up with list_todos first and pass its label, like T3.`);
-    if(t.done) return err(`"${t.text}" is already ticked off.`);
+    const given = v=> v !== undefined && v !== null;
     const rows = [['To-do', t.text]];
     const ch = {};
-    if(inp.due !== undefined && inp.due !== null && String(inp.due).trim() !== ''){
-      const due = astDate(inp.due);
-      if(due === null) return err('due must be a date written YYYY-MM-DD.');
-      if(due !== t.dueDate){ ch.due = due; rows.push(['Due', { was: t.dueDate ? astDay(t.dueDate) : 'No date', now: astDay(due) + astRel(due) }]); }
+    const text = given(inp.text) ? String(inp.text).replace(/\s*\n\s*/g, ' ').trim() : '';
+    if(text && text !== t.text){ ch.text = text; rows.push(['Text', { was:t.text, now:text }]); }
+    if(given(inp.due)){
+      const raw = String(inp.due).trim().toLowerCase();
+      if(raw === '' || raw === 'none' || raw === 'no date'){
+        if(t.dueDate){
+          if(tdRepeats(t)) return err(`"${t.text}" repeats, so it needs a date. They can stop it repeating on the To-dos tab.`);
+          ch.due = ''; rows.push(['Due', { was:astDay(t.dueDate), now:'No date' }]);
+        }
+      } else {
+        const due = astDate(inp.due);
+        if(due === null) return err('due must be a date written YYYY-MM-DD, or "" for no date.');
+        if(due !== t.dueDate){ ch.due = due; rows.push(['Due', { was: t.dueDate ? astDay(t.dueDate) : 'No date', now: astDay(due) + astRel(due) }]); }
+      }
+    }
+    if(given(inp.list) && String(inp.list).trim()){
+      const l = astListByName(inp.list);
+      if(!l) return err(`There is no list called "${inp.list}". Lists: ${todoLists().map(x=> x.name).join(', ')}.`);
+      if(l.id !== t.listId){ ch.listId = l.id; rows.push(['List', { was:astListName(t.listId), now:l.name }]); }
+    }
+    if(given(inp.priority) && String(inp.priority).trim()){
+      const pk = String(inp.priority).trim().toLowerCase();
+      const pri = ({ none:0, low:1, medium:2, high:3, '0':0, '1':1, '2':2, '3':3 })[pk];
+      if(pri === undefined) return err('priority must be none, low, medium or high.');
+      if(pri !== tdPri(t)){ ch.pri = pri; rows.push(['Priority', { was:TD_PRI[tdPri(t)][1], now:TD_PRI[pri][1] }]); }
     }
     const note = String(inp.note || '').trim(), step = String(inp.step || '').trim();
     if(note){ ch.note = note; rows.push(['New note', `${astStamp()}: ${note}`]); }
     if(step){ ch.step = step; rows.push(['New step', step]); }
-    const tick = inp.done === true || inp.done === 'true';
-    if(inp.done === false || inp.done === 'false') return err('Unticking is not something you can prepare. They can untick it on the To-dos tab.');
+    const tick = inp.done === true || inp.done === 'true', untick = inp.done === false || inp.done === 'false';
     let title = 'Change to-do', yes = 'Save change';
-    if(tick){
+    if(tick && !t.done){
       ch.tick = true;
       const next = tdRepeats(t) ? tdNextDue(t) : null;
       if(rows.length === 1){ title = 'Tick off'; yes = 'Tick off'; if(t.dueDate) rows.push(['Due', astDay(t.dueDate) + (t.dueDate < isoDate(TODAY) ? ' · overdue' : '')]); }
       else rows.push(['Done', 'Ticked off']);
       if(next) rows.push(['Repeats', `${tdRepeatText(t)} — moves on to ${astDay(next)}`]);
     }
-    if(!Object.keys(ch).length) return err('Nothing would change. Give done true, a new due date, a note or a step.');
-    const what = [ch.tick ? 'ticked off' : '', ch.due ? `due ${astDay(ch.due)}` : '', ch.note ? 'note added' : '', ch.step ? 'step added' : ''].filter(Boolean).join(', ');
+    if(untick && t.done){
+      ch.untick = true;
+      if(rows.length === 1){ title = 'Untick'; yes = 'Untick'; } else rows.push(['Done', 'Not done']);
+    }
+    if(!Object.keys(ch).length) return err(tick && t.done ? `"${t.text}" is already ticked off.` : untick ? `"${t.text}" is not ticked off.` : 'Nothing would change. Give the fields that should change.');
+    const what = [ch.tick ? 'ticked off' : '', ch.untick ? 'unticked' : '', ch.text ? `renamed to "${ch.text}"` : '', ch.due !== undefined ? (ch.due ? `due ${astDay(ch.due)}` : 'no due date') : '',
+                  ch.listId ? `moved to ${astListName(ch.listId)}` : '', ch.pri !== undefined ? `priority ${TD_PRI[ch.pri][1].toLowerCase()}` : '', ch.note ? 'note added' : '', ch.step ? 'step added' : ''].filter(Boolean).join(', ');
+    const only = Object.keys(ch).length === 1;
     return { kind:'todo', title, rows, yes,
-      done:()=> ch.tick && Object.keys(ch).length === 1 ? `Ticked off “${t.text}”` : `“${t.text}” · ${what}`,
+      done:()=> only && ch.tick ? `Ticked off “${t.text}”` : only && ch.untick ? `Unticked “${t.text}”` : `“${t.text}” · ${what}`,
       tell:()=> `Changed the to-do "${t.text}": ${what}`,
       apply:()=>{
         const cur = tdItem(t.id);
         if(!cur) return 'That to-do is no longer there.';
         if(cur.done && ch.tick) return 'It was already ticked off.';
         const before = astCopy(cur);
-        if(ch.due){ cur.dueDate = ch.due; if(cur.repeat) cur.repeat.start = cur.dueDate; }
+        if(ch.text) cur.text = ch.text;
+        if(ch.due !== undefined){ cur.dueDate = ch.due; if(cur.repeat){ if(!cur.dueDate) delete cur.repeat; else cur.repeat.start = cur.dueDate; } }
+        if(ch.listId && tdList(ch.listId)){ cur.listId = ch.listId; cur.order = tdNextOrder(ch.listId); }
+        if(ch.pri !== undefined){ if(ch.pri) cur.pri = ch.pri; else delete cur.pri; }
         if(ch.note){ const line = `${astStamp()}: ${ch.note}`; cur.notes = cur.notes ? `${line}\n${cur.notes}` : line; }
         if(ch.step) (cur.steps || (cur.steps = [])).push({ id:uid(), text:ch.step, done:false });
+        if(ch.untick && cur.done){ cur.done = false; cur.doneAt = ''; }
         if(ch.tick) tdTick(cur.id);     // the To-dos tab's own tick, so a repeating to-do rolls to its next date
         return ()=> astRestore('todos', t.id, before);
+      } };
+  }
+  if(name === 'delete_todo'){
+    const t = astResolve('T', inp.id);
+    if(!t) return err(`No to-do matches "${inp.id}". Look it up with list_todos first and pass its label, like T3.`);
+    const rows = [['To-do', t.text], ['List', astListName(t.listId)]];
+    if(t.dueDate) rows.push(['Due', astDay(t.dueDate)]);
+    if(tdRepeats(t)) rows.push(['Repeats', `${tdRepeatText(t)} — every future one goes too`]);
+    const extra = [(t.steps || []).length ? `${t.steps.length} step${t.steps.length === 1 ? '' : 's'}` : '', t.notes ? 'its notes' : ''].filter(Boolean).join(' and ');
+    return { kind:'todo', title:'Delete to-do', rows, yes:'Delete', danger:true,
+      warn: extra ? `Deleted with it: ${extra}.` : '',
+      done:()=> `Deleted “${t.text}”`,
+      tell:()=> `Deleted the to-do "${t.text}"`,
+      apply:()=>{
+        const cur = tdItem(t.id);
+        if(!cur) return 'That to-do is no longer there.';
+        const before = astCopy(cur), at = todoItems().indexOf(cur);
+        state.todos = todoItems().filter(x=> x.id !== cur.id);
+        if(tdSel === cur.id) tdSel = null;
+        // Undo puts it back in the same place in the book, not at the end.
+        return ()=>{ const arr = todoItems(); if(!arr.some(x=> x.id === before.id)) arr.splice(Math.min(Math.max(at, 0), arr.length), 0, before); };
       } };
   }
   if(name === 'add_event'){
@@ -15957,10 +16081,13 @@ function astRunTool(name, inp){
       if(plan.error) return { text:'Error: ' + plan.error };
       const id = 'ac' + (++AST.seq) + Date.now().toString(36).slice(-4);
       AST.plans[id] = plan;
-      AST.cards[id] = { id, status:'pending', title:plan.title, kind:plan.kind, rows:plan.rows, warn:plan.warn || '', yes:plan.yes };
-      return { card:id, text:`A card "${plan.title}" is now on screen for the person to confirm. It is NOT saved yet. Tell them it is ready to check and confirm.` };
+      AST.cards[id] = { id, status:'pending', title:plan.title, kind:plan.kind, rows:plan.rows, warn:plan.warn || '', yes:plan.yes, danger:!!plan.danger };
+      if(plan.setList && todoLists().length > 1) AST.cards[id].listId = plan.listId;      // the card offers the lists
+      return { card:id, text: plan.danger
+        ? `A card "${plan.title}" is now on screen. Nothing is deleted yet: only the person pressing Delete on the card deletes it. Tell them to check the card and press Delete if they are sure.`
+        : `A card "${plan.title}" is now on screen for the person to confirm. It is NOT saved yet. Tell them it is ready to check and confirm.` };
     }
-    return { text:`Error: there is no action called "${name}". You can only use: ${Object.keys(AST_READ).concat(AST_WRITE).join(', ')}. Nothing can be deleted, and transactions, net worth, investments, bills, budgets, categories and settings cannot be changed from here.` };
+    return { text:`Error: there is no action called "${name}". You can only use: ${Object.keys(AST_READ).concat(AST_WRITE).join(', ')}. Only to-dos can be deleted. Events cannot be deleted, and transactions, net worth, investments, bills, budgets, categories and settings cannot be changed from here.` };
   }catch(e){ return { text:'Error: ' + ((e && e.message) || 'something went wrong') }; }
 }
 
@@ -16040,7 +16167,7 @@ function astLoadChat(){
   }catch(e){}
   try{
     const b = JSON.parse(localStorage.getItem(AST_BRIEF_KEY + ':' + astPid()) || 'null');
-    if(b && b.date === isoDate(TODAY) && typeof b.text === 'string') AST.brief = b;
+    if(b && b.date === isoDate(TODAY) && typeof b.text === 'string'){ b.text = astBriefTrim(b.text); AST.brief = b; }
   }catch(e){}
 }
 function astEnsureProfile(){ if(AST.profile !== astPid()) astLoadChat(); }
@@ -16137,7 +16264,11 @@ async function astSend(raw){
   if(pend.length && (astYesText(text) || astNoText(text))){
     AST.view.push({ t:'u', text });
     if(astNoText(text)){ pend.forEach(c=> astCancel(c.id)); AST.view.push({ t:'a', text:'OK, nothing changed.' }); }
-    else { const n = pend.filter(c=> astApply(c.id)).length; AST.view.push({ t:'a', text: n === 1 ? 'Saved.' : `Saved ${n} changes.` }); }
+    else {
+      const risky = pend.filter(c=> c.danger);
+      const n = pend.filter(c=> !c.danger && astApply(c.id)).length;
+      AST.view.push({ t:'a', text:[n === 1 ? 'Saved.' : n ? `Saved ${n} changes.` : '', risky.length ? 'Deleting needs a press on the card’s Delete button: typing yes doesn’t delete.' : ''].filter(Boolean).join(' ') });
+    }
     astPaint(); astSaveChat();
     return;
   }
@@ -16150,13 +16281,13 @@ async function astSend(raw){
   const notes = AST.outcomes.splice(0);
   const start = AST.msgs.length;
   AST.msgs.push({ role:'user', content: notes.length ? `[Since your last reply: ${notes.join(' ')}]\n\n${text}` : text });
-  AST.busy = true; AST.live = '';
+  AST.busy = true; AST.live = ''; AST.lastAsk = text;
   AST.abort = typeof AbortController === 'function' ? new AbortController() : null;
   astPaint();
   const turnCards = [];
   let looked = 0, lastSaid = null;
   const pid = astPid();
-  const moved = ()=>{ if(pid === astPid()) return false; AST.busy = false; AST.abort = null; AST.live = ''; astPaint(); return true; };
+  const moved = ()=>{ if(pid === astPid()) return false; AST.busy = false; AST.abort = null; AST.live = ''; AST.lastAsk = ''; astPaint(); return true; };
   try{
     for(let step = 0; step < AST_MAX_STEPS; step++){
       const r = await astChat(astOutgoing(), { tools:astTools(), signal:AST.abort ? AST.abort.signal : undefined, onText:t=>{ AST.live = t; astPaintLive(); } });
@@ -16180,6 +16311,11 @@ async function astSend(raw){
     // A turn that ended on a look-up can't be picked up later; close it off.
     const last = AST.msgs[AST.msgs.length - 1];
     if(last && last.role === 'tool') AST.msgs.push({ role:'assistant', content:'(stopped)' });
+    // "Ready for you to confirm" reads wrongly underneath a card that has since been saved, so it goes above.
+    if(lastSaid && turnCards.length){
+      const li = AST.view.indexOf(lastSaid), ci = AST.view.findIndex(v=> v.t === 'card' && v.id === turnCards[0]);
+      if(ci >= 0 && li > ci){ AST.view.splice(li, 1); AST.view.splice(ci, 0, lastSaid); }
+    }
     // An answer with figures in it that came from no look-up is marked, so it isn't mistaken for the book.
     if(lastSaid && !looked && !turnCards.length && /\d/.test(lastSaid.text)) lastSaid.unchecked = true;
     AST.status = 'ready';
@@ -16193,51 +16329,92 @@ async function astSend(raw){
     AST.view.push({ t:'err', text:astErrText(e), settings: !(e && (e.status || e.name === 'AbortError')), retry: e && e.name === 'AbortError' ? '' : text });
     if(!(e && e.name === 'AbortError')) AST.status = e && e.status ? 'ready' : 'down';
   }
-  AST.busy = false; AST.abort = null;
+  AST.busy = false; AST.abort = null; AST.lastAsk = '';
   astPaint(); astSaveChat();
 }
 
 /* ---------- today: plain facts from the book, and a few sentences if the model is there ---------- */
 function astFacts(){
-  const today = isoDate(TODAY), tom = isoDate(addDays(todayDate(), 1)), in7 = isoDate(addDays(todayDate(), 7));
-  const A = { today:[], week:[], money:[] };
-  const evToday = [];
-  (state.events || []).forEach(ev=> eventOccurrences(ev, today, today).forEach(()=> evToday.push(ev)));
-  evToday.sort((a,b)=> (a.startTime || '').localeCompare(b.startTime || ''));
-  evToday.forEach(ev=> A.today.push({ k:'event', text:`${ev.startTime ? astTime(ev.startTime) + ' · ' : ''}${ev.title}` }));
+  const today = isoDate(TODAY), tom = isoDate(addDays(todayDate(), 1)), day2 = isoDate(addDays(todayDate(), 2)), in7 = isoDate(addDays(todayDate(), 7));
+  // Today, Tomorrow and Next 7 days list events and to-dos only. Bills and paydays are not listed: Money covers them.
+  const A = { today:[], tomorrow:[], week:[], money:[] };
+  const evOn = iso=>{ const out = []; (state.events || []).forEach(ev=> eventOccurrences(ev, iso, iso).forEach(()=> out.push(ev))); return out.sort((x, y2)=> (x.startTime || '').localeCompare(y2.startTime || '')); };
   const open = todoItems().filter(t=> !t.done && t.dueDate);
+  evOn(today).forEach(ev=> A.today.push({ k:'event', text:`${ev.startTime ? astTime(ev.startTime) + ' · ' : ''}${ev.title}` }));
   open.filter(t=> t.dueDate === today).forEach(t=> A.today.push({ k:'todo', text:t.text }));
-  const over = open.filter(t=> t.dueDate < today).sort((a,b)=> a.dueDate.localeCompare(b.dueDate));
-  over.forEach(t=> A.today.push({ k:'over', text:`${t.text} · due ${astDay(t.dueDate)}` }));
-  const bills = [];
-  (state.bills || []).forEach(b=> billOccurrences(b, today, in7).forEach(d=>{ if(!(billIsLinked(b) && billFindMatch(b, d))) bills.push({ b, d }); }));
-  bills.sort((a,b)=> a.d.localeCompare(b.d));
-  const billText = x=> `${x.b.name} ${billSign(x.b) > 0 ? '+' : '−'}${moneyCur(x.b.amount, x.b.currency || 'AUD')}`;
-  bills.filter(x=> x.d === today).forEach(x=> A.today.push({ k: billSign(x.b) > 0 ? 'in' : 'out', text:billText(x) }));
+  open.filter(t=> t.dueDate < today).sort((a,b)=> a.dueDate.localeCompare(b.dueDate)).forEach(t=> A.today.push({ k:'over', text:`${t.text} · due ${astDay(t.dueDate)}` }));
+  const undated = todoItems().filter(t=> !t.done && !t.dueDate && tdPri(t) === 3).length;
+  if(undated) A.today.push({ k:'todo', text:`${undated} high-priority to-do${undated === 1 ? '' : 's'} with no date` });
+  evOn(tom).forEach(ev=> A.tomorrow.push({ k:'event', text:`${ev.startTime ? astTime(ev.startTime) + ' · ' : ''}${ev.title}` }));
+  open.filter(t=> t.dueDate === tom).forEach(t=> A.tomorrow.push({ k:'todo', text:t.text }));
   const wk = [];
-  (state.events || []).forEach(ev=> eventOccurrences(ev, tom, in7).forEach(o=> wk.push({ d:o.startISO < tom ? tom : o.startISO, s:'0' + (ev.startTime || ''), k:'event', text:`${ev.title}${ev.startTime ? ' · ' + astTime(ev.startTime) : ''}` })));
-  open.filter(t=> t.dueDate >= tom && t.dueDate <= in7).forEach(t=> wk.push({ d:t.dueDate, s:'1', k:'todo', text:t.text }));
-  bills.filter(x=> x.d > today).forEach(x=> wk.push({ d:x.d, s:'2', k: billSign(x.b) > 0 ? 'in' : 'out', text:billText(x) }));
+  (state.events || []).forEach(ev=> eventOccurrences(ev, day2, in7).forEach(o=> wk.push({ d:o.startISO < day2 ? day2 : o.startISO, s:'0' + (ev.startTime || ''), k:'event', text:`${ev.title}${ev.startTime ? ' · ' + astTime(ev.startTime) : ''}` })));
+  open.filter(t=> t.dueDate >= day2 && t.dueDate <= in7).forEach(t=> wk.push({ d:t.dueDate, s:'1', k:'todo', text:t.text }));
   wk.sort((a,b)=> a.d.localeCompare(b.d) || a.s.localeCompare(b.s));
   wk.forEach(x=> A.week.push({ k:x.k, text:`${astDay(x.d).replace(/ \d{4}$/, '')} · ${x.text}` }));
+  // A bill that was due and never showed up in Transactions.
+  const billNow = (state.bills || []).map(b=> ({ b, st:billStatus(b) }));
+  const late = billNow.filter(x=> x.st.state === 'late');
   const y = TODAY.getFullYear(), m = TODAY.getMonth();
-  const exp = sumType(trackedTotals(y, m).Expenses), budget = astExpenseBudget(y, m);
+  const tot = trackedTotals(y, m).Expenses;
+  const exp = sumType(tot), budget = astExpenseBudget(y, m);
+  if(budget){
+    // Safe to spend: what is left of the month's budget once the bills still to come are set aside,
+    // shared over the days left, today included. A bill counts as still to come from today when
+    // Ledger can check Transactions for it and hasn't seen it, otherwise from tomorrow.
+    const days = new Date(y, m + 1, 0).getDate(), endISO = isoDate(new Date(y, m, days)), left = days - TODAY.getDate() + 1;
+    let toCome = 0;
+    (state.bills || []).filter(b=> (b.kind || 'expense') === 'expense').forEach(b=>{
+      const amt = toAUD(Number(b.amount) || 0, b.currency || 'AUD');
+      billOccurrences(b, today, endISO).forEach(d=>{
+        if(billIsLinked(b) ? !billFindMatch(b, d) : d > today) toCome += amt;
+      });
+    });
+    // One that fell due before today and still hasn't appeared (late, or inside its waiting days) is also still to pay.
+    billNow.filter(x=> (x.b.kind || 'expense') === 'expense' && (x.st.state === 'late' || x.st.state === 'waiting') && x.st.next && x.st.next < today)
+      .forEach(x=> toCome += toAUD(Number(x.b.amount) || 0, x.b.currency || 'AUD'));
+    const free = budget - exp - toCome;
+    A.money.push(free > 0
+      ? { k:'ok', text:`Safe to spend: ${moneyWhole(Math.floor(free / left))} a day for ${left} day${left === 1 ? '' : 's'}` }
+      : { k:'over', text:`Nothing safe to spend: ${moneyWhole(-free)} short once bills to come are counted` });
+  }
   A.money.push({ k:'', text: budget ? `Spent ${moneyWhole(exp)} of ${moneyWhole(budget)} this month` : `Spent ${moneyWhole(exp)} this month (no budget set)` });
+  late.forEach(x=> A.money.push({ k:'over', text:`${x.b.name} is late · was due ${astDay(x.st.next)}` }));
   if(budget && astPlanReady(y)){
     const d = paceMonthData(y, m), diff = d.spentNow - d.paceNow;
     A.money.push({ k: diff > 0 ? 'over' : 'ok', text:`${moneyWhole(Math.abs(diff))} ${diff > 0 ? 'over' : 'under'} pace on day ${d.upTo} of ${d.days}` });
   }
+  // The one or two categories furthest over their own budget this month.
+  Object.keys(tot).map(c=> ({ c, over:(tot[c] || 0) - astBudget(y, 'Expenses', c, m), has:astBudget(y, 'Expenses', c, m) > 0 }))
+    .filter(r=> r.has && r.over >= 1).sort((a,b)=> b.over - a.over).slice(0, 2)
+    .forEach(r=> A.money.push({ k:'over', text:`${r.c}: ${moneyWhole(r.over)} over budget` }));
+  rebalanceDates(today, in7).forEach(d=> A.money.push({ k:'', text: d === today ? 'Rebalance investments is due today' : `Rebalance investments due ${astDay(d).replace(/ \d{4}$/, '')}` }));
   const mon = mondayOf(todayDate());
   A.money.push({ k:'', text:`${moneyWhole(weekExpenseTotal(mon, addDays(mon, 6)))} spent this week` });
+  const yest = isoDate(addDays(todayDate(), -1));
+  const ySum = state.transactions.filter(t=> t.date === yest && t.type === 'Expenses' && !isSummaryExcluded(t.type, t.category)).reduce((s2, t)=> s2 + txAmountAUD(t), 0);
+  A.money.push(ySum > 0 ? { k:'', text:`${moneyWhole(ySum)} spent yesterday` } : { k:'none', text:'No spending recorded yesterday' });
   if((state.accounts || []).length){
     const cf = cashflowProjection();
-    A.money.push({ k: cf.min.balance < 0 ? 'over' : '', text:`Lowest cash in 60 days: ${moneyWhole(cf.min.balance)} on ${astDay(cf.min.date)}` });
+    A.money.push({ k: cf.min.balance < 0 ? 'over' : '', text:`Lowest cash in 60 days: ${moneyWhole(cf.min.balance)} on ${astDay(cf.min.date).replace(/ \d{4}$/, '')}` });
   }
   return A;
 }
 function astFactsText(A){
-  const sec = (name, rows, none)=> `${name}:\n` + (rows.length ? rows.slice(0, 12).map(r=> `- ${({ event:'event', todo:'to-do due', over:'overdue to-do', in:'money in', out:'bill' })[r.k] || 'fact'}: ${r.text}`).join('\n') : `- ${none}`);
-  return [sec('Today', A.today, 'nothing on'), sec('Next 7 days', A.week, 'nothing on'), sec('Money', A.money, 'nothing recorded')].join('\n');
+  const sec = (name, rows, none, max)=> `${name}:\n` + (rows.length ? rows.slice(0, max).map(r=> `- ${({ event:'event', todo:'to-do due', over:'overdue or late', in:'money in', out:'bill' })[r.k] || 'fact'}: ${r.text}`).join('\n') + (rows.length > max ? `\n- and ${rows.length - max} more` : '') : `- ${none}`);
+  return [sec('Today', A.today, 'nothing on', 8), sec('Tomorrow', A.tomorrow, 'nothing on', 6), sec('Next 7 days after tomorrow', A.week, 'nothing on', 8), sec('Money', A.money, 'nothing recorded', 10)].join('\n');
+}
+/* For its two sentences the model gets today, tomorrow and the three leading money lines: a short brief in, a short summary out. */
+function astBriefFacts(){
+  const F = astFacts();
+  return astFactsText(Object.assign({}, F, { week:[], money:F.money.slice(0, 3) })).replace(/Next 7 days after tomorrow:\n- nothing on\n/, '');
+}
+/* The written summary is kept to two sentences whatever the model sends back. */
+function astBriefTrim(text){
+  const one = String(text || '').replace(/\s+/g, ' ').trim();
+  // A full stop only ends a sentence when a space or the end follows it, so "$3,126.50" stays whole.
+  const parts = one.match(/(?:[^.!?]|[.!?](?!\s|$))+(?:[.!?]+|$)/g) || [];
+  return parts.slice(0, 2).map(x=> x.trim()).join(' ');
 }
 async function astWriteBrief(force){
   if(AST.briefBusy || AST.busy || !astSet.on || !astBase()) return;
@@ -16249,12 +16426,12 @@ async function astWriteBrief(force){
   try{
     const t = todayDate();
     const r = await astChat([
-      { role:'system', content:'You write the morning summary shown in a personal budget app. Use only the facts given. Write two or three short sentences of plain English: what is on today, what to watch in the next few days, and how the money looks. Mention overdue to-dos if there are any. Do not add up, change or invent any figure, and do not give advice. No greeting, no list, no heading.' },
-      { role:'user', content:`Today is ${CAL_DOW[t.getDay()]} ${t.getDate()} ${MONTHS_LONG[t.getMonth()]} ${t.getFullYear()}.\n\n${astFactsText(astFacts())}` }
+      { role:'system', content:'You write the one-glance summary at the top of a personal budget app. Use only the facts given. Write at most two short sentences, under 40 words in total: the first on today and tomorrow (events and to-dos, and anything overdue), the second on the single most important money fact. Copy names and figures exactly as given. Do not add up, change or invent any figure, do not explain, and do not give advice. No greeting, no list, no heading.' },
+      { role:'user', content:`Today is ${CAL_DOW[t.getDay()]} ${t.getDate()} ${MONTHS_LONG[t.getMonth()]} ${t.getFullYear()}.\n\n${astBriefFacts()}` }
     ], {});
     if(r.content && pid === astPid()){
       const now = new Date();
-      AST.brief = { date:today, text:r.content, at:`${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2,'0')} ${now.getHours() >= 12 ? 'pm' : 'am'}` };
+      AST.brief = { date:today, text:astBriefTrim(r.content), at:`${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2,'0')} ${now.getHours() >= 12 ? 'pm' : 'am'}` };
       try{ localStorage.setItem(AST_BRIEF_KEY + ':' + pid, JSON.stringify(AST.brief)); }catch(e){}
     }
     AST.status = 'ready';
@@ -16269,20 +16446,25 @@ const AST_STOP_ICO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="
 
 function astCardHTML(c){
   const val = v=> (v && typeof v === 'object') ? `<s>${astEsc(v.was)}</s> → <b>${astEsc(v.now)}</b>` : astEsc(v);
-  const rows = (c.rows || []).map(r=> `<div class="ast-row"><span class="k">${astEsc(r[0])}</span><span class="v">${val(r[1])}</span></div>`).join('');
-  if(c.status === 'pending' && AST.plans[c.id]){
-    return `<div class="ast-card" data-card="${astEsc(c.id)}">
-      <div class="ast-card-h"><span class="ast-dot ${c.kind === 'todo' ? 'todo' : ''}"></span><b>${astEsc(c.title)}</b><small>not saved yet</small></div>
+  const live = c.status === 'pending' && !!AST.plans[c.id];
+  // A new to-do's list can be changed on the card before it is saved, when there is more than one list.
+  const pick = live && c.listId && AST.plans[c.id].setList && todoLists().length > 1;
+  const rows = (c.rows || []).map(r=> `<div class="ast-row"><span class="k">${astEsc(r[0])}</span><span class="v">${pick && r[0] === 'List'
+    ? `<select class="ast-pick" aria-label="List" data-astlist="${astEsc(c.id)}">${todoLists().map(l=> `<option value="${astEsc(l.id)}" ${l.id === c.listId ? 'selected' : ''}>${astEsc(l.name)}</option>`).join('')}</select>`
+    : val(r[1])}</span></div>`).join('');
+  if(live){
+    return `<div class="ast-card${c.danger ? ' danger' : ''}" data-card="${astEsc(c.id)}">
+      <div class="ast-card-h"><span class="ast-dot ${c.kind === 'todo' ? 'todo' : ''}"></span><b>${astEsc(c.title)}</b><small>${c.danger ? 'not deleted yet' : 'not saved yet'}</small></div>
       ${rows}
       ${c.warn ? `<div class="ast-warn">${astEsc(c.warn)}</div>` : ''}
-      <div class="ast-card-b"><button type="button" class="btn secondary" data-astno="${astEsc(c.id)}">Cancel</button>
-        <button type="button" class="btn" data-astyes="${astEsc(c.id)}">${astEsc(c.yes || 'Save')}</button></div>
+      <div class="ast-card-b"><button type="button" class="btn secondary" data-astno="${astEsc(c.id)}">${c.danger ? 'Keep it' : 'Cancel'}</button>
+        <button type="button" class="btn${c.danger ? ' danger' : ''}" data-astyes="${astEsc(c.id)}">${astEsc(c.yes || 'Save')}</button></div>
     </div>`;
   }
   if(c.status === 'done') return `<div class="ast-done"><span class="ok" aria-hidden="true">✓</span><span>${astEsc(c.result)}</span><button type="button" class="btn secondary" data-astundo="${astEsc(c.id)}">Undo</button></div>`;
   if(c.status === 'kept') return `<div class="ast-done muted"><span class="ok" aria-hidden="true">✓</span><span>${astEsc(c.result || c.title)}</span></div>`;
   if(c.status === 'undone') return `<div class="ast-done muted"><span>Undone: ${astEsc(c.result)}</span></div>`;
-  if(c.status === 'failed') return `<div class="ast-done muted"><span>Not saved: ${astEsc(c.result)}</span></div>`;
+  if(c.status === 'failed') return `<div class="ast-done muted"><span>${c.danger ? 'Not deleted' : 'Not saved'}: ${astEsc(c.result)}</span></div>`;
   if(c.status === 'expired') return `<div class="ast-done muted"><span>${astEsc(c.title)} — closed before it was confirmed. Nothing changed.</span></div>`;
   return `<div class="ast-done muted"><span>Cancelled: ${astEsc(c.title)}. Nothing changed.</span></div>`;
 }
@@ -16294,8 +16476,8 @@ function astStatusHTML(){
 function astPaintStatus(){ const el = document.getElementById('astStatus'); if(el) el.innerHTML = astStatusHTML(); }
 function astTodayHTML(){
   const A = astFacts(), t = todayDate();
-  const col = (title, rows, none)=> `<div class="ast-col"><div class="ast-col-h">${title}</div>${rows.length
-    ? rows.slice(0, 6).map(r=> `<div class="ast-fact ${r.k}"><i aria-hidden="true"></i><span>${astEsc(r.text)}</span></div>`).join('') + (rows.length > 6 ? `<div class="ast-fact more"><i aria-hidden="true"></i><span>and ${rows.length - 6} more</span></div>` : '')
+  const col = (title, rows, none, max)=> `<div class="ast-col"><div class="ast-col-h">${title}</div>${rows.length
+    ? rows.slice(0, max || 8).map(r=> `<div class="ast-fact ${r.k}"><i aria-hidden="true"></i><span>${astEsc(r.text)}</span></div>`).join('') + (rows.length > (max || 8) ? `<div class="ast-fact more"><i aria-hidden="true"></i><span>and ${rows.length - (max || 8)} more</span></div>` : '')
     : `<div class="ast-fact none"><i aria-hidden="true"></i><span>${none}</span></div>`}</div>`;
   let words = '';
   if(AST.briefBusy) words = `<p class="ast-brief muted">Writing today’s summary…</p>`;
@@ -16304,7 +16486,7 @@ function astTodayHTML(){
   return `
     <div class="dash-card-head"><span class="dash-card-title">Today</span><span class="muted">${CAL_DOW[t.getDay()]} ${t.getDate()} ${MONTHS_LONG[t.getMonth()]}</span></div>
     ${words}
-    <div class="ast-cols">${col('Today', A.today, 'Nothing on')}${col('Next 7 days', A.week, 'Nothing on')}${col('Money', A.money, '')}</div>`;
+    <div class="ast-cols">${col('Today', A.today, 'Nothing on')}${col('Tomorrow', A.tomorrow, 'Nothing on')}${col('Next 7 days', A.week, 'Nothing on')}${col('Money', A.money, '', 10)}</div>`;
 }
 function astPaintToday(){
   const el = document.getElementById('astToday');
@@ -16320,13 +16502,13 @@ function astLogHTML(){
     parts.push(`<div class="ast-empty">
       <b>Ask about your book</b>
       <p>“What’s on this week?” · “How much have I spent on groceries this month?” · “Add a to-do: renew passport, due Friday” · “Move the dentist to 3 pm”</p>
-      <p class="muted">It runs on this computer. Nothing is saved until you press the button on a card (or type yes), and it can’t delete anything.</p>
+      <p class="muted">It runs on this computer. Nothing is saved until you press the button on a card (or type yes). It can delete a to-do, only by you pressing Delete on its card.</p>
     </div>`);
   }
   AST.view.forEach(v=>{
     if(v.t === 'u') parts.push(`<div class="ast-u">${astEsc(v.text)}</div>`);
     else if(v.t === 'a') parts.push(`<div class="ast-a">${astMD(v.text)}${v.unchecked ? '<small class="ast-unchecked">Answered without looking in your book.</small>' : ''}</div>`);
-    else if(v.t === 'src') parts.push(`<details class="ast-src" data-astsrc="${AST.view.indexOf(v)}"${v.open ? ' open' : ''}><summary>From your book · ${astEsc(v.title)}</summary><div>${(v.lines || []).map(l=> `<div>${astEsc(l)}</div>`).join('')}</div></details>`);
+    else if(v.t === 'src') parts.push(`<details class="ast-src" data-astsrc="${AST.view.indexOf(v)}"${v.open ? ' open' : ''}><summary>From your book · ${astEsc(v.title)}</summary><div>${(v.lines || []).map(l=> `<div>${astLinks(astEsc(l))}</div>`).join('')}</div></details>`);
     else if(v.t === 'card' && AST.cards[v.id]) parts.push(astCardHTML(AST.cards[v.id]));
     else if(v.t === 'err') parts.push(`<div class="ast-err"><span>${astEsc(v.text)}</span>
       ${v.retry ? `<button type="button" class="btn secondary" data-astretry="${astEsc(v.retry)}">Try again</button>` : ''}
@@ -16430,6 +16612,12 @@ function renderAssistant(c){
     const el = e.target;
     if(el && el.dataset && el.dataset.astsrc !== undefined){ const v = AST.view[Number(el.dataset.astsrc)]; if(v && v.t === 'src') v.open = el.open; }
   }, true);
+  $('astLog').addEventListener('change', e=>{
+    const el = e.target;
+    if(!el || !el.dataset || !el.dataset.astlist) return;
+    const c = AST.cards[el.dataset.astlist], p = AST.plans[el.dataset.astlist];
+    if(c && p && c.status === 'pending' && p.setList && p.setList(el.value)){ c.listId = el.value; astSaveChat(); }
+  });
   $('astLog').addEventListener('click', e=>{
     const b = e.target.closest('button');
     if(!b) return;
@@ -16531,6 +16719,13 @@ function astSettingsHTML(){
           </div>
         </div>
         <div class="ast-set-r">
+          <label class="k" for="astRules">Standing instructions</label>
+          <div>
+            <textarea id="astRules" rows="3" maxlength="${AST_RULES_MAX}" spellcheck="true" placeholder="For example: When I ask what's on, list only events. For Monte, Grace or Tete, include the link from the event's note.">${astEsc(s.rules || '')}</textarea>
+            <div class="ast-set-h">Sent with every question, so the assistant follows them in each chat reply. Up to ${AST_RULES_MAX} characters. They shape how it answers; they can’t give it any action it doesn’t have. The Today box isn’t affected.</div>
+          </div>
+        </div>
+        <div class="ast-set-r">
           <span class="k">One-time step</span>
           <div>
             <details class="ast-set-how" id="astHow" ${res && res.origin ? 'open' : ''}>
@@ -16551,7 +16746,7 @@ function astSettingsHTML(){
         </div>
         <div class="ast-set-r">
           <span class="k">What it can do</span>
-          <div class="ast-set-h" style="margin-top:0;">Read: the calendar, to-dos, spending and budgets, transactions, bills, net worth, investments, liquidity and the wishlist. Prepare, as a card that is saved only when you press its button or type yes: a new to-do, a change to a to-do (tick off, new due date, note, step), a new event, moving an event. It cannot delete anything, and cannot change transactions, net worth, investments, bills, budgets, categories or settings.</div>
+          <div class="ast-set-h" style="margin-top:0;">Read: the calendar, to-dos, spending and budgets, transactions, bills, net worth, investments, liquidity and the wishlist. Prepare, as a card that is saved only when you press its button or type yes: a new to-do, any change to a to-do (tick or untick, wording, due date, list, priority, note, step), a new event, moving an event. Delete a to-do, only when you press Delete on its card: typing yes does not delete. It cannot delete events or anything else, and cannot change transactions, net worth, investments, bills, budgets, categories or settings.</div>
         </div>
       </div>
     </section>`;
@@ -16568,6 +16763,8 @@ function wireAstSettings(c){
     astSaveSet(); AST.status = '';
     const h = $('astUrlHint'); if(h) h.innerHTML = astUrlHintHTML();
   };
+  const rules = $('astRules');
+  if(rules) rules.addEventListener('input', ()=>{ astSet.rules = rules.value.slice(0, AST_RULES_MAX); astSaveSet(); });
   url.addEventListener('change', ()=>{ keep(); AST.test = null; msg.innerHTML = astTestMsgHTML(); });
   model.addEventListener('change', ()=>{ keep(); AST.test = null; msg.innerHTML = astTestMsgHTML(); });
   $('astTestBtn').onclick = async ()=>{
