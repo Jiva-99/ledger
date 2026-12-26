@@ -2827,6 +2827,80 @@ p.ast-brief{ font-size:12px; }
   .ast-pick{ font-size:16px; min-height:36px; }
 }
 #mtbSheet .sheet button.mtb-tile[data-tab="assistant"] svg{ background:#8944ab; }
+/* V4.35: Notes */
+.nt-head-r{ margin-left:auto; display:flex; align-items:center; gap:8px; }
+.nt-head-r input{ width:220px; height:32px; -webkit-appearance:none; appearance:none; box-sizing:border-box; background:var(--surface-raised); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:0 10px; font:inherit; font-size:13px; }
+.nt-head-r input::placeholder{ color:var(--text-faint); }
+.nt-layout{ display:grid; grid-template-columns:300px minmax(0,1fr); gap:14px; align-items:start; }
+.nt-list{ padding:8px; min-height:420px; max-height:calc(100vh - 150px); overflow:auto; }
+.nt-sec{ font-size:11px; font-weight:600; color:var(--text-faint); padding:10px 8px 4px; text-transform:uppercase; letter-spacing:.04em; }
+.nt-row{ all:unset; box-sizing:border-box; display:block; width:100%; padding:8px 10px; border-radius:8px; cursor:pointer; }
+.nt-row:hover{ background:var(--hover, rgba(128,128,128,.10)); }
+.nt-row.sel{ background:rgba(201,162,39,0.18); }
+.nt-row:focus-visible{ outline:2px solid var(--gold); outline-offset:-2px; }
+.nt-row .t{ display:flex; align-items:baseline; gap:8px; }
+.nt-row .t b{ flex:1; min-width:0; font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nt-row .t small{ font-size:11px; color:var(--text-faint); flex:none; }
+.nt-row .p{ display:block; margin-top:2px; font-size:12px; line-height:1.4; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nt-empty{ padding:40px 16px; text-align:center; color:var(--text-dim); font-size:13px; line-height:1.6; }
+.nt-pane{ padding:14px 16px 16px; min-height:420px; display:flex; flex-direction:column; }
+.nt-pane .nt-none{ margin:auto; }
+.nt-top{ display:flex; align-items:center; gap:8px; }
+.nt-top input{ flex:1; min-width:0; max-width:none; font-size:18px; font-weight:700; border-color:transparent; background:transparent; padding-left:4px; }
+.nt-top input:hover{ border-color:var(--border); }
+.nt-top .btn{ flex:none; padding:5px 12px; font-size:12.5px; }
+.nt-pin.on{ border-color:var(--gold); color:var(--gold-bright); }
+.nt-meta{ font-size:11.5px; margin:4px 0 10px 4px; }
+.nt-pane textarea{ width:100%; max-width:none; box-sizing:border-box; min-height:300px; height:44vh; resize:vertical; font:inherit; font-size:14px; line-height:1.55; padding:10px 12px; }
+.nt-bar{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
+.nt-bar-h{ font-size:11px; font-weight:600; color:var(--text-faint); text-transform:uppercase; letter-spacing:.04em; }
+.nt-bar .btn{ padding:5px 12px; font-size:12.5px; }
+.nt-bar-n{ font-size:11.5px; flex:1; min-width:180px; }
+#ntAIBox:not(:empty){ margin-top:12px; }
+.nt-ai{ border:1px solid var(--border); background:var(--surface-raised); border-radius:10px; overflow:hidden; }
+.nt-ai-h{ display:flex; align-items:center; gap:8px; padding:9px 12px; font-size:13px; }
+.nt-ai-h b{ flex:1; }
+.nt-ai-h small{ font-size:11px; color:var(--amber); }
+.nt-ai-h .btn{ padding:4px 10px; font-size:12px; }
+.nt-ai-b{ padding:10px 12px; border-top:1px solid var(--border); font-size:13px; line-height:1.55; max-height:320px; overflow:auto; }
+.nt-ai-b:empty{ display:none; }
+.nt-ai-text, #ntAILive{ white-space:pre-wrap; word-break:break-word; }
+.nt-ai-n{ padding:0 12px 8px; font-size:11.5px; }
+.nt-ai-f{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:9px 12px; border-top:1px solid var(--border); }
+.nt-ai-f .sp{ flex:1; }
+.nt-ai-f .btn{ padding:5px 12px; font-size:12.5px; }
+.nt-pick{ display:flex; align-items:flex-start; gap:8px; padding:4px 0; cursor:pointer; }
+.nt-pick input{ margin-top:3px; flex:none; }
+.nt-into{ font-size:12.5px; color:var(--text-dim); display:inline-flex; align-items:center; gap:6px; }
+.ast-card.note .ast-row .v{ white-space:pre-wrap; max-height:220px; overflow:auto; }
+.ast-dot.note{ border-radius:2px; background:var(--gold-bright); }
+.ast-card.danger .ast-dot.note{ background:var(--red); }
+@media (max-width: 1000px){ .nt-layout{ grid-template-columns:240px minmax(0,1fr); } }
+@media (max-width: 600px){
+  .nt-head-r{ width:100%; margin:0; }
+  .nt-head-r input{ flex:1; width:auto; min-width:0; font-size:16px; height:40px; }
+  .nt-head-r .btn{ min-height:40px; }
+  .nt-list{ min-height:0; max-height:none; padding:6px; }
+  .nt-row{ padding:11px 10px; }
+  .nt-row .t b{ font-size:15.5px; }
+  .nt-row .t small{ font-size:12px; }
+  .nt-row .p{ font-size:13.5px; }
+  .nt-pane{ padding:12px 12px 16px; min-height:0; }
+  .nt-back{ align-self:flex-start; margin-bottom:6px; }
+  .nt-top{ flex-wrap:wrap; }
+  .nt-top input{ flex:1 1 100%; font-size:19px; }
+  .nt-top .btn{ flex:1; min-height:40px; font-size:14px; }
+  .nt-meta{ font-size:12px; }
+  .nt-pane textarea{ font-size:16px; min-height:240px; height:46vh; }
+  .nt-bar .btn{ flex:1 1 30%; min-height:40px; font-size:13.5px; }
+  .nt-bar-n{ flex:1 1 100%; font-size:12px; }
+  .nt-ai-b{ font-size:14.5px; }
+  .nt-ai-f .btn{ flex:1; min-height:44px; font-size:14px; }
+  .nt-ai-f .sp{ display:none; }
+  .nt-into{ flex:1 1 100%; font-size:14px; }
+}
+#mtbSheet .sheet button.mtb-tile[data-tab="notes"] svg{ background:#b8860b; }
+.nt-top .btn[hidden], .nt-bar[hidden]{ display:none; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script type="module">
@@ -2946,6 +3020,7 @@ p.ast-brief{ font-size:12px; }
       <button data-tab="transactions" title="Transactions"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="label">Transactions</span></button>
       <button data-tab="planning" title="Planning"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg><span class="label">Planning</span></button>
       <button data-tab="assistant" title="Assistant"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12.5 11h.01M16 11h.01"/></svg><span class="label">Assistant</span></button>
+      <button data-tab="notes" title="Notes"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12h7M9 16h5"/></svg><span class="label">Notes</span></button>
       <div class="nav-sec" aria-hidden="true">Money</div>
       <button data-tab="networth" title="Net Worth"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="label">Net Worth</span></button>
       <button data-tab="bills" title="Bills"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span class="label">Bills</span></button>
@@ -2985,6 +3060,7 @@ p.ast-brief{ font-size:12px; }
         <button class="mtb-tile" data-tab="investments"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Investments<small id="mtbHint-investments"></small></span></button>
         <button class="mtb-tile" data-tab="liquidity"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><span>Liquidity<small id="mtbHint-liquidity"></small></span></button>
         <button class="mtb-tile" data-tab="assistant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12.5 11h.01M16 11h.01"/></svg><span>Assistant<small id="mtbHint-assistant"></small></span></button>
+        <button class="mtb-tile" data-tab="notes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12h7M9 16h5"/></svg><span>Notes<small id="mtbHint-notes"></small></span></button>
         <button class="mtb-tile" data-tab="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Settings<small id="mtbHint-settings"></small></span></button>
       </div>
       <div class="mtb-device" id="mtbDevice"></div>
@@ -3219,6 +3295,7 @@ function fillMoreHints(){
   try{ const k = tdCounts(); set('todos', k.due ? `${k.due} due today${k.overdue ? ' or overdue' : ''}` : `${k.open} open`); }catch(e){}
   set('liquidity', 'cash you can reach');
   set('assistant', 'today, chat');
+  try{ const n = (state.notes || []).length; set('notes', n ? `${n} note${n===1?'':'s'}` : 'nothing yet'); }catch(e){}
   set('settings', 'categories, data');
 }
 
@@ -3909,6 +3986,7 @@ function defaultState(){
     // every occurrence and there is only ever one copy of the details.
     events: [],        // {id,title,note,startDate,startTime,endDate,categoryId,repeat:{...}}
     wishes: [],        // V4.28 {id,name,price,currency,targetDate,priority,link,note,photo,createdAt,bought,boughtAt}
+    notes: [],         // V4.35 {id,title,text,pinned,createdAt,updatedAt}
     eventCategories: [], // {id,name,colour} — the colour is set once here, not per event
     ui: { dashYear: TODAY.getFullYear(), dashMonth: TODAY.getMonth(), dashViewMode: 'month', planYear: TODAY.getFullYear(), activeTab:'dashboard',
       trendSeries: { Budget:true, Income:true, Expenses:true, Savings:true },
@@ -4210,6 +4288,7 @@ function mergeWithDefaults(parsed){
   merged.events.forEach(ev=>{ if(!catIds.has(ev.categoryId)) ev.categoryId = ''; });
   // To-do lists. A profile always has at least one list that can't be deleted, so
   // there is always a valid home for a new item and never a blank first screen.
+  merged.notes = Array.isArray(merged.notes) ? merged.notes.filter(n=> n && typeof n === 'object' && n.id) : [];
   merged.todoLists = Array.isArray(merged.todoLists) ? merged.todoLists : [];
   merged.todos = Array.isArray(merged.todos) ? merged.todos : [];
   if(!merged.todoLists.length) merged.todoLists = [{ id: DEFAULT_TODO_LIST, name:'To do', locked:true }];
@@ -4513,7 +4592,8 @@ function formOpen(){
   if(document.getElementById('askLayer')) return true;
   const a = document.activeElement;
   if(!a || a === document.body) return false;
-  if(a.id === 'profileSelect' || a.id === 'astIn') return false;
+  if(a.id === 'profileSelect' || a.id === 'astIn' || a.id === 'ntSearch') return false;
+  if((a.id === 'ntText' || a.id === 'ntTitle') && !ntBusyTyping()) return false;
   return !!(a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
 }
 function deferSyncUntilFormCloses(){
@@ -5506,7 +5586,7 @@ function handleNavClick(e){
 document.getElementById('navTabs').addEventListener('click', handleNavClick);
 document.getElementById('mobileTabBar').addEventListener('click', handleNavClick);
 
-const MORE_TABS = ['planning','networth','bills','todos','wishlist','investments','liquidity','assistant','settings','versions'];
+const MORE_TABS = ['planning','networth','bills','todos','wishlist','investments','liquidity','assistant','notes','settings','versions'];
 
 function openMoreSheet(open){
   const sheet = document.getElementById('mtbSheet');
@@ -5674,6 +5754,7 @@ function renderTab(c, tab){
   else if(tab==='investments') renderInvestments(c);
   else if(tab==='liquidity') renderLiquidity(c);
   else if(tab==='assistant') renderAssistant(c);
+  else if(tab==='notes') renderNotes(c);
   else if(tab==='settings') renderSettings(c);
   else if(tab==='versions') renderVersions(c);
 }
@@ -14467,7 +14548,19 @@ function openWishModal(id){
 
 const VERSION_LOG = [
   {
-    no: 'V4.34', name: 'Assistant: your rules, links, to-dos', date: 'Dec 2026', current: true,
+    no: 'V4.35', name: 'Notes', date: 'Dec 2026', current: true,
+    items: [
+      'New Notes tab, in the sidebar on a computer and under More on a phone. A note has a title and text, saves as you type, and can be pinned to the top. Search looks in titles and text. Delete asks first.',
+      'Notes are part of your book, so they sync between your devices and are in backups and restore points like everything else.',
+      'With the assistant switched on, each note has three buttons: Summarise, Reorganise and Turn into to-dos. Each shows its result first. Your note only changes if you then choose it (put the summary at the top, replace the note, or keep the result as a new note), and each choice has an Undo. Turn into to-dos lets you tick which ones to add and pick the list.',
+      'In the chat, the assistant can now read your notes, save a new one, add to one, rename or pin one, replace its text, and delete one. Each is a card you confirm. Deleting a note, and replacing a note\'s whole text, only happen when you press the button on the card: typing yes does neither.',
+      'A note left open with the cursor in it no longer holds back a newer copy from another device. It only waits while you are actually typing.',
+      'Still not possible for the assistant: deleting an event or anything other than a to-do or a note, and changing a transaction, net worth, an investment, a bill, a budget, a category or a setting.',
+      'Only index.html changed. The only addition to your book is the list of notes. A device still on V4.34 keeps your notes untouched when it saves, it just cannot show them. This version includes everything in V4.34.'
+    ]
+  },
+  {
+    no: 'V4.34', name: 'Assistant: your rules, links, to-dos', date: 'Dec 2026', current: false,
     items: [
       'Standing instructions: a new box in Settings › Assistant. Type how you want it to answer, once, and it is sent with every question. For example: when I ask what is on, list only events; for Monte, Grace or Tete, include the link from the event\'s note. Kept on this device like the other assistant settings.',
       'It can now read the Note field of a calendar event, so it can give you a link you keep there. Web addresses in its answers, and under From your book, can be clicked.',
@@ -15263,7 +15356,7 @@ function fitChartText(root){
 })();
 
 /* =========================================================
-   V4.33 — ASSISTANT (V4.34: standing instructions, event notes and links, full to-do access)
+   V4.33 — ASSISTANT (V4.34: standing instructions, event notes and links, full to-do access; V4.35: notes)
    A chat tab that answers from the book and prepares to-dos and events, using a
    model that runs on this computer through Ollama. Nothing here talks to the
    internet: the only address it calls is the one typed in Settings › Assistant,
@@ -15292,6 +15385,7 @@ const AST_MAX_VIEW  = 200;     // chat items kept on this device
 const AST_MAX_STEPS = 6;       // look-ups the model may chain in one answer
 const AST_HIST_CHARS = 9000;   // how much earlier chat is sent with each question
 const AST_TOOL_CHARS = 5000;   // the most one look-up hands the model
+const AST_NOTE_READ = 4000;      // the most of one note handed to the model in the chat
 const AST_RULES_MAX = 600;     // length of the standing instructions typed in Settings
 
 function astDefaults(){ return { on:false, url:AST_DEFAULT_URL, model:AST_DEFAULT_MODEL, rules:'' }; }
@@ -15321,7 +15415,7 @@ function astPid(){ return (typeof profiles !== 'undefined' && profiles && profil
 const AST = {
   busy:false, profile:null, abort:null, live:'', draft:'', status:'', lastAsk:'',
   msgs:[], view:[], cards:{}, plans:{}, undos:{}, outcomes:[],
-  refs:{}, refSeq:{ T:0, E:0 }, seq:0,
+  refs:{}, refSeq:{ T:0, E:0, N:0 }, seq:0,
   brief:null, briefBusy:false, briefTried:'', test:null
 };
 
@@ -15379,7 +15473,7 @@ function astRef(kind, id){
   return kind + n;
 }
 function astResolve(kind, v){
-  const pool = kind === 'T' ? todoItems() : (state.events || []);
+  const pool = kind === 'T' ? todoItems() : kind === 'N' ? noteItems() : (state.events || []);
   const s = String(v == null ? '' : v).trim().replace(/^\[|\]$/g, '').trim();
   if(!s) return null;
   const up = s.toUpperCase();
@@ -15388,7 +15482,7 @@ function astResolve(kind, v){
   if(direct) return direct;
   // The model gave the name instead of the label: accepted only when exactly one item has it.
   const name = s.toLowerCase();
-  const hits = pool.filter(x=> String(kind === 'T' ? x.text : x.title).trim().toLowerCase() === name && !(kind === 'T' && x.done));
+  const hits = pool.filter(x=> String(kind === 'T' ? x.text : kind === 'N' ? ntTitle(x) : x.title).trim().toLowerCase() === name && !(kind === 'T' && x.done));
   return hits.length === 1 ? hits[0] : null;
 }
 function astListName(id){ const l = todoLists().find(x=> x.id === id); return l ? l.name : ''; }
@@ -15411,7 +15505,7 @@ function astCatByName(name){
   const n = String(name || '').trim().toLowerCase();
   return n ? ((state.eventCategories || []).find(c=> (c.name || '').toLowerCase() === n) || null) : null;
 }
-function astStrip(line){ return String(line).replace(/\s*\[[TE]\d+\]/g, ''); }
+function astStrip(line){ return String(line).replace(/\s*\[[TEN]\d+\]/g, ''); }
 function astWords(q){ return String(q || '').toLowerCase().split(/\s+/).filter(Boolean); }
 /* Web addresses in text that is ALREADY escaped become links. Only http and https, and the
    address can hold no quote or angle bracket (those are entities by now), so nothing can break
@@ -15557,8 +15651,36 @@ function astFind(inp){
   });
   const tds = todoItems().filter(t=>{ const hay = (t.text + ' ' + (t.notes || '') + ' ' + (t.steps || []).map(s=> s.text).join(' ')).toLowerCase(); return w.every(x=> hay.includes(x)); });
   tds.slice(0, 15).forEach(t=> lines.push(astTodoLine(t).replace(/^- /, '- to-do ')));
-  if(!lines.length) lines.push('No event or to-do has those words.');
+  noteItems().filter(n=>{ const hay = (String(n.title || '') + ' ' + String(n.text || '')).toLowerCase(); return w.every(x=> hay.includes(x)); })
+    .slice(0, 10).forEach(n=> lines.push(astNoteLine(n)));
+  if(!lines.length) lines.push('No event, to-do or note has those words.');
   return { title:`Found · “${w.join(' ')}”`, lines };
+}
+
+/* Notes. Without an id: one line per note. With an id: that note's own text. */
+function astNoteLine(n){
+  const body = astNote(ntPreview(n), 90);
+  return `- note "${ntTitle(n)}" · edited ${astStampOf(n.updatedAt)}${n.pinned ? ' · pinned' : ''} · ${String(n.text || '').length} characters${body ? ` · starts: ${body}` : ''} [${astRef('N', n.id)}]`;
+}
+function astStampOf(stamp){ const d = new Date(stamp); return isNaN(d) ? 'earlier' : astDay(isoDate(d)); }
+function astNotes(inp){
+  const all = ntSorted();
+  if(inp.id !== undefined && inp.id !== null && String(inp.id).trim()){
+    const n = astResolve('N', inp.id);
+    if(!n) return { error:`No note matches "${inp.id}". Call get_notes without id to see them, then pass a label like N2.` };
+    const text = String(n.text || '');
+    // Long lines are folded so a single huge paragraph cannot crowd out the question.
+    const lines = [];
+    text.slice(0, AST_NOTE_READ).split('\n').forEach(l=>{ if(!l.length){ lines.push(''); return; } for(let i = 0; i < l.length; i += 400) lines.push(l.slice(i, i + 400)); });
+    if(text.length > AST_NOTE_READ) lines.push(`(the note goes on: ${text.length - AST_NOTE_READ} more characters not shown)`);
+    if(!text.trim()) lines.push('(the note is empty)');
+    return { title:`Note “${ntTitle(n)}” [${astRef('N', n.id)}] · edited ${astStampOf(n.updatedAt)}${n.pinned ? ' · pinned' : ''}`, lines };
+  }
+  const w = astWords(inp.query);
+  const hit = all.filter(n=>{ const hay = (String(n.title || '') + ' ' + String(n.text || '')).toLowerCase(); return w.every(x=> hay.includes(x)); });
+  if(!all.length) return { title:'Notes', lines:['There are no notes yet.'] };
+  if(!hit.length) return { title:`Notes · “${w.join(' ')}”`, lines:['No note has those words.'] };
+  return { title: w.length ? `Notes · “${w.join(' ')}”` : `Notes · ${hit.length}`, lines:hit.slice(0, 40).map(astNoteLine).concat(hit.length > 40 ? [`(${hit.length - 40} more: search with query.)`] : []) };
 }
 
 /* Spending, income and saving for a period, with the budget where a month has one. */
@@ -15803,7 +15925,7 @@ function astSystemPrompt(){
   const dl = d=> `${CAL_DOW[d.getDay()]} ${isoDate(d)}`;
   const mon = mondayOf(t);
   return [
-    `You are the assistant inside Ledger, a personal budget app. You answer questions from the person's own book and prepare to-dos and calendar events for them to confirm.`,
+    `You are the assistant inside Ledger, a personal budget app. You answer questions from the person's own book and prepare to-dos, notes and calendar events for them to confirm.`,
     `Now: ${MONTHS_LONG[t.getMonth()]} ${t.getDate()}, ${t.getFullYear()}, ${hm}${tz ? ' (' + tz + ')' : ''}.`,
     `Dates: today is ${dl(t)}. Tomorrow is ${dl(addDays(t, 1))}. Then ${[2,3,4,5,6,7].map(i=> dl(addDays(t, i))).join(', ')}.`,
     `This week is ${dl(mon)} to ${dl(addDays(mon, 6))}. Next week is ${dl(addDays(mon, 7))} to ${dl(addDays(mon, 13))}.`,
@@ -15811,14 +15933,15 @@ function astSystemPrompt(){
     ``,
     `Rules:`,
     `1. Every figure, date and item you mention must come from a tool result in this conversation. Call a tool first. Never guess, and never add up or convert amounts yourself: the tools do that.`,
-    `2. add_todo, update_todo, delete_todo, add_event and move_event only prepare a card. Nothing is saved or deleted until the person presses the button on the card. Never say it is saved, added, deleted or done. Say it is ready for them to confirm.`,
-    `3. To-dos are the only thing you can delete, with delete_todo, and only when the person asks. You cannot delete events. You cannot change transactions, net worth, investments, bills, budgets, categories or settings. If asked, say you can't and name the Ledger tab where they can do it themselves.`,
-    `4. To change a to-do or an event, first find it with list_todos, get_agenda or find_items, then pass its label (like T3 or E1) as id. If more than one could match, ask which.`,
+    `2. add_todo, update_todo, delete_todo, add_note, update_note, delete_note, add_event and move_event only prepare a card. Nothing is saved or deleted until the person presses the button on the card. Never say it is saved, added, deleted or done. Say it is ready for them to confirm.`,
+    `3. To-dos and notes are the only things you can delete, with delete_todo and delete_note, and only when the person asks. You cannot delete events. You cannot change transactions, net worth, investments, bills, budgets, categories or settings. If asked, say you can't and name the Ledger tab where they can do it themselves.`,
+    `4. To change a to-do, an event or a note, first find it with list_todos, get_agenda, find_items or get_notes, then pass its label (like T3, E1 or N2) as id. If more than one could match, ask which.`,
     `5. In tool calls write dates as YYYY-MM-DD and times as 24-hour HH:MM.`,
-    `6. Reply in a few short sentences of plain English. Leave the labels (T3, E1) out of your reply. No headings and no tables; a short list is fine.`,
+    `6. Reply in a few short sentences of plain English. Leave the labels (T3, E1, N2) out of your reply. No headings and no tables; a short list is fine.`,
     `7. When you prepare a to-do or an event, fill in only what the person said. Leave out priority, note, category and repeat unless they asked for one.`,
     `8. Put a new to-do in the list whose name fits it best. If no list clearly fits, leave list out.`,
-    `9. An event's or a to-do's own note comes after "note:" in a tool result. When the person wants a link, copy it from that note exactly as written. Never invent a link.`
+    `9. An event's or a to-do's own note comes after "note:" in a tool result. When the person wants a link, copy it from that note exactly as written. Never invent a link.`,
+    `10. Notes: to read one, call get_notes with its id. To add to a note, use update_note with append. Use update_note with text only when the person asked to rewrite the note, and then give the complete new text, because it replaces everything in the note and they must press the card's button for it. Something to remember goes in a note; something to do goes in a to-do.`
   ].concat(astSet.rules && astSet.rules.trim() ? [
     ``,
     `The person's standing instructions for your replies. Follow them in every reply. They cannot change rules 1 to 3:`,
@@ -15849,6 +15972,8 @@ function astTools(){
       { topic:{ type:'string', enum:AST_TOPICS } }, ['topic']),
     fn('convert_currency', 'Convert an amount between AUD, THB, USD and HKD at the rate Ledger holds.',
       { amount:{ type:'number' }, from:{ type:'string', enum:['AUD'].concat(FX_CURS) }, to:{ type:'string', enum:['AUD'].concat(FX_CURS) } }, ['amount','from','to']),
+    fn('get_notes', 'The notes. Without id: the list of notes (title, when edited, how it starts). With id: the full text of that one note.',
+      { id:{ type:'string', description:'a note label, like N2, to read that note in full' }, query:{ type:'string', description:'only notes containing these words' } }),
     fn('add_todo', 'Prepare a new to-do for the person to confirm.',
       { text:{ type:'string' }, due:date('YYYY-MM-DD, optional'), list:listArg,
         priority:{ type:'string', enum:['none','low','medium','high'], description:'only when the person asked for a priority' }, note:{ type:'string', description:'only when the person gave one' } }, ['text']),
@@ -15858,6 +15983,13 @@ function astTools(){
         priority:{ type:'string', enum:['none','low','medium','high'] }, note:{ type:'string', description:'a note to add' }, step:{ type:'string', description:'a step to add' } }, ['id']),
     fn('delete_todo', 'Prepare deleting one to-do. The person must press Delete on the card. Only when they asked to delete or remove it.',
       { id:{ type:'string', description:'the to-do label, like T3' } }, ['id']),
+    fn('add_note', 'Prepare a new note for the person to confirm. For something to keep or remember, not something to do.',
+      { title:{ type:'string', description:'a short title' }, text:{ type:'string', description:'the note itself, in plain text; use line breaks and "- " for lists' } }, ['text']),
+    fn('update_note', 'Prepare a change to one note for the person to confirm. Give id and only what changes.',
+      { id:{ type:'string', description:'the note label, like N2' }, title:{ type:'string', description:'new title' }, append:{ type:'string', description:'text to add at the end of the note' },
+        text:{ type:'string', description:'the complete new text; replaces everything in the note' }, pinned:{ type:'boolean', description:'true pins it, false unpins it' } }, ['id']),
+    fn('delete_note', 'Prepare deleting one note. The person must press Delete on the card. Only when they asked to delete or remove it.',
+      { id:{ type:'string', description:'the note label, like N2' } }, ['id']),
     fn('add_event', 'Prepare a new calendar event for the person to confirm.',
       { title:{ type:'string' }, date:date('start date, YYYY-MM-DD'), time:{ type:'string', description:'HH:MM 24-hour; leave out for all day' },
         end_date:date('last day, for an event over several days'), category:{ type:'string' }, note:{ type:'string' },
@@ -15866,9 +15998,9 @@ function astTools(){
       { id:{ type:'string', description:'the event label, like E1' }, date:date('new start date, YYYY-MM-DD'), time:{ type:'string', description:'new time HH:MM; "" for all day' } }, ['id'])
   ];
 }
-const AST_READ  = { get_agenda:astAgenda, list_todos:astListTodos, find_items:astFind, get_spending:astSpending,
+const AST_READ  = { get_agenda:astAgenda, list_todos:astListTodos, find_items:astFind, get_spending:astSpending, get_notes:astNotes,
                     find_transactions:astFindTx, get_overview:astOverview, convert_currency:astConvert };
-const AST_WRITE = ['add_todo', 'update_todo', 'delete_todo', 'add_event', 'move_event'];
+const AST_WRITE = ['add_todo', 'update_todo', 'delete_todo', 'add_note', 'update_note', 'delete_note', 'add_event', 'move_event'];
 
 /* ---------- the four things it may prepare: each becomes a card ---------- */
 function astPlanFor(name, inp){
@@ -15994,6 +16126,87 @@ function astPlanFor(name, inp){
         return ()=>{ const arr = todoItems(); if(!arr.some(x=> x.id === before.id)) arr.splice(Math.min(Math.max(at, 0), arr.length), 0, before); };
       } };
   }
+  if(name === 'add_note'){
+    const text = String(inp.text || '').replace(/\r\n?/g, '\n').trim();
+    let title = String(inp.title || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if(!text && !title) return err('The note needs some text.');
+    if(text.length > NT_MAX) return err(`A note holds at most ${NT_MAX} characters.`);
+    const rows = [['Title', title || ntTitle({ text })]];
+    if(text) rows.push(['Note', text]);
+    let made = null;
+    return { kind:'note', title:'New note', rows, yes:'Save note',
+      done:()=> `Saved the note “${title || ntTitle({ text })}”`,
+      tell:()=> `Saved the note "${title || ntTitle({ text })}"${made ? ` [${astRef('N', made)}]` : ''}`,
+      apply:()=>{
+        ntFlush();
+        const n = ntAdd({ title, text });
+        made = n.id;
+        return ()=> astRestore('notes', n.id, null);
+      } };
+  }
+  if(name === 'update_note'){
+    const n = astResolve('N', inp.id);
+    if(!n) return err(`No note matches "${inp.id}". Look it up with get_notes first and pass its label, like N2.`);
+    const given = v=> v !== undefined && v !== null;
+    const rows = [['Note', ntTitle(n)]], ch = {};
+    const title = given(inp.title) ? String(inp.title).replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+    if(title && title !== String(n.title || '').trim()){ ch.title = title; rows.push(['Title', { was:ntTitle(n), now:title }]); }
+    const text = given(inp.text) ? String(inp.text).replace(/\r\n?/g, '\n').trim() : '';
+    const add = given(inp.append) ? String(inp.append).replace(/\r\n?/g, '\n').trim() : '';
+    if(text && add) return err('Give append to add to the note, or text to replace it, not both.');
+    if(text && text !== String(n.text || '').trim()){
+      if(text.length > NT_MAX) return err(`A note holds at most ${NT_MAX} characters.`);
+      ch.text = text; rows.push(['New text', text]);
+    }
+    if(add){
+      if(String(n.text || '').length + add.length + 1 > NT_MAX) return err(`That would take the note past ${NT_MAX} characters.`);
+      ch.append = add; rows.push(['Added at the end', add]);
+    }
+    const pin = inp.pinned === true || inp.pinned === 'true', unpin = inp.pinned === false || inp.pinned === 'false';
+    if(pin && !n.pinned){ ch.pinned = true; rows.push(['Pinned', 'Yes']); }
+    if(unpin && n.pinned){ ch.pinned = false; rows.push(['Pinned', 'No']); }
+    if(!Object.keys(ch).length) return err('Nothing would change. Give the fields that should change.');
+    const was = String(n.text || '').length;
+    const what = [ch.title ? `renamed to "${ch.title}"` : '', ch.text ? 'text replaced' : '', ch.append ? 'text added' : '', ch.pinned === true ? 'pinned' : '', ch.pinned === false ? 'unpinned' : ''].filter(Boolean).join(', ');
+    return { kind:'note', title: ch.text ? 'Replace note text' : 'Change note', rows, yes: ch.text ? 'Replace text' : 'Save change', press:!!ch.text,
+      warn: ch.text ? `This replaces everything in the note (${was} characters now, ${ch.text.length} after). Undo puts the old text back.` : '',
+      done:()=> `“${ntTitle(n)}” · ${what}`,
+      tell:()=> `Changed the note "${ntTitle(n)}": ${what}`,
+      apply:()=>{
+        ntFlush();
+        const cur = ntItem(n.id);
+        if(!cur) return 'That note is no longer there.';
+        const before = astCopy(cur);
+        if(ch.text) captureRestorePoint('Before replacing a note', true);
+        if(ch.title) cur.title = ch.title;
+        if(ch.text) cur.text = ch.text;
+        if(ch.append) cur.text = (String(cur.text || '').replace(/\s+$/, '') + (String(cur.text || '').trim() ? '\n' : '') + ch.append).slice(0, NT_MAX);
+        if(ch.pinned !== undefined) cur.pinned = ch.pinned;
+        cur.updatedAt = new Date().toISOString();
+        return ()=> astRestore('notes', n.id, before);
+      } };
+  }
+  if(name === 'delete_note'){
+    const n = astResolve('N', inp.id);
+    if(!n) return err(`No note matches "${inp.id}". Look it up with get_notes first and pass its label, like N2.`);
+    const len = String(n.text || '').length;
+    const rows = [['Note', ntTitle(n)], ['Edited', astStampOf(n.updatedAt)]];
+    if(ntPreview(n)) rows.push(['Starts', astNote(ntPreview(n), 160)]);
+    return { kind:'note', title:'Delete note', rows, yes:'Delete', danger:true,
+      warn:`The whole note is deleted${len ? ` (${len} characters)` : ''}.`,
+      done:()=> `Deleted the note “${ntTitle(n)}”`,
+      tell:()=> `Deleted the note "${ntTitle(n)}"`,
+      apply:()=>{
+        ntFlush();
+        const cur = ntItem(n.id);
+        if(!cur) return 'That note is no longer there.';
+        const before = astCopy(cur), at = noteItems().indexOf(cur);
+        captureRestorePoint('Before deleting a note', true);
+        state.notes = noteItems().filter(x=> x.id !== cur.id);
+        if(ntSel === cur.id){ ntSel = null; ntAI = null; ntPhoneScreen = 'list'; }
+        return ()=>{ const arr = noteItems(); if(!arr.some(x=> x.id === before.id)) arr.splice(Math.min(Math.max(at, 0), arr.length), 0, before); };
+      } };
+  }
   if(name === 'add_event'){
     const title = String(inp.title || '').trim();
     if(!title) return err('The event needs a title.');
@@ -16081,13 +16294,13 @@ function astRunTool(name, inp){
       if(plan.error) return { text:'Error: ' + plan.error };
       const id = 'ac' + (++AST.seq) + Date.now().toString(36).slice(-4);
       AST.plans[id] = plan;
-      AST.cards[id] = { id, status:'pending', title:plan.title, kind:plan.kind, rows:plan.rows, warn:plan.warn || '', yes:plan.yes, danger:!!plan.danger };
+      AST.cards[id] = { id, status:'pending', title:plan.title, kind:plan.kind, rows:plan.rows, warn:plan.warn || '', yes:plan.yes, danger:!!plan.danger, press:!!plan.press };
       if(plan.setList && todoLists().length > 1) AST.cards[id].listId = plan.listId;      // the card offers the lists
       return { card:id, text: plan.danger
         ? `A card "${plan.title}" is now on screen. Nothing is deleted yet: only the person pressing Delete on the card deletes it. Tell them to check the card and press Delete if they are sure.`
         : `A card "${plan.title}" is now on screen for the person to confirm. It is NOT saved yet. Tell them it is ready to check and confirm.` };
     }
-    return { text:`Error: there is no action called "${name}". You can only use: ${Object.keys(AST_READ).concat(AST_WRITE).join(', ')}. Only to-dos can be deleted. Events cannot be deleted, and transactions, net worth, investments, bills, budgets, categories and settings cannot be changed from here.` };
+    return { text:`Error: there is no action called "${name}". You can only use: ${Object.keys(AST_READ).concat(AST_WRITE).join(', ')}. Only to-dos and notes can be deleted. Events cannot be deleted, and transactions, net worth, investments, bills, budgets, categories and settings cannot be changed from here.` };
   }catch(e){ return { text:'Error: ' + ((e && e.message) || 'something went wrong') }; }
 }
 
@@ -16152,7 +16365,7 @@ function astLoadChat(){
   if(AST.abort){ try{ AST.abort.abort(); }catch(e){} }
   AST.profile = astPid();
   AST.msgs = []; AST.view = []; AST.cards = {}; AST.plans = {}; AST.undos = {}; AST.outcomes = [];
-  AST.refs = {}; AST.refSeq = { T:0, E:0 }; AST.brief = null; AST.briefTried = '';
+  AST.refs = {}; AST.refSeq = { T:0, E:0, N:0 }; AST.brief = null; AST.briefTried = '';
   try{
     const h = JSON.parse(localStorage.getItem(astChatKey()) || 'null');
     if(h && Array.isArray(h.msgs) && Array.isArray(h.view)){
@@ -16160,7 +16373,7 @@ function astLoadChat(){
       AST.view = h.view.filter(v=> v && typeof v.t === 'string');
       AST.cards = (h.cards && typeof h.cards === 'object') ? h.cards : {};
       if(h.refs && typeof h.refs === 'object') AST.refs = h.refs;
-      if(h.refSeq && typeof h.refSeq === 'object') AST.refSeq = { T:Number(h.refSeq.T) || 0, E:Number(h.refSeq.E) || 0 };
+      if(h.refSeq && typeof h.refSeq === 'object') AST.refSeq = { T:Number(h.refSeq.T) || 0, E:Number(h.refSeq.E) || 0, N:Number(h.refSeq.N) || 0 };
       // A card can't outlive the page that made it: it is closed, never quietly saved.
       Object.values(AST.cards).forEach(c=>{ if(c.status === 'pending') c.status = 'expired'; if(c.status === 'done') c.status = 'kept'; });
     }
@@ -16174,7 +16387,7 @@ function astEnsureProfile(){ if(AST.profile !== astPid()) astLoadChat(); }
 function astClearChat(){
   try{ localStorage.removeItem(astChatKey()); }catch(e){}
   AST.msgs = []; AST.view = []; AST.cards = {}; AST.plans = {}; AST.undos = {}; AST.outcomes = [];
-  AST.refs = {}; AST.refSeq = { T:0, E:0 };
+  AST.refs = {}; AST.refSeq = { T:0, E:0, N:0 };
   astPaint();
 }
 
@@ -16265,9 +16478,10 @@ async function astSend(raw){
     AST.view.push({ t:'u', text });
     if(astNoText(text)){ pend.forEach(c=> astCancel(c.id)); AST.view.push({ t:'a', text:'OK, nothing changed.' }); }
     else {
-      const risky = pend.filter(c=> c.danger);
-      const n = pend.filter(c=> !c.danger && astApply(c.id)).length;
-      AST.view.push({ t:'a', text:[n === 1 ? 'Saved.' : n ? `Saved ${n} changes.` : '', risky.length ? 'Deleting needs a press on the card’s Delete button: typing yes doesn’t delete.' : ''].filter(Boolean).join(' ') });
+      const risky = pend.filter(c=> c.danger), heavy = pend.filter(c=> c.press && !c.danger);
+      const n = pend.filter(c=> !c.danger && !c.press && astApply(c.id)).length;
+      AST.view.push({ t:'a', text:[n === 1 ? 'Saved.' : n ? `Saved ${n} changes.` : '', risky.length ? 'Deleting needs a press on the card’s Delete button: typing yes doesn’t delete.' : '',
+        heavy.length ? 'Replacing a note’s text needs a press on the card’s button: typing yes doesn’t do it.' : ''].filter(Boolean).join(' ') });
     }
     astPaint(); astSaveChat();
     return;
@@ -16453,8 +16667,8 @@ function astCardHTML(c){
     ? `<select class="ast-pick" aria-label="List" data-astlist="${astEsc(c.id)}">${todoLists().map(l=> `<option value="${astEsc(l.id)}" ${l.id === c.listId ? 'selected' : ''}>${astEsc(l.name)}</option>`).join('')}</select>`
     : val(r[1])}</span></div>`).join('');
   if(live){
-    return `<div class="ast-card${c.danger ? ' danger' : ''}" data-card="${astEsc(c.id)}">
-      <div class="ast-card-h"><span class="ast-dot ${c.kind === 'todo' ? 'todo' : ''}"></span><b>${astEsc(c.title)}</b><small>${c.danger ? 'not deleted yet' : 'not saved yet'}</small></div>
+    return `<div class="ast-card${c.danger ? ' danger' : ''}${c.kind === 'note' ? ' note' : ''}" data-card="${astEsc(c.id)}">
+      <div class="ast-card-h"><span class="ast-dot ${c.kind === 'todo' ? 'todo' : c.kind === 'note' ? 'note' : ''}"></span><b>${astEsc(c.title)}</b><small>${c.danger ? 'not deleted yet' : 'not saved yet'}</small></div>
       ${rows}
       ${c.warn ? `<div class="ast-warn">${astEsc(c.warn)}</div>` : ''}
       <div class="ast-card-b"><button type="button" class="btn secondary" data-astno="${astEsc(c.id)}">${c.danger ? 'Keep it' : 'Cancel'}</button>
@@ -16467,6 +16681,10 @@ function astCardHTML(c){
   if(c.status === 'failed') return `<div class="ast-done muted"><span>${c.danger ? 'Not deleted' : 'Not saved'}: ${astEsc(c.result)}</span></div>`;
   if(c.status === 'expired') return `<div class="ast-done muted"><span>${astEsc(c.title)} — closed before it was confirmed. Nothing changed.</span></div>`;
   return `<div class="ast-done muted"><span>Cancelled: ${astEsc(c.title)}. Nothing changed.</span></div>`;
+}
+/* A phone or tablet: the model is not on it, so the chat cannot work there as set up. */
+function astHandheld(){
+  try{ return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }catch(e){ return false; }
 }
 function astStatusHTML(){
   if(!astSet.on) return '<span class="ast-pill">Off</span>';
@@ -16501,8 +16719,8 @@ function astLogHTML(){
   if(!AST.view.length){
     parts.push(`<div class="ast-empty">
       <b>Ask about your book</b>
-      <p>“What’s on this week?” · “How much have I spent on groceries this month?” · “Add a to-do: renew passport, due Friday” · “Move the dentist to 3 pm”</p>
-      <p class="muted">It runs on this computer. Nothing is saved until you press the button on a card (or type yes). It can delete a to-do, only by you pressing Delete on its card.</p>
+      <p>“What’s on this week?” · “How much have I spent on groceries this month?” · “Add a to-do: renew passport, due Friday” · “Move the dentist to 3 pm” · “Note this: the gate code is 4471”</p>
+      <p class="muted">It runs on this computer. Nothing is saved until you press the button on a card (or type yes). It can delete a to-do or a note, only by you pressing Delete on its card.</p>
     </div>`);
   }
   AST.view.forEach(v=>{
@@ -16581,8 +16799,10 @@ function renderAssistant(c){
       </div>
     </section>` : `
     <section class="card dash-card ast-off">
-      <div><b>The chat is off on this device.</b> <span class="muted">It needs a model running on this computer through Ollama, so it is set up once per computer. The summary above works without it.</span></div>
-      <button type="button" class="btn secondary" id="astOffGo">Open Settings › Assistant</button>
+      ${astHandheld()
+        ? `<div><b>The chat works on your computer, not on this ${/iPad/i.test(navigator.userAgent || '') || navigator.platform === 'MacIntel' ? 'tablet' : 'phone'}.</b> <span class="muted">The model that answers is installed on the computer, and a phone cannot reach it. The summary above works here, and so do Notes and To-dos. Anything the assistant saved on the computer syncs to this device like the rest of your book.</span></div>`
+        : `<div><b>The chat is off on this device.</b> <span class="muted">It needs a model running on this computer through Ollama, so it is set up once per computer. The summary above works without it.</span></div>
+      <button type="button" class="btn secondary" id="astOffGo">Open Settings › Assistant</button>`}
     </section>`}`;
   astPaintToday();
   astPaintStatus();
@@ -16697,6 +16917,7 @@ function astSettingsHTML(){
     <section class="card dash-card" id="set-assistant">
       <div class="dash-card-head"><span class="dash-card-title">Assistant</span><span class="muted">this device only</span></div>
       <div class="muted set-note">A chat tab that answers from your book and prepares to-dos and events for you to confirm. It uses a model running on this computer through Ollama: your figures go to that address and nowhere else. These settings and the chat are kept on this device, not synced and not in backups.</div>
+      ${astHandheld() ? '<div class="ast-set-h" id="astPhoneNote"><b>On a phone or tablet, leave this off.</b> The model is installed on your computer and this device cannot reach it, so the chat would only show an error. The Assistant tab still shows today’s summary here.</div>' : ''}
       <div class="ast-set">
         <div class="ast-set-r">
           <span class="k">Assistant</span>
@@ -16746,7 +16967,7 @@ function astSettingsHTML(){
         </div>
         <div class="ast-set-r">
           <span class="k">What it can do</span>
-          <div class="ast-set-h" style="margin-top:0;">Read: the calendar, to-dos, spending and budgets, transactions, bills, net worth, investments, liquidity and the wishlist. Prepare, as a card that is saved only when you press its button or type yes: a new to-do, any change to a to-do (tick or untick, wording, due date, list, priority, note, step), a new event, moving an event. Delete a to-do, only when you press Delete on its card: typing yes does not delete. It cannot delete events or anything else, and cannot change transactions, net worth, investments, bills, budgets, categories or settings.</div>
+          <div class="ast-set-h" style="margin-top:0;">Read: the calendar, to-dos, notes, spending and budgets, transactions, bills, net worth, investments, liquidity and the wishlist. Prepare, as a card that is saved only when you press its button or type yes: a new to-do, any change to a to-do (tick or untick, wording, due date, list, priority, note, step), a new note, any change to a note (title, adding text, replacing the text, pinning), a new event, moving an event. Replacing a note’s whole text needs the card’s button, not a typed yes. Inside a note: summarise it, reorganise it or pull out its to-dos, each shown first and saved only if you choose. Delete a to-do or a note, only when you press Delete on its card: typing yes does not delete. It cannot delete events or anything else, and cannot change transactions, net worth, investments, bills, budgets, categories or settings.</div>
         </div>
       </div>
     </section>`;
@@ -16783,6 +17004,332 @@ function wireAstSettings(c){
     if(await askConfirm('Clear the assistant’s chat on this device? Anything already saved to your book stays.', { ok:'Clear chat' })){ astClearChat(); toast('Chat cleared on this device.'); }
   };
 }
+
+/* =========================================================
+   V4.35 — NOTES
+   Plain notes kept in the book (state.notes), so they sync and back up like
+   everything else: {id, title, text, pinned, createdAt, updatedAt}.
+   A new note is only added to the book once something is typed in it.
+   With the assistant switched on, a note has three buttons (Summarise,
+   Reorganise, Turn into to-dos). Each shows its result first; the note only
+   changes if you choose to, and each choice has an Undo.
+========================================================= */
+const NT_MAX = 20000;            // characters in one note
+const NT_SEND = 8000;            // the most of a note handed to the model
+const NT_NEW = '__new';          // the unsaved note open in the editor
+let ntSel = null, ntSearch = '', ntPhoneScreen = 'list', ntSaveTimer = null;
+let ntDraft = { title:'', text:'' };
+let ntAI = null;                 // what the assistant is doing, or has prepared, for the open note
+let ntLastKey = 0, ntComposing = false;
+/* A note can sit open with the cursor in it all day. It only counts as "being edited"
+   (which holds back a newer copy from another device) while typing is actually going on. */
+function ntBusyTyping(){ return ntComposing || ntSaveTimer !== null || Date.now() - ntLastKey < 4000; }
+
+function noteItems(){ return state.notes || (state.notes = []); }
+function ntItem(id){ return (state.notes || []).find(n=> n.id === id) || null; }
+function ntTitle(n){
+  const t = String((n && n.title) || '').trim();
+  if(t) return t;
+  const first = String((n && n.text) || '').trim().split('\n')[0].trim();
+  return first ? (first.length > 60 ? first.slice(0, 60) + '…' : first) : 'New note';
+}
+function ntPreview(n){
+  const lines = String(n.text || '').split('\n').map(l=> l.trim()).filter(Boolean);
+  // With no title the first line is already shown as the title, so the preview starts at the second.
+  const from = String(n.title || '').trim() ? lines : lines.slice(1);
+  return from.join(' ').slice(0, 140);
+}
+function ntSorted(){
+  return (state.notes || []).slice().sort((a,b)=> (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+}
+function ntWhen(isoStamp){
+  const d = new Date(isoStamp);
+  if(isNaN(d)) return '';
+  const day = isoDate(d), n = dayDiff(todayDate(), new Date(day+'T00:00:00'));
+  if(n === 0) return 'Today';
+  if(n === -1) return 'Yesterday';
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() !== TODAY.getFullYear() ? ' ' + d.getFullYear() : ''}`;
+}
+function ntClock(isoStamp){
+  const d = new Date(isoStamp);
+  return isNaN(d) ? '' : `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2,'0')} ${d.getHours() >= 12 ? 'pm' : 'am'}`;
+}
+/* Typing saves a moment after the last key, not on every key: a save writes the whole book. */
+function ntSave(){ clearTimeout(ntSaveTimer); ntSaveTimer = null; saveState(); }
+function ntSaveSoon(){ clearTimeout(ntSaveTimer); ntSaveTimer = setTimeout(ntSave, 700); }
+function ntFlush(){ if(ntSaveTimer) ntSave(); }
+function ntAdd(fields){
+  const now = new Date().toISOString();
+  const n = { id:uid(), title:String((fields && fields.title) || '').slice(0, 120), text:String((fields && fields.text) || '').slice(0, NT_MAX), pinned:false, createdAt:now, updatedAt:now };
+  noteItems().push(n);
+  return n;
+}
+function ntMatches(n){
+  const w = ntSearch.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if(!w.length) return true;
+  const hay = (String(n.title || '') + ' ' + String(n.text || '')).toLowerCase();
+  return w.every(x=> hay.includes(x));
+}
+function ntOpen(id){
+  ntFlush();
+  ntSel = id; ntPhoneScreen = 'note'; ntAI = null;
+  if(id === NT_NEW) ntDraft = { title:'', text:'' };
+  render();
+  if(id === NT_NEW && !isPhone()){ const t = document.getElementById('ntTitle'); if(t) t.focus(); }
+}
+function ntDelete(id){
+  const n = ntItem(id);
+  if(!n) return;
+  confirmDestructive({
+    title:'Delete note', what:escHTML(ntTitle(n)),
+    lines:['The whole note is deleted. This can’t be undone.'],
+    confirmLabel:'Delete',
+    onConfirm:()=>{
+      ntFlush();
+      captureRestorePoint('Before deleting a note', true);
+      state.notes = noteItems().filter(x=> x.id !== id);
+      if(ntSel === id){ ntSel = null; ntPhoneScreen = 'list'; ntAI = null; }
+      ntSave(); render(); toast('Note deleted.');
+    }
+  });
+}
+
+/* ---------- drawing ---------- */
+function ntListHTML(){
+  const all = ntSorted(), shown = all.filter(ntMatches);
+  if(!all.length) return `<div class="nt-empty">No notes yet.<br>Press <b>New note</b> and start typing.</div>`;
+  if(!shown.length) return `<div class="nt-empty">No note has “${escHTML(ntSearch.trim())}”.</div>`;
+  const row = n=> `<button type="button" class="nt-row${n.id === ntSel ? ' sel' : ''}" data-nt="${escHTML(n.id)}">
+      <span class="t"><b>${escHTML(ntTitle(n))}</b><small>${escHTML(ntWhen(n.updatedAt))}</small></span>
+      <span class="p">${escHTML(ntPreview(n)) || '&nbsp;'}</span></button>`;
+  const pinned = shown.filter(n=> n.pinned), rest = shown.filter(n=> !n.pinned);
+  return (pinned.length ? `<div class="nt-sec">Pinned</div>${pinned.map(row).join('')}` : '')
+       + (rest.length ? `${pinned.length ? '<div class="nt-sec">All notes</div>' : ''}${rest.map(row).join('')}` : '');
+}
+function ntMetaText(n){
+  if(!n) return 'Not saved yet. It is added to your book when you start typing.';
+  return `Edited ${ntWhen(n.updatedAt).toLowerCase()}, ${ntClock(n.updatedAt)} · created ${ntWhen(n.createdAt).toLowerCase()} · saves as you type`;
+}
+function ntAIHTML(){
+  const j = ntAI;
+  if(!j || j.noteId !== ntSel) return '';
+  const name = { summary:'Summary', reorganise:'Reorganised', todos:'To-dos' }[j.kind];
+  if(j.done) return `<div class="ast-done"><span class="ok" aria-hidden="true">✓</span><span>${escHTML(j.done)}</span>${j.undo ? '<button type="button" class="btn secondary" id="ntAIUndo">Undo</button>' : ''}<button type="button" class="btn secondary" id="ntAIClose">Close</button></div>`;
+  if(j.busy) return `<div class="nt-ai"><div class="nt-ai-h"><b>${{ summary:'Summarising', reorganise:'Reorganising', todos:'Finding the to-dos' }[j.kind]}…</b><button type="button" class="btn secondary" id="ntAIStop">Stop</button></div>
+      <div class="nt-ai-b muted" id="ntAILive">${escHTML(j.text)}</div></div>`;
+  if(j.error) return `<div class="nt-ai"><div class="nt-ai-h"><b class="neg">${escHTML(j.error)}</b><button type="button" class="btn secondary" id="ntAIClose">Close</button></div></div>`;
+  if(j.kind === 'todos'){
+    const lists = todoLists();
+    return `<div class="nt-ai"><div class="nt-ai-h"><b>To-dos found by the assistant</b><small>not added yet</small></div>
+      <div class="nt-ai-b">${j.items.map((it, i)=> `<label class="nt-pick"><input type="checkbox" data-ntitem="${i}" ${it.on ? 'checked' : ''}> <span>${escHTML(it.text)}</span></label>`).join('')}</div>
+      <div class="nt-ai-f">${lists.length > 1 ? `<label class="nt-into">Into <select id="ntAIList" class="ast-pick">${lists.map(l=> `<option value="${escHTML(l.id)}" ${l.id === j.listId ? 'selected' : ''}>${escHTML(l.name)}</option>`).join('')}</select></label>` : ''}
+        <span class="sp"></span><button type="button" class="btn secondary" id="ntAIClose">Discard</button>
+        <button type="button" class="btn" id="ntAIAdd">${escHTML(ntAddLabel(j))}</button></div></div>`;
+  }
+  return `<div class="nt-ai"><div class="nt-ai-h"><b>${name} by the assistant</b><small>not saved yet</small></div>
+    <div class="nt-ai-b nt-ai-text">${escHTML(j.text)}</div>
+    ${j.cut ? '<div class="nt-ai-n muted">The note is long: only its first 8,000 characters were read.</div>' : ''}
+    <div class="nt-ai-f"><span class="sp"></span><button type="button" class="btn secondary" id="ntAIClose">Discard</button>
+      <button type="button" class="btn secondary" id="ntAIInto">${j.kind === 'summary' ? 'Put at the top of this note' : 'Replace this note'}</button>
+      <button type="button" class="btn" id="ntAINew">Keep as a new note</button></div></div>`;
+}
+function ntAddLabel(j){ const n = j.items.filter(i=> i.on).length; return n === 1 ? 'Add 1 to-do' : `Add ${n} to-dos`; }
+function ntPaneHTML(){
+  const isNew = ntSel === NT_NEW, n = isNew ? null : ntItem(ntSel);
+  if(!isNew && !n) return `<div class="nt-empty nt-none">Select a note, or press <b>New note</b>.</div>`;
+  const v = n || ntDraft;
+  return `
+    ${isPhone() ? '<button type="button" class="td-link nt-back" id="ntBack">‹ Notes</button>' : ''}
+    <div class="nt-top">
+      <label class="ast-sr" for="ntTitle">Title</label>
+      <input type="text" id="ntTitle" maxlength="120" placeholder="Title" autocomplete="off" value="${escHTML(v.title || '')}">
+      <button type="button" class="btn secondary nt-pin${n && n.pinned ? ' on' : ''}" id="ntPin" aria-pressed="${!!(n && n.pinned)}" ${n ? '' : 'hidden'}>${n && n.pinned ? 'Pinned' : 'Pin'}</button>
+      <button type="button" class="btn danger" id="ntDel" ${n ? '' : 'hidden'}>Delete</button>
+    </div>
+    <div class="muted nt-meta" id="ntMeta">${escHTML(ntMetaText(n))}</div>
+    <label class="ast-sr" for="ntText">Note</label>
+    <textarea id="ntText" maxlength="${NT_MAX}" placeholder="Write here…">${escHTML(v.text || '')}</textarea>
+    ${astSet.on ? `<div class="nt-bar" id="ntBar" ${n ? '' : 'hidden'}>
+      <span class="nt-bar-h">Assistant</span>
+      <button type="button" class="btn secondary" data-ntask="summary">Summarise</button>
+      <button type="button" class="btn secondary" data-ntask="reorganise">Reorganise</button>
+      <button type="button" class="btn secondary" data-ntask="todos">Turn into to-dos</button>
+      <span class="muted nt-bar-n">Each shows its result first. Your note only changes if you choose it.</span>
+    </div>` : ''}
+    <div id="ntAIBox">${ntAIHTML()}</div>`;
+}
+function ntPaintList(){
+  const el = document.getElementById('ntList');
+  if(el) el.innerHTML = ntListHTML();
+  const sub = document.getElementById('ntCount');
+  if(sub) sub.textContent = ntCountText();
+}
+function ntCountText(){
+  const all = state.notes || [], p = all.filter(n=> n.pinned).length;
+  return `${all.length} note${all.length === 1 ? '' : 's'}${p ? ` · ${p} pinned` : ''}`;
+}
+function ntPaintAI(){
+  const box = document.getElementById('ntAIBox');
+  if(!box) return;
+  box.innerHTML = ntAIHTML();
+  ntWireAI();
+}
+
+/* ---------- the three assistant buttons ---------- */
+function ntParseItems(text){
+  const seen = new Set(), out = [];
+  String(text || '').split('\n').forEach(l=>{
+    let t = l.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, '').replace(/^\[[ xX]?\]\s*/, '').replace(/\*\*/g, '').trim().replace(/[.;]+$/, '');
+    if(!/^\s*(?:[-•*]|\d+[.)])/.test(l)) return;          // only real list lines: a sentence of chat is not a to-do
+    if(t.length < 2 || /^none\b/i.test(t)) return;
+    t = t.slice(0, 200);
+    if(seen.has(t.toLowerCase())) return;
+    seen.add(t.toLowerCase()); out.push(t);
+  });
+  return out.slice(0, 20);
+}
+function ntPlain(text){ return String(text || '').replace(/\*\*/g, '').replace(/^\s*#+\s*/gm, '').replace(/\n{3,}/g, '\n\n').trim(); }
+async function ntAsk(kind){
+  const n = ntItem(ntSel);
+  if(!n || (ntAI && ntAI.busy)) return;
+  if(!String(n.text || '').trim()){ toast('Write something in the note first.'); return; }
+  ntFlush();
+  const sys = {
+    summary:'You summarise a personal note. Use only what the note says. Write at most five short lines, each starting with "- ". Keep every name, date and figure exactly as written. Plain text only: no asterisks, no headings, no opening or closing sentence.',
+    reorganise:'You tidy a personal note. Keep EVERY piece of information and add nothing. Group related points under short headings. Put each heading on its own line, then its points on lines starting with "- ". Keep every name, date and figure exactly as written. Plain text only: no asterisks, no # signs, no opening or closing sentence.',
+    todos:'You pull the things to do out of a personal note. List only actions the note itself says need doing, one per line, each starting with "- " and beginning with a verb. Keep names, dates and figures exactly as written. If there are none, write "- none". No other text.'
+  }[kind];
+  const job = ntAI = { noteId:n.id, kind, busy:true, text:'', items:null, error:'', cut:n.text.length > NT_SEND,
+                       abort: typeof AbortController === 'function' ? new AbortController() : null };
+  ntPaintAI();
+  try{
+    const r = await astChat([{ role:'system', content:sys }, { role:'user', content:`Title: ${ntTitle(n)}\n\n${n.text.slice(0, NT_SEND)}` }],
+      { signal: job.abort ? job.abort.signal : undefined, onText:t=>{ if(ntAI === job){ job.text = t; const live = document.getElementById('ntAILive'); if(live) live.textContent = t; } } });
+    if(ntAI !== job) return;
+    job.busy = false; job.text = ntPlain(r.content);
+    AST.status = 'ready';
+    if(kind === 'todos'){
+      job.items = ntParseItems(r.content).map(text=> ({ text, on:true }));
+      job.listId = (todoLists()[0] || {}).id;
+      if(!job.items.length) job.error = 'It found nothing in this note to turn into a to-do.';
+    } else if(!job.text) job.error = 'The model sent back nothing. Try again.';
+  }catch(e){
+    if(ntAI !== job) return;
+    if(e && e.name === 'AbortError'){ ntAI = null; ntPaintAI(); return; }
+    job.busy = false; job.error = astErrText(e);
+    AST.status = e && e.status ? 'ready' : 'down';
+  }
+  ntPaintAI();
+}
+function ntAIFinish(done, undo){
+  ntAI = { noteId:ntSel, done, undo:undo || null };
+  ntSave(); render();
+}
+function ntWireAI(){
+  const $ = id=> document.getElementById(id);
+  const j = ntAI;
+  if(!j) return;
+  if($('ntAIStop')) $('ntAIStop').onclick = ()=>{ if(j.abort) j.abort.abort(); else { ntAI = null; ntPaintAI(); } };
+  if($('ntAIClose')) $('ntAIClose').onclick = ()=>{ ntAI = null; ntPaintAI(); };
+  if($('ntAIUndo')) $('ntAIUndo').onclick = ()=>{ if(j.undo) j.undo(); ntAI = null; ntSave(); render(); toast('Undone.'); };
+  if($('ntAINew')) $('ntAINew').onclick = ()=>{
+    const n = ntItem(j.noteId); if(!n) return;
+    const made = ntAdd({ title:`${ntTitle(n)} (${j.kind === 'summary' ? 'summary' : 'reorganised'})`.slice(0, 120), text:j.text });
+    ntAIFinish(`Kept as a new note: “${ntTitle(made)}”. This note is unchanged.`, ()=>{ state.notes = noteItems().filter(x=> x.id !== made.id); });
+  };
+  if($('ntAIInto')) $('ntAIInto').onclick = ()=>{
+    const n = ntItem(j.noteId); if(!n) return;
+    const before = JSON.parse(JSON.stringify(n));
+    if(j.kind !== 'summary') captureRestorePoint('Before replacing a note', true);
+    n.text = (j.kind === 'summary' ? `${j.text}\n\n${n.text}` : j.text).slice(0, NT_MAX);
+    n.updatedAt = new Date().toISOString();
+    ntAIFinish(j.kind === 'summary' ? 'Summary put at the top of this note.' : 'This note was replaced with the reorganised version.',
+      ()=>{ const i = noteItems().findIndex(x=> x.id === before.id); if(i >= 0) noteItems()[i] = before; });
+  };
+  document.querySelectorAll('#ntAIBox [data-ntitem]').forEach(cb=> cb.onchange = ()=>{
+    j.items[Number(cb.dataset.ntitem)].on = cb.checked;
+    const b = $('ntAIAdd'); if(b){ b.textContent = ntAddLabel(j); b.disabled = !j.items.some(i=> i.on); }
+  });
+  if($('ntAIList')) $('ntAIList').onchange = ()=>{ j.listId = $('ntAIList').value; };
+  if($('ntAIAdd')) $('ntAIAdd').onclick = ()=>{
+    const picked = j.items.filter(i=> i.on);
+    if(!picked.length) return;
+    const ids = picked.map(i=> tdAdd(i.text, { listId:j.listId }).id);
+    ntAIFinish(`Added ${ids.length} to-do${ids.length === 1 ? '' : 's'} to ${(tdList(j.listId) || todoLists()[0] || { name:'your list' }).name}. This note is unchanged.`,
+      ()=>{ state.todos = todoItems().filter(t=> !ids.includes(t.id)); });
+  };
+}
+
+/* ---------- the tab ---------- */
+function renderNotes(c){
+  // Keep the cursor where it was if the page redraws under someone typing.
+  const act = document.activeElement, keepId = act && ['ntTitle','ntText','ntSearch'].includes(act.id) ? act.id : '';
+  const pos = keepId ? [act.selectionStart, act.selectionEnd] : null;
+  if(ntSel && ntSel !== NT_NEW && !ntItem(ntSel)){ ntSel = null; ntAI = null; if(ntPhoneScreen === 'note') ntPhoneScreen = 'list'; }
+  const phone = isPhone();
+  const head = `
+    <div class="dash-head">
+      <h1 class="page-title">Notes</h1>
+      <span class="muted dash-head-sub" id="ntCount">${escHTML(ntCountText())}</span>
+      <span class="nt-head-r">
+        <label class="ast-sr" for="ntSearch">Search notes</label>
+        <input type="search" id="ntSearch" placeholder="Search notes" autocomplete="off" value="${escHTML(ntSearch)}">
+        <button type="button" class="btn" id="ntNew">New note</button>
+      </span>
+    </div>`;
+  if(phone) c.innerHTML = ntPhoneScreen === 'note' && ntSel
+    ? `<section class="card nt-pane" id="ntPane">${ntPaneHTML()}</section>`
+    : `${head}<section class="card nt-list" id="ntList">${ntListHTML()}</section>`;
+  else c.innerHTML = `${head}
+    <div class="nt-layout">
+      <section class="card nt-list" id="ntList" aria-label="Notes">${ntListHTML()}</section>
+      <section class="card nt-pane" id="ntPane" aria-label="Note">${ntPaneHTML()}</section>
+    </div>`;
+  const $ = id=> document.getElementById(id);
+  if($('ntNew')) $('ntNew').onclick = ()=> ntOpen(NT_NEW);
+  if($('ntSearch')) $('ntSearch').addEventListener('input', ()=>{ ntSearch = $('ntSearch').value; ntPaintList(); });
+  if($('ntList')) $('ntList').addEventListener('click', e=>{ const b = e.target.closest('[data-nt]'); if(b) ntOpen(b.dataset.nt); });
+  if($('ntBack')) $('ntBack').onclick = ()=>{ ntFlush(); ntPhoneScreen = 'list'; ntSel = null; ntAI = null; render(); };
+  const title = $('ntTitle'), text = $('ntText');
+  if(title && text){
+    // The note in the book, made the first time something is typed into a new one.
+    const cur = ()=>{
+      if(ntSel !== NT_NEW) return ntItem(ntSel);
+      if(!title.value.trim() && !text.value.trim()) return null;
+      const n = ntAdd({}); ntSel = n.id;
+      return n;
+    };
+    const typed = ()=>{
+      ntLastKey = Date.now();
+      const wasNew = ntSel === NT_NEW;
+      const n = cur();
+      if(!n){ ntDraft = { title:title.value, text:text.value }; return; }
+      n.title = title.value.slice(0, 120); n.text = text.value.slice(0, NT_MAX);
+      n.updatedAt = new Date().toISOString();
+      ntSaveSoon(); ntPaintList();
+      const meta = $('ntMeta'); if(meta) meta.textContent = ntMetaText(n);
+      // Pin, Delete and the assistant's buttons appear once the note exists. Shown in place:
+      // a redraw here would interrupt a keyboard that builds characters in steps.
+      if(wasNew) ['ntPin','ntDel','ntBar'].forEach(id=>{ if($(id)) $(id).hidden = false; });
+    };
+    title.addEventListener('input', typed);
+    text.addEventListener('input', typed);
+    [title, text].forEach(el=>{
+      el.addEventListener('compositionstart', ()=>{ ntComposing = true; });
+      el.addEventListener('compositionend', ()=>{ ntComposing = false; ntLastKey = Date.now(); });
+      el.addEventListener('blur', ()=>{ ntComposing = false; ntFlush(); });
+    });
+    title.addEventListener('keydown', e=>{ if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); text.focus(); } });
+  }
+  if($('ntPin')) $('ntPin').onclick = ()=>{ const n = ntItem(ntSel); if(!n) return; n.pinned = !n.pinned; ntSave(); render(); };
+  if($('ntDel')) $('ntDel').onclick = ()=> ntDelete(ntSel);
+  c.querySelectorAll('[data-ntask]').forEach(b=> b.onclick = ()=> ntAsk(b.dataset.ntask));
+  ntWireAI();
+  if(keepId && $(keepId)){ try{ $(keepId).focus(); if(pos && pos[0] != null) $(keepId).setSelectionRange(pos[0], pos[1]); }catch(e){} }
+}
+// A note being typed is saved before the page is hidden or closed.
+window.addEventListener('pagehide', ntFlush);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'hidden') ntFlush(); });
 
 /* =========================================================
    INIT
