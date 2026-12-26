@@ -2701,6 +2701,121 @@ body[data-theme="dark"] .pill.breach{ color:#ff93a8; }
   .dash-kpis .k-sub{ white-space:normal; overflow:visible; }
   .dash-kpis > .dash-kpi:last-child:nth-child(odd){ grid-column:1 / -1; }
 }
+
+/* ================= V4.33 — Assistant ================= */
+.ast-sr{ position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.ast-head-r{ margin-left:auto; display:flex; align-items:center; gap:8px; }
+.ast-head-r .btn{ padding:4px 10px; font-size:12px; }
+.ast-pill{ display:inline-flex; align-items:center; gap:6px; height:24px; padding:0 10px; border-radius:12px; border:1px solid var(--border); font-size:11.5px; color:var(--text-dim); white-space:nowrap; }
+.ast-pill::before{ content:""; width:7px; height:7px; border-radius:4px; background:var(--text-faint); }
+.ast-pill.ok::before{ background:var(--green); }
+.ast-pill.bad{ color:var(--red); } .ast-pill.bad::before{ background:var(--red); }
+/* Today */
+.ast-today{ margin-bottom:12px; }
+.ast-brief{ margin:2px 0 8px; font-size:13px; line-height:1.5; max-width:920px; }
+.ast-brief p{ margin:0 0 4px; }
+.ast-brief small{ display:block; font-size:11px; }
+p.ast-brief{ font-size:12px; }
+.ast-cols{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:4px 22px; }
+.ast-col{ min-width:0; }
+.ast-col-h{ font-size:11px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-dim); margin:2px 0 3px; }
+.ast-fact{ display:flex; align-items:baseline; gap:8px; font-size:12.5px; line-height:1.35; padding:2px 0; min-width:0; }
+.ast-fact > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ast-fact > i{ flex:none; width:7px; height:7px; border-radius:4px; background:var(--text-faint); transform:translateY(-1px); }
+.ast-fact.event > i{ background:var(--pink); }
+.ast-fact.todo > i{ border-radius:2px; background:none; border:1.5px solid var(--text-dim); }
+.ast-fact.over > i{ background:var(--red); } .ast-fact.over > span{ color:var(--red); }
+.ast-fact.out > i{ border-radius:1px; background:var(--red); }
+.ast-fact.in > i, .ast-fact.ok > i{ border-radius:1px; background:var(--green); }
+.ast-fact.none, .ast-fact.more{ color:var(--text-faint); } .ast-fact.none > i, .ast-fact.more > i{ visibility:hidden; }
+/* Chat */
+.ast-chat{ display:flex; flex-direction:column; padding:0; overflow:hidden; min-height:340px; font-size:13px; }
+.ast-log{ flex:1; min-height:0; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
+.ast-log > *{ flex:none; }
+.ast-u{ align-self:flex-end; max-width:78%; background:var(--surface-raised); border:1px solid var(--border); padding:7px 11px; border-radius:14px 14px 4px 14px; line-height:1.45; white-space:pre-wrap; word-break:break-word; }
+.ast-a{ max-width:760px; line-height:1.5; word-break:break-word; }
+.ast-a:empty{ display:none; }
+.ast-a p{ margin:0 0 6px; } .ast-a p:last-child{ margin-bottom:0; }
+.ast-a ul{ margin:4px 0 6px; padding-left:18px; } .ast-a li{ margin:2px 0; }
+.ast-unchecked{ display:block; margin-top:4px; font-size:11px; color:var(--amber); }
+.ast-src{ max-width:760px; font-size:12px; color:var(--text-dim); }
+.ast-src summary{ cursor:pointer; width:fit-content; padding:2px 0; list-style-position:inside; }
+.ast-src summary:hover{ color:var(--text); }
+.ast-src > div{ margin:4px 0 2px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface-raised); line-height:1.5; font-variant-numeric:tabular-nums; }
+.ast-err{ color:var(--red); line-height:1.45; display:flex; flex-wrap:wrap; gap:8px; align-items:center; max-width:760px; }
+.ast-err .btn{ padding:4px 10px; font-size:12px; }
+.ast-busy{ display:flex; gap:4px; padding:4px 0; }
+.ast-busy i{ width:6px; height:6px; border-radius:3px; background:var(--text-faint); animation:astDot 1s infinite ease-in-out; }
+.ast-busy i:nth-child(2){ animation-delay:.15s; } .ast-busy i:nth-child(3){ animation-delay:.3s; }
+@keyframes astDot{ 0%,80%,100%{ opacity:.25; } 40%{ opacity:1; } }
+@media (prefers-reduced-motion: reduce){ .ast-busy i{ animation:none; opacity:.6; } }
+.ast-empty{ margin:auto 0; text-align:center; color:var(--text-dim); padding:10px 6px; display:flex; flex-direction:column; align-items:center; gap:6px; }
+.ast-empty b{ color:var(--text); font-size:14px; }
+.ast-empty p{ margin:0; font-size:12.5px; line-height:1.5; max-width:620px; }
+.ast-card{ width:100%; max-width:460px; border:1px solid var(--border); background:var(--surface-raised); border-radius:10px; overflow:hidden; }
+.ast-card-h{ display:flex; align-items:center; gap:8px; padding:9px 12px; }
+.ast-card-h b{ flex:1; }
+.ast-card-h small{ font-size:11px; color:var(--amber); }
+.ast-dot{ width:8px; height:8px; border-radius:4px; background:var(--pink); flex:none; }
+.ast-dot.todo{ border-radius:2px; background:transparent; border:1.5px solid var(--text-dim); width:10px; height:10px; }
+.ast-row{ display:grid; grid-template-columns:76px minmax(0,1fr); gap:8px; padding:6px 12px; border-top:1px solid var(--border); font-size:12.5px; line-height:1.4; }
+.ast-row .k{ color:var(--text-dim); }
+.ast-row .v{ word-break:break-word; }
+.ast-row s{ color:var(--text-dim); }
+.ast-warn{ padding:6px 12px; border-top:1px solid var(--border); font-size:12px; color:var(--amber); }
+.ast-card-b{ display:flex; gap:6px; justify-content:flex-end; padding:9px 12px; border-top:1px solid var(--border); }
+.ast-card-b .btn{ padding:5px 12px; font-size:12.5px; }
+.ast-done{ width:100%; max-width:460px; display:flex; align-items:center; gap:8px; border:1px solid var(--border); border-radius:10px; padding:7px 8px 7px 12px; font-size:12.5px; background:var(--surface-raised); }
+.ast-done span:not(.ok){ flex:1; min-width:0; }
+.ast-done .ok{ color:var(--green); font-weight:700; }
+.ast-done.muted{ background:none; color:var(--text-dim); }
+.ast-done .btn{ padding:4px 10px; font-size:12px; }
+.ast-chips{ display:flex; flex-wrap:wrap; gap:6px; padding:0 14px 8px; flex:none; }
+.ast-chips button{ all:unset; box-sizing:border-box; border:1px solid var(--border); border-radius:13px; height:26px; line-height:24px; padding:0 10px; font-size:12px; color:var(--text-dim); cursor:pointer; }
+.ast-chips button:hover{ color:var(--text); background:var(--surface-raised); }
+.ast-comp{ display:flex; align-items:flex-end; gap:6px; margin:0 12px 12px; border:1px solid var(--border); border-radius:12px; background:var(--surface-raised); padding:7px 7px 7px 12px; flex:none; }
+.ast-comp:focus-within{ border-color:var(--gold); }
+.ast-comp textarea{ flex:1; min-width:0; border:0 !important; background:none !important; box-shadow:none !important; resize:none; outline:none !important; font:inherit; font-size:13px; line-height:20px; height:24px; padding:2px 0 !important; color:var(--text); }
+.ast-send{ all:unset; box-sizing:border-box; width:30px; height:30px; border-radius:15px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex:none; background:var(--gold); color:var(--onacc, #1d1606); }
+.ast-send.stop{ background:var(--text-dim); color:var(--bg); }
+.ast-send svg{ width:15px; height:15px; }
+.ast-off{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:12.5px; line-height:1.5; }
+.ast-off > div{ flex:1; min-width:240px; }
+/* Settings › Assistant */
+.ast-set{ display:flex; flex-direction:column; }
+.ast-set-r{ display:grid; grid-template-columns:150px minmax(0,1fr); gap:14px; padding:10px 0; border-top:1px solid var(--border); align-items:start; }
+.ast-set-r:first-child{ border-top:none; padding-top:2px; }
+.ast-set-r .k{ font-weight:600; font-size:12.5px; padding-top:5px; }
+.ast-set-inl{ margin-left:8px; font-size:12px; vertical-align:middle; }
+.ast-set-h{ font-size:11.5px; color:var(--text-dim); line-height:1.5; margin-top:6px; }
+.ast-set-h.neg{ color:var(--red); }
+.ast-set-line{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.ast-set-line > .muted{ font-size:12px; }
+.ast-set-line input{ flex:1; min-width:180px; max-width:340px; font-family:var(--mono); font-size:12px; }
+.ast-set-how summary{ cursor:pointer; font-size:12.5px; padding:5px 0; width:fit-content; }
+.ast-set-how ol{ margin:4px 0 0; padding-left:20px; font-size:12.5px; line-height:1.6; }
+.ast-set code{ font-family:var(--mono); font-size:11.5px; background:var(--surface-raised); border:1px solid var(--border); border-radius:4px; padding:1px 5px; user-select:all; }
+@media (max-width: 820px){
+  .ast-cols{ grid-template-columns:1fr; gap:6px; }
+  .ast-set-r{ grid-template-columns:1fr; gap:4px; }
+  .ast-set-r .k{ padding-top:0; }
+}
+@media (max-width: 600px){
+  .ast-head-r{ margin-left:0; }
+  .ast-chat{ font-size:15px; }
+  .ast-u{ max-width:88%; }
+  .ast-fact{ font-size:14px; padding:3px 0; }
+  .ast-row{ font-size:14px; grid-template-columns:84px minmax(0,1fr); padding:8px 14px; }
+  .ast-card-b .btn, .ast-done .btn{ flex:1; min-height:44px; font-size:15px; }
+  .ast-chips{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  .ast-chips button{ flex:none; height:32px; line-height:30px; font-size:13px; padding:0 12px; border-radius:16px; }
+  .ast-comp{ border-radius:22px; align-items:center; }
+  .ast-comp textarea{ font-size:16px; line-height:22px; height:26px; }
+  .ast-send{ width:36px; height:36px; border-radius:18px; }
+  .ast-send svg{ width:18px; height:18px; }
+  .ast-set-line input{ max-width:none; }
+}
+#mtbSheet .sheet button.mtb-tile[data-tab="assistant"] svg{ background:#8944ab; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script type="module">
@@ -2819,6 +2934,7 @@ body[data-theme="dark"] .pill.breach{ color:#ff93a8; }
       <button data-tab="dashboard" class="active" title="Dashboard"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/></svg><span class="label">Dashboard</span></button>
       <button data-tab="transactions" title="Transactions"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="label">Transactions</span></button>
       <button data-tab="planning" title="Planning"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg><span class="label">Planning</span></button>
+      <button data-tab="assistant" title="Assistant"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12.5 11h.01M16 11h.01"/></svg><span class="label">Assistant</span></button>
       <div class="nav-sec" aria-hidden="true">Money</div>
       <button data-tab="networth" title="Net Worth"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="label">Net Worth</span></button>
       <button data-tab="bills" title="Bills"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span class="label">Bills</span></button>
@@ -2857,6 +2973,7 @@ body[data-theme="dark"] .pill.breach{ color:#ff93a8; }
         <button class="mtb-tile" data-tab="wishlist"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Wishlist<small id="mtbHint-wishlist"></small></span></button>
         <button class="mtb-tile" data-tab="investments"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Investments<small id="mtbHint-investments"></small></span></button>
         <button class="mtb-tile" data-tab="liquidity"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><span>Liquidity<small id="mtbHint-liquidity"></small></span></button>
+        <button class="mtb-tile" data-tab="assistant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12.5 11h.01M16 11h.01"/></svg><span>Assistant<small id="mtbHint-assistant"></small></span></button>
         <button class="mtb-tile" data-tab="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Settings<small id="mtbHint-settings"></small></span></button>
       </div>
       <div class="mtb-device" id="mtbDevice"></div>
@@ -3090,6 +3207,7 @@ function fillMoreHints(){
   try{ const n = wishItems().filter(w=> !w.bought).length; set('wishlist', n ? `${n} item${n===1?'':'s'}` : 'nothing yet'); }catch(e){}
   try{ const k = tdCounts(); set('todos', k.due ? `${k.due} due today${k.overdue ? ' or overdue' : ''}` : `${k.open} open`); }catch(e){}
   set('liquidity', 'cash you can reach');
+  set('assistant', 'today, chat');
   set('settings', 'categories, data');
 }
 
@@ -3874,6 +3992,7 @@ function deleteProfile(id){
   if(profiles.list.length <= 1){ toast('At least one profile must remain.'); return; }
   profiles.list = profiles.list.filter(p=>p.id!==id);
   localStorage.removeItem(DATA_PREFIX + id);
+  try{ localStorage.removeItem(AST_CHAT_KEY + ':' + id); localStorage.removeItem(AST_BRIEF_KEY + ':' + id); }catch(e){}
   if(profiles.activeId === id){
     profiles.activeId = profiles.list[0].id;
     state = loadState(profiles.activeId);
@@ -4383,7 +4502,7 @@ function formOpen(){
   if(document.getElementById('askLayer')) return true;
   const a = document.activeElement;
   if(!a || a === document.body) return false;
-  if(a.id === 'profileSelect') return false;
+  if(a.id === 'profileSelect' || a.id === 'astIn') return false;
   return !!(a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
 }
 function deferSyncUntilFormCloses(){
@@ -5376,7 +5495,7 @@ function handleNavClick(e){
 document.getElementById('navTabs').addEventListener('click', handleNavClick);
 document.getElementById('mobileTabBar').addEventListener('click', handleNavClick);
 
-const MORE_TABS = ['planning','networth','bills','todos','wishlist','investments','liquidity','settings','versions'];
+const MORE_TABS = ['planning','networth','bills','todos','wishlist','investments','liquidity','assistant','settings','versions'];
 
 function openMoreSheet(open){
   const sheet = document.getElementById('mtbSheet');
@@ -5543,6 +5662,7 @@ function renderTab(c, tab){
   else if(tab==='wishlist') renderWishlist(c);
   else if(tab==='investments') renderInvestments(c);
   else if(tab==='liquidity') renderLiquidity(c);
+  else if(tab==='assistant') renderAssistant(c);
   else if(tab==='settings') renderSettings(c);
   else if(tab==='versions') renderVersions(c);
 }
@@ -12235,7 +12355,7 @@ function renderSettings(c){
   // V4.8 — sections as cards with a side menu; categories as one table with labelled switches.
   const SET_SECTIONS = [
     ['appearance','Appearance'], ['general','General'], ['categories','Categories'], ['profiles','Profiles'], ['data','Data'],
-    ['liquidity','Liquidity limits'], ['autosave','Auto-save to Excel'], ['restore','Restore points']
+    ['liquidity','Liquidity limits'], ['autosave','Auto-save to Excel'], ['assistant','Assistant'], ['restore','Restore points']
   ];
   const sw = (on, label, attr, disabled, title)=> `<button type="button" class="set-switch ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${escHTML(label)}" ${attr} ${disabled?'disabled':''} ${title?`title="${title}"`:''}><span></span></button>`;
   const na = '<span class="set-na" aria-hidden="true">—</span>';
@@ -12417,6 +12537,8 @@ function renderSettings(c){
           </section>
         </div>
 
+        ${astSettingsHTML()}
+
         <section class="card dash-card" id="set-restore">
           <div class="dash-card-head"><span class="dash-card-title">Restore points</span><span class="muted">this device only</span></div>
           <div class="muted set-note">Cloud sync keeps no history — the most recent write wins everywhere. These are local copies of this profile, so a bad sync can't take them with it. A copy is kept a minute after you stop editing — one per hour of editing, updated as you go — and before another device's copy replaces this one, saying so when this device had edits that hadn't synced. Empty copies are never kept.</div>
@@ -12434,6 +12556,7 @@ function renderSettings(c){
     </div>
   `;
 
+  wireAstSettings(c);
   c.querySelectorAll('[data-setjump]').forEach(b=>{
     b.onclick = ()=>{
       const el = document.getElementById('set-' + b.dataset.setjump);
@@ -14333,7 +14456,21 @@ function openWishModal(id){
 
 const VERSION_LOG = [
   {
-    no: 'V4.32', name: 'Readable and reachable', date: 'Dec 2026', current: true,
+    no: 'V4.33', name: 'Assistant', date: 'Dec 2026', current: true,
+    items: [
+      'New Assistant tab, in the sidebar and under More on a phone. At the top is Today: what is on today, the next 7 days, and how the month\'s money stands, read straight from your book. That part works on every device with nothing to set up.',
+      'The chat is off until you turn it on in Settings › Assistant. It needs a model running on this computer through Ollama, and was built for qwen3.5:9b. Nothing goes to the internet: your questions, and what Ledger looks up for them, go only to the address in Settings, which is this computer.',
+      'It answers from your book: today and this week, to-dos, spending and budget for any period or category, transactions, upcoming bills, net worth, investments, liquidity, the cash low point, the wishlist and currency conversion. Ledger does every sum. Under each answer, From your book shows exactly what Ledger handed the model, so the figures can be checked. An answer with figures that came from no look-up is marked.',
+      'It can prepare four things: a new to-do, a change to a to-do (tick off, new due date, a note, a step), a new event, and moving an event. Each appears as a card. Nothing is saved until you press its button, or type yes while the card is on screen, and each saved card has an Undo until you close the page.',
+      'It cannot delete anything, and it cannot change a transaction, net worth, an investment, a bill, a budget, a category or a setting. Those actions do not exist for it.',
+      'Once a day, the first time you open the tab with the chat on, the model writes two or three sentences above the Today facts. If the model is not running you still get the facts.',
+      'Settings › Assistant has the on/off switch, the address, the model name, a Test button that says what is wrong when it cannot connect, and the one-time Ollama step. These settings and the chat (the last 200 messages, per profile) stay on this device: not synced, not in backups.',
+      'Not in this version yet: Notes, adding a transaction, marking a bill paid, adding to the wishlist, the weekly and month-end reviews, nudges and web search.',
+      'Only index.html changed. The format of your book is unchanged, so an older version on another device keeps working. This version includes everything in V4.32.'
+    ]
+  },
+  {
+    no: 'V4.32', name: 'Readable and reachable', date: 'Dec 2026', current: false,
     items: [
       'iPhone: every field now uses 16px text, so Safari no longer zooms the page when you tap a Planning cell, a search box or a Settings field.',
       'iPhone: small controls take a finger. The edit, delete and reorder buttons, the switches in Settings › Categories, text links such as Edit threshold, and the to-do tick all have a touch area larger than they are drawn. Planning cells are taller.',
@@ -15096,6 +15233,1359 @@ function fitChartText(root){
   window.addEventListener('resize', queue);
   queue();
 })();
+
+/* =========================================================
+   V4.33 — ASSISTANT
+   A chat tab that answers from the book and prepares to-dos and events, using a
+   model that runs on this computer through Ollama. Nothing here talks to the
+   internet: the only address it calls is the one typed in Settings › Assistant,
+   which is this computer unless you change it.
+
+   · Off until switched on in Settings. Its address, model name and the chat itself
+     live in this device's storage only: never in the book, so never synced to the
+     cloud, never in a backup or an export.
+   · The model cannot touch the book. It can only ask for one of the actions listed
+     in astTools(). Seven of them read; Ledger does every sum and hands back plain
+     lines of text, which are also shown under the answer ("From your book").
+     Four of them prepare a to-do or an event as a card; nothing is written until
+     Save is pressed on the card, and each saved card has an Undo.
+   · There is no action that deletes anything, and none that changes a transaction,
+     net worth, an investment, a bill, a budget, a category or a setting.
+========================================================= */
+const AST_SET_KEY   = 'ledgerApp_assistant_v1';
+const AST_CHAT_KEY  = 'ledgerApp_assistantChat_v1';
+const AST_BRIEF_KEY = 'ledgerApp_assistantBrief_v1';
+const AST_DEFAULT_URL   = 'http://localhost:11434';
+const AST_DEFAULT_MODEL = 'qwen3.5:9b';
+const AST_MAX_VIEW  = 200;     // chat items kept on this device
+const AST_MAX_STEPS = 6;       // look-ups the model may chain in one answer
+const AST_HIST_CHARS = 9000;   // how much earlier chat is sent with each question
+const AST_TOOL_CHARS = 5000;   // the most one look-up hands the model
+
+function astDefaults(){ return { on:false, url:AST_DEFAULT_URL, model:AST_DEFAULT_MODEL }; }
+function astLoadSet(){
+  const d = astDefaults();
+  try{
+    const s = JSON.parse(localStorage.getItem(AST_SET_KEY) || 'null');
+    if(!s || typeof s !== 'object') return d;
+    return { on: s.on === true, url: typeof s.url === 'string' && s.url.trim() ? s.url.trim() : d.url,
+             model: typeof s.model === 'string' && s.model.trim() ? s.model.trim() : d.model };
+  }catch(e){ return d; }
+}
+let astSet = astLoadSet();
+function astSaveSet(){ try{ localStorage.setItem(AST_SET_KEY, JSON.stringify(astSet)); }catch(e){ /* private mode */ } }
+/* The address, tidied, or '' when it isn't a plain http(s) address. */
+function astBase(){
+  const u = String(astSet.url || '').trim().replace(/\/+$/, '');
+  return /^https?:\/\/[^\s\/?#]+$/i.test(u) ? u : '';
+}
+function astIsLocal(){
+  try{ const h = new URL(astBase()).hostname; return h === 'localhost' || h === '127.0.0.1' || h === '[::1]'; }
+  catch(e){ return false; }
+}
+function astPid(){ return (typeof profiles !== 'undefined' && profiles && profiles.activeId) || 'default'; }
+
+const AST = {
+  busy:false, profile:null, abort:null, live:'', draft:'', status:'',
+  msgs:[], view:[], cards:{}, plans:{}, undos:{}, outcomes:[],
+  refs:{}, refSeq:{ T:0, E:0 }, seq:0,
+  brief:null, briefBusy:false, briefTried:'', test:null
+};
+
+/* ---------- small helpers ---------- */
+function astEsc(s){ return escHTML(String(s == null ? '' : s)); }
+function astDay(iso){ return dpIsISO(iso) ? calDateLabel(iso) : String(iso || ''); }
+function astRel(iso){
+  const n = dayDiff(todayDate(), new Date(iso+'T00:00:00'));
+  return n === 0 ? ' (today)' : n === 1 ? ' (tomorrow)' : n === -1 ? ' (yesterday)' : '';
+}
+function astTime(hm){
+  if(!hm) return '';
+  const [h, m] = String(hm).split(':').map(Number);
+  const ap = h >= 12 ? 'pm' : 'am', h12 = ((h + 11) % 12) + 1;
+  return `${h12}${m ? ':' + String(m).padStart(2,'0') : ''} ${ap}`;
+}
+function astWhen(date, time){ return astDay(date) + (time ? ' · ' + astTime(time) : ' · all day'); }
+function astStamp(){ return `${TODAY.getDate()} ${MONTHS[TODAY.getMonth()]}`; }
+function astCopy(o){ return o ? JSON.parse(JSON.stringify(o)) : null; }
+/* A date the model sent: '' when left out, null when it can't be read. */
+function astDate(v){
+  if(v === undefined || v === null) return '';
+  let s = String(v).trim();
+  if(!s) return '';
+  if(/^\d{4}-\d{2}-\d{2}T/.test(s)) s = s.slice(0, 10);
+  if(dpIsISO(s)) return s;
+  return dpParse(s) || null;
+}
+/* A time the model sent, as HH:MM: undefined when left out, '' for all day, null when it can't be read. */
+function astClock(t){
+  if(t === undefined || t === null) return undefined;
+  const s = String(t).trim().toLowerCase();
+  if(!s || s === 'all day' || s === 'all-day' || s === 'none') return '';
+  let m = s.match(/^(\d{1,2})[:.](\d{2})(?::\d{2})?\s*(am|pm)?$/);
+  if(!m){ const k = s.match(/^(\d{1,2})\s*(am|pm)$/); if(k) m = [s, k[1], '00', k[2]]; }
+  if(!m) return null;
+  let h = Number(m[1]); const mi = Number(m[2]);
+  if(m[3]){ if(h < 1 || h > 12) return null; if(m[3] === 'pm' && h < 12) h += 12; if(m[3] === 'am' && h === 12) h = 0; }
+  if(h > 23 || mi > 59) return null;
+  return `${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}`;
+}
+function astRestore(arrName, id, before){
+  const arr = state[arrName] || (state[arrName] = []);
+  const i = arr.findIndex(x=> x.id === id);
+  if(before === null){ if(i >= 0) arr.splice(i, 1); }
+  else if(i >= 0) arr[i] = before;
+  else arr.push(before);
+}
+/* Short labels (T3, E1) stand in for the long ids in what the model reads and sends
+   back: a small model copies three characters far more reliably than twenty. */
+function astRef(kind, id){
+  for(const k in AST.refs){ if(k[0] === kind && AST.refs[k] === id) return k; }
+  const n = (AST.refSeq[kind] = (Number(AST.refSeq[kind]) || 0) + 1);
+  AST.refs[kind + n] = id;
+  return kind + n;
+}
+function astResolve(kind, v){
+  const pool = kind === 'T' ? todoItems() : (state.events || []);
+  const s = String(v == null ? '' : v).trim().replace(/^\[|\]$/g, '').trim();
+  if(!s) return null;
+  const up = s.toUpperCase();
+  if(up[0] === kind && Object.prototype.hasOwnProperty.call(AST.refs, up)) return pool.find(x=> x.id === AST.refs[up]) || null;
+  const direct = pool.find(x=> x.id === s);
+  if(direct) return direct;
+  // The model gave the name instead of the label: accepted only when exactly one item has it.
+  const name = s.toLowerCase();
+  const hits = pool.filter(x=> String(kind === 'T' ? x.text : x.title).trim().toLowerCase() === name && !(kind === 'T' && x.done));
+  return hits.length === 1 ? hits[0] : null;
+}
+function astListName(id){ const l = todoLists().find(x=> x.id === id); return l ? l.name : ''; }
+function astListByName(name){
+  const n = String(name || '').trim().toLowerCase();
+  return n ? (todoLists().find(l=> l.name.toLowerCase() === n) || null) : null;
+}
+function astCatByName(name){
+  const n = String(name || '').trim().toLowerCase();
+  return n ? ((state.eventCategories || []).find(c=> (c.name || '').toLowerCase() === n) || null) : null;
+}
+function astStrip(line){ return String(line).replace(/\s*\[[TE]\d+\]/g, ''); }
+function astWords(q){ return String(q || '').toLowerCase().split(/\s+/).filter(Boolean); }
+/* Bold, bullets and line breaks, after escaping everything. */
+function astMD(text){
+  const lines = astEsc(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n');
+  let out = '', inList = false;
+  lines.forEach(l=>{
+    const m = l.match(/^\s*(?:[-•*]|\d+[.)])\s+(.*)$/);
+    if(m){ if(!inList){ out += '<ul>'; inList = true; } out += `<li>${m[1]}</li>`; return; }
+    if(inList){ out += '</ul>'; inList = false; }
+    out += l.trim() ? `<p>${l}</p>` : '';
+  });
+  if(inList) out += '</ul>';
+  return out;
+}
+/* Some models leave their private reasoning in the reply; it is never shown. */
+function astClean(text){
+  return String(text || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/i, '').trim();
+}
+
+/* ---------- reading the book without changing it ---------- */
+/* budgetFor() adds an empty year to Planning when one is missing. Looking something
+   up must never write to the book, so the assistant reads the plan directly. */
+function astBudget(y, type, cat, mo){
+  const p = (state.planning || {})[y];
+  const arr = p && p[type] && p[type][cat];
+  return Array.isArray(arr) ? (Number(arr[mo]) || 0) : 0;
+}
+function astPlanReady(y){
+  const p = (state.planning || {})[y];
+  return !!p && TYPES.every(t=> p[t] && state.categories[t].every(c=> Array.isArray(p[t][c])));
+}
+function astExpenseBudget(y, mo){
+  return state.categories.Expenses.filter(c=> !isSummaryExcluded('Expenses', c)).reduce((s, c)=> s + astBudget(y, 'Expenses', c, mo), 0);
+}
+function astMonthName(y, m){ return `${MONTHS_LONG[m]} ${y}`; }
+
+/* What is on between two dates: events, to-dos due, bills and paydays. */
+function astAgenda(inp){
+  let from = astDate(inp.from), to = astDate(inp.to);
+  if(from === null || to === null) return { error:'from and to must be dates written YYYY-MM-DD.' };
+  const today = isoDate(TODAY);
+  if(!from) from = today;
+  if(!to) to = from;
+  if(to < from) return { error:'"to" is before "from".' };
+  const span = dayDiff(new Date(from+'T00:00:00'), new Date(to+'T00:00:00'));
+  if(span > 62) return { error:'At most 62 days at a time.' };
+  const days = {};
+  const push = (iso, sort, text)=> (days[iso] = days[iso] || []).push({ sort, text });
+  (state.events || []).forEach(ev=> eventOccurrences(ev, from, to).forEach(o=>{
+    const rep = repeatSummary(ev);
+    push(o.startISO < from ? from : o.startISO, '0' + (ev.startTime || ''),
+      `event "${ev.title}"${ev.startTime ? ' at ' + astTime(ev.startTime) : ' (all day)'}`
+      + (o.span ? `, ${astDay(o.startISO)} to ${astDay(o.endISO)}` : '')
+      + (rep ? ` (repeats: ${rep})` : '') + ` [${astRef('E', ev.id)}]`);
+  }));
+  todoItems().filter(t=> !t.done && t.dueDate && t.dueDate >= from && t.dueDate <= to).forEach(t=>
+    push(t.dueDate, '1', `to-do "${t.text}"${tdPri(t) ? ' (' + TD_PRI[tdPri(t)][1].toLowerCase() + ' priority)' : ''} [${astRef('T', t.id)}]`));
+  const money1 = calendarEvents(from, to, { layers:{ money:true, events:false, todos:false } });
+  Object.keys(money1).forEach(iso=> money1[iso].forEach(e=>{
+    if(e.type === 'money') push(iso, '2', `${e.kind === 'income' ? 'money in' : e.kind === 'saving' ? 'transfer to savings' : 'bill'} "${e.name}" ${e.signed >= 0 ? '+' : '-'}${money(Math.abs(e.signed))}${e.seen ? ' (already in Transactions)' : ''}`);
+    else if(e.type === 'rebalance') push(iso, '3', 'reminder: rebalance investments');
+  }));
+  const lines = [];
+  let empty = 0;
+  for(let i = 0; i <= span; i++){
+    const iso = isoDate(addDays(new Date(from+'T00:00:00'), i));
+    const items = (days[iso] || []).sort((a,b)=> a.sort.localeCompare(b.sort));
+    if(!items.length){ if(span <= 7) lines.push(`${astDay(iso)}${astRel(iso)}: nothing`); else empty++; continue; }
+    lines.push(`${astDay(iso)}${astRel(iso)}:`);
+    items.slice(0, 12).forEach(x=> lines.push('- ' + x.text));
+    if(items.length > 12) lines.push(`- and ${items.length - 12} more`);
+  }
+  if(empty) lines.push(`${empty} other day${empty === 1 ? '' : 's'} in this range ${empty === 1 ? 'has' : 'have'} nothing.`);
+  if(from <= today && to >= today){
+    const over = todoItems().filter(t=> !t.done && t.dueDate && t.dueDate < today).sort((a,b)=> a.dueDate.localeCompare(b.dueDate));
+    if(over.length){
+      lines.push(`Overdue to-dos (${over.length}):`);
+      over.slice(0, 10).forEach(t=> lines.push(`- "${t.text}" was due ${astDay(t.dueDate)} [${astRef('T', t.id)}]`));
+      if(over.length > 10) lines.push(`- and ${over.length - 10} more`);
+    } else lines.push('No overdue to-dos.');
+  }
+  return { title: from === to ? `Agenda · ${astDay(from)}` : `Agenda · ${astDay(from)} to ${astDay(to)}`, lines: lines.slice(0, 90) };
+}
+
+function astTodoLine(t){
+  const bits = [`"${t.text}"`];
+  const today = isoDate(TODAY);
+  if(t.done) bits.push('done');
+  else if(t.dueDate) bits.push(t.dueDate < today ? `overdue, was due ${astDay(t.dueDate)}` : `due ${astDay(t.dueDate)}${astRel(t.dueDate)}`);
+  else bits.push('no due date');
+  bits.push(`list ${astListName(t.listId)}`);
+  if(tdPri(t)) bits.push(`${TD_PRI[tdPri(t)][1].toLowerCase()} priority`);
+  if(tdRepeats(t)) bits.push(`repeats: ${tdRepeatText(t)}`);
+  const steps = t.steps || [];
+  if(steps.length) bits.push(`${steps.filter(s=> s.done).length} of ${steps.length} steps done`);
+  if(t.notes) bits.push(`notes: ${String(t.notes).replace(/\s+/g, ' ').slice(0, 120)}`);
+  return `- ${bits.join(' · ')} [${astRef('T', t.id)}]`;
+}
+function astListTodos(inp){
+  let list = todoItems();
+  if(inp.list){
+    const l = astListByName(inp.list);
+    if(!l) return { error:`There is no list called "${inp.list}". Lists: ${todoLists().map(x=> x.name).join(', ')}.` };
+    list = list.filter(t=> t.listId === l.id);
+  }
+  const all = list;
+  if(inp.include_done !== true && inp.include_done !== 'true') list = list.filter(t=> !t.done);
+  const w = astWords(inp.query);
+  if(w.length) list = list.filter(t=>{ const hay = (t.text + ' ' + (t.notes || '') + ' ' + (t.steps || []).map(s=> s.text).join(' ')).toLowerCase(); return w.every(x=> hay.includes(x)); });
+  list = list.slice().sort((a,b)=> (a.done - b.done) || (a.dueDate || '9999').localeCompare(b.dueDate || '9999') || tdPri(b) - tdPri(a));
+  const today = isoDate(TODAY);
+  const open = all.filter(t=> !t.done);
+  const lines = [`${open.length} open to-do${open.length === 1 ? '' : 's'}${inp.list ? ' in ' + inp.list : ''}, ${open.filter(t=> t.dueDate && t.dueDate < today).length} overdue, ${open.filter(t=> t.dueDate === today).length} due today.`];
+  if(!list.length) lines.push(w.length ? 'None match those words.' : 'Nothing to show.');
+  list.slice(0, 40).forEach(t=> lines.push(astTodoLine(t)));
+  if(list.length > 40) lines.push(`- and ${list.length - 40} more`);
+  return { title:'To-dos' + (inp.list ? ` · ${inp.list}` : '') + (w.length ? ` · “${w.join(' ')}”` : ''), lines };
+}
+function astFind(inp){
+  const w = astWords(inp.query);
+  if(!w.length) return { error:'Give some words to look for.' };
+  const today = isoDate(TODAY), far = isoDate(addDays(todayDate(), 400));
+  const lines = [];
+  const evs = (state.events || []).filter(e=>{ const hay = (e.title + ' ' + (e.note || '')).toLowerCase(); return w.every(x=> hay.includes(x)); });
+  evs.slice(0, 15).forEach(ev=>{
+    const next = eventOccurrences(ev, today, far)[0];
+    const rep = repeatSummary(ev);
+    lines.push(`- event "${ev.title}" · ${next ? 'next on ' + astDay(next.startISO) + astRel(next.startISO) : 'no dates from today on; started ' + astDay(ev.startDate)}`
+      + `${ev.startTime ? ' at ' + astTime(ev.startTime) : ' (all day)'}${rep ? ` · repeats: ${rep}` : ''}${ev.note ? ` · note: ${String(ev.note).replace(/\s+/g,' ').slice(0,100)}` : ''} [${astRef('E', ev.id)}]`);
+  });
+  const tds = todoItems().filter(t=>{ const hay = (t.text + ' ' + (t.notes || '') + ' ' + (t.steps || []).map(s=> s.text).join(' ')).toLowerCase(); return w.every(x=> hay.includes(x)); });
+  tds.slice(0, 15).forEach(t=> lines.push(astTodoLine(t).replace(/^- /, '- to-do ')));
+  if(!lines.length) lines.push('No event or to-do has those words.');
+  return { title:`Found · “${w.join(' ')}”`, lines };
+}
+
+/* Spending, income and saving for a period, with the budget where a month has one. */
+function astPeriod(inp){
+  const t = todayDate(), y = t.getFullYear(), m = t.getMonth(), mon = mondayOf(t);
+  const mo = String(inp.month || '').trim().match(/^(\d{4})-(\d{1,2})$/);
+  if(mo && Number(mo[2]) >= 1 && Number(mo[2]) <= 12) return { kind:'month', y:Number(mo[1]), m:Number(mo[2]) - 1 };
+  if(inp.month) return { error:'month must be written YYYY-MM, for example 2026-10.' };
+  const p = String(inp.period || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  if(p === 'today') return { kind:'range', from:isoDate(t), to:isoDate(t) };
+  if(p === 'yesterday'){ const d = isoDate(addDays(t, -1)); return { kind:'range', from:d, to:d }; }
+  if(p === 'this_week') return { kind:'week', start:mon };
+  if(p === 'last_week') return { kind:'week', start:addDays(mon, -7) };
+  if(p === 'this_month') return { kind:'month', y, m };
+  if(p === 'last_month') return { kind:'month', y: m === 0 ? y - 1 : y, m: m === 0 ? 11 : m - 1 };
+  if(p === 'this_year') return { kind:'year', y };
+  if(p === 'last_year') return { kind:'year', y: y - 1 };
+  const from = astDate(inp.from), to = astDate(inp.to);
+  if(!from && !to && (!p || p === 'range')) return p ? { error:'For a range give from and to, written YYYY-MM-DD.' } : { kind:'month', y, m };
+  if(!from || !to) return { error:'Give period (today, this_week, last_week, this_month, last_month, this_year or last_year), or month as YYYY-MM, or both from and to as YYYY-MM-DD.' };
+  if(to < from) return { error:'"to" is before "from".' };
+  const f = new Date(from+'T00:00:00'), e = new Date(to+'T00:00:00');
+  if(f.getDate() === 1 && f.getFullYear() === e.getFullYear() && f.getMonth() === e.getMonth()
+     && e.getDate() === new Date(e.getFullYear(), e.getMonth()+1, 0).getDate()) return { kind:'month', y:f.getFullYear(), m:f.getMonth() };
+  return { kind:'range', from, to };
+}
+function astCatLines(rows, withBudget){
+  const lines = [];
+  const big = rows.slice().sort((a,b)=> b.spent - a.spent || b.budget - a.budget);
+  big.slice(0, 14).forEach(r=> lines.push(`- ${r.label}: ${money(r.spent)}${withBudget ? (r.budget ? ` of ${money(r.budget)} budget` + (r.spent > r.budget ? ` (over by ${money(r.spent - r.budget)})` : '') : ' (no budget)') : ''}`));
+  if(big.length > 14) lines.push(`- ${big.length - 14} smaller categories: ${money(big.slice(14).reduce((s,r)=> s + r.spent, 0))} in total`);
+  return lines;
+}
+function astSpending(inp){
+  const P = astPeriod(inp);
+  if(P.error) return P;
+  const cq = String(inp.category || '').trim().toLowerCase();
+  const nowY = TODAY.getFullYear(), nowM = TODAY.getMonth();
+  const hit = c=> !cq || String(c).toLowerCase().includes(cq);
+  const lines = [];
+  let title = 'Spending';
+  if(P.kind === 'month' || P.kind === 'year'){
+    const months = P.kind === 'month' ? [P.m] : Array.from({ length: P.y === nowY ? nowM + 1 : 12 }, (_, i)=> i);
+    const tot = { Income:{}, Expenses:{}, Savings:{} };
+    months.forEach(mo=>{ const t = trackedTotals(P.y, mo); TYPES.forEach(ty=> Object.entries(t[ty]).forEach(([c, v])=> tot[ty][c] = (tot[ty][c] || 0) + v)); });
+    const current = P.y === nowY && (P.kind === 'year' || P.m === nowM);
+    const future = P.y > nowY || (P.kind === 'month' && P.y === nowY && P.m > nowM);
+    const label = P.kind === 'month' ? astMonthName(P.y, P.m) : (P.y === nowY ? `${P.y}, January to ${MONTHS_LONG[nowM]}` : String(P.y));
+    title = `Spending · ${P.kind === 'month' ? astMonthName(P.y, P.m) : P.y}`;
+    lines.push(`${label}${current ? ` (so far, up to ${astDay(isoDate(TODAY))})` : future ? ' (not started yet)' : ''}. All amounts are Australian dollars.`);
+    const rowsFor = ty=>{
+      const names = Array.from(new Set(state.categories[ty].filter(c=> !isSummaryExcluded(ty, c)).concat(Object.keys(tot[ty]))));
+      return names.filter(hit).map(c=> ({ label:c, spent:tot[ty][c] || 0, budget:months.reduce((s, mo)=> s + astBudget(P.y, ty, c, mo), 0) })).filter(r=> r.spent || r.budget);
+    };
+    if(cq){
+      let any = false;
+      TYPES.forEach(ty=>{
+        const rows = rowsFor(ty);
+        if(!rows.length) return;
+        any = true;
+        lines.push(`${ty} in categories matching "${inp.category}": ${money(rows.reduce((s,r)=> s + r.spent, 0))}${rows.some(r=> r.budget) ? ` of ${money(rows.reduce((s,r)=> s + r.budget, 0))} budget` : ''}.`);
+        astCatLines(rows, true).forEach(l=> lines.push(l));
+      });
+      if(!any) return { error:`No category matches "${inp.category}". Expense categories: ${state.categories.Expenses.slice(0, 40).join('; ')}.` };
+    } else {
+      const exp = sumType(tot.Expenses), inc = sumType(tot.Income), sav = sumType(tot.Savings);
+      const budget = months.reduce((s, mo)=> s + astExpenseBudget(P.y, mo), 0);
+      lines.push(`Expenses: ${money(exp)}` + (budget ? ` of ${money(budget)} budget (${Math.round(exp / budget * 100)}%). ${exp <= budget ? money(budget - exp) + ' left' : money(exp - budget) + ' over'}.` : '. No expense budget is set for this period.'));
+      if(P.kind === 'month' && current && budget && astPlanReady(P.y)){
+        const d = paceMonthData(P.y, P.m), diff = d.spentNow - d.paceNow;
+        lines.push(`Pace: ${money(Math.abs(diff))} ${diff > 0 ? 'over' : 'under'} where the budget expects by day ${d.upTo} of ${d.days} (rent and other dated bills are counted on their dates).`);
+      }
+      lines.push(`Income: ${money(inc)}. Savings: ${money(sav)}. Income minus expenses and savings: ${money(inc - exp - sav)}.`);
+      const rows = rowsFor('Expenses');
+      if(rows.length){ lines.push('Expenses by category:'); astCatLines(rows, true).forEach(l=> lines.push(l)); }
+      else lines.push('No expenses recorded.');
+    }
+    return { title, lines };
+  }
+  // A week is counted the way the Dashboard's Weekly spending card counts it; any other range by transaction date.
+  let from, to, list;
+  if(P.kind === 'week'){
+    from = isoDate(P.start); to = isoDate(addDays(P.start, 6));
+    list = state.transactions.filter(t=> t.date >= from && t.date <= to && weekTxCounts(t));
+    title = `Spending · week of ${astDay(from)}`;
+    lines.push(`Week ${astDay(from)} to ${astDay(to)}${to >= isoDate(TODAY) && from <= isoDate(TODAY) ? ' (this week, so far)' : ''}. All amounts are Australian dollars.`);
+  } else {
+    from = P.from; to = P.to;
+    list = state.transactions.filter(t=> t.date >= from && t.date <= to && t.type === 'Expenses' && !isSummaryExcluded(t.type, t.category));
+    title = from === to ? `Spending · ${astDay(from)}` : `Spending · ${astDay(from)} to ${astDay(to)}`;
+    lines.push(`${from === to ? astDay(from) + astRel(from) : astDay(from) + ' to ' + astDay(to)}, by transaction date. All amounts are Australian dollars.`);
+  }
+  const by = {};
+  list.filter(t=> hit(t.category)).forEach(t=> by[t.category] = (by[t.category] || 0) + txAmountAUD(t));
+  const rows = Object.keys(by).map(c=> ({ label:c, spent:by[c], budget:0 }));
+  const total = rows.reduce((s,r)=> s + r.spent, 0);
+  lines.push(`Expenses${cq ? ` in categories matching "${inp.category}"` : ''}: ${money(total)} across ${list.filter(t=> hit(t.category)).length} transaction${list.filter(t=> hit(t.category)).length === 1 ? '' : 's'}.`);
+  if(P.kind === 'week' && !cq){
+    const prev = [1,2,3,4].map(i=> ({ s:addDays(P.start, -7*i), v:weekExpenseTotal(addDays(P.start, -7*i), addDays(P.start, -7*i + 6)) }));
+    lines.push(`The four weeks before: ${prev.map(w=> `week of ${astDay(isoDate(w.s))} ${money(w.v)}`).join('; ')}. Their average: ${money(prev.reduce((s,w)=> s + w.v, 0) / 4)}.`);
+  }
+  if(rows.length){ lines.push('By category:'); astCatLines(rows, false).forEach(l=> lines.push(l)); }
+  return { title, lines };
+}
+
+function astFindTx(inp){
+  const from = astDate(inp.from), to = astDate(inp.to);
+  if(from === null || to === null) return { error:'from and to must be dates written YYYY-MM-DD.' };
+  const w = astWords(inp.query), cq = String(inp.category || '').trim().toLowerCase();
+  const tq = String(inp.type || '').trim().toLowerCase();
+  const type = !tq ? '' : /^inc/.test(tq) ? 'Income' : /^exp|^spend/.test(tq) ? 'Expenses' : /^sav/.test(tq) ? 'Savings' : null;
+  if(type === null) return { error:'type must be Income, Expenses or Savings.' };
+  const list = state.transactions.filter(t=>{
+    if(from && t.date < from) return false;
+    if(to && t.date > to) return false;
+    if(type && t.type !== type) return false;
+    if(cq && !String(t.category || '').toLowerCase().includes(cq)) return false;
+    if(w.length){ const hay = ((t.details || '') + ' ' + (t.category || '')).toLowerCase(); if(!w.every(x=> hay.includes(x))) return false; }
+    return true;
+  }).sort((a,b)=> a.date === b.date ? 0 : (a.date < b.date ? 1 : -1));
+  const limit = Math.max(1, Math.min(25, Math.round(Number(inp.limit)) || 12));
+  const filtered = !!(from || to || type || cq || w.length);
+  const lines = [];
+  if(!list.length) lines.push('No transaction matches.');
+  else {
+    const sums = TYPES.map(ty=> [ty, list.filter(t=> t.type === ty)]).filter(x=> x[1].length)
+      .map(([ty, a])=> `${ty} ${money(a.reduce((s,t)=> s + txAmountAUD(t), 0))} (${a.length})`);
+    lines.push(`${list.length} transaction${list.length === 1 ? '' : 's'}${filtered ? ' match' + (list.length === 1 ? 'es' : '') : ' in the book'}. Totals in Australian dollars: ${sums.join(', ')}.`);
+    lines.push(list.length > limit ? `The newest ${limit}:` : 'Newest first:');
+    list.slice(0, limit).forEach(t=>{
+      const cur = t.currency || 'AUD';
+      lines.push(`- ${astDay(t.date)} · ${t.type} · ${t.category}${t.details ? ` · "${t.details}"` : ''} · ${cur === 'AUD' ? money(t.amount) : `${moneyCur(t.amount, cur, 2)} ${cur} (${money(txAmountAUD(t))} AUD)`}`);
+    });
+  }
+  const bits = [w.length ? `“${w.join(' ')}”` : '', cq ? inp.category : '', type, from || to ? `${from ? astDay(from) : 'start'} to ${to ? astDay(to) : 'now'}` : ''].filter(Boolean);
+  return { title:'Transactions' + (bits.length ? ' · ' + bits.join(' · ') : ' · latest'), lines };
+}
+
+const AST_TOPICS = ['net_worth', 'investments', 'liquidity', 'cash_forecast', 'bills', 'wishlist'];
+function astOverview(inp){
+  const topic = String(inp.topic || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  const lines = [];
+  const fxGap = missingFxCurrencies();
+  if(topic === 'net_worth'){
+    const total = netWorthAUD();
+    lines.push(`Net worth today: ${money(total)} (Australian dollars), across ${state.accounts.length} account${state.accounts.length === 1 ? '' : 's'}.`);
+    const prevEnd = isoDate(new Date(TODAY.getFullYear(), TODAY.getMonth(), 0));
+    const prev = netWorthAsOf(prevEnd);
+    if(prev) lines.push(`At ${astDay(prevEnd)} it was ${money(prev)}: ${total - prev >= 0 ? 'up' : 'down'} ${money(Math.abs(total - prev))} since then.`);
+    const groups = {};
+    state.accounts.forEach(a=>{ const g = a.group || 'Other'; groups[g] = (groups[g] || 0) + accountBalanceAUD(a); });
+    Object.entries(groups).sort((a,b)=> b[1] - a[1]).forEach(([g, v])=> lines.push(`- ${g}: ${money(v)}${total > 0 ? ` (${Math.round(v / total * 100)}%)` : ''}`));
+    if(fxGap.length) lines.push(`Warning: there is no exchange rate for ${fxGap.join(', ')}, so those balances are counted as if they were Australian dollars.`);
+    return { title:'Net worth', lines };
+  }
+  if(topic === 'investments'){
+    const r = investmentRows();
+    if(!r.rows.length) return { title:'Investments', lines:['No investment holdings are set up.'] };
+    lines.push(`Investments today: ${money(r.totalValue)} (Australian dollars). Money put in: ${money(r.totalCost)}.`);
+    lines.push(`Gain not yet sold: ${money(r.totalUnrealised)}. Dividends and gains already taken: ${money(r.totalRealised)}.`);
+    lines.push('By holding (value, share of the total, return on money put in):');
+    r.rows.slice().sort((a,b)=> b.value - a.value).slice(0, 12).forEach(x=>
+      lines.push(`- ${x.name}: ${money(x.value)}, ${x.marketPct.toFixed(1)}%${x.pnlPct === null ? '' : `, ${x.pnlPct >= 0 ? '+' : ''}${x.pnlPct.toFixed(1)}%`}`));
+    if(r.rows.length > 12) lines.push(`- and ${r.rows.length - 12} more`);
+    return { title:'Investments', lines };
+  }
+  if(topic === 'liquidity'){
+    const lad = liquidityLadder(), sp = liquiditySpending();
+    lines.push(`Cash you can reach today: ${money(lad.cum.today)}. Within a week: ${money(lad.cum.week)}. Within a month: ${money(lad.cum.month)}. Locked away: ${money(lad.locked)}. (Australian dollars.)`);
+    if(sp.total > 0){
+      lines.push(`Spending is about ${money(sp.total)} a month (${sp.label}).`);
+      lines.push(`Everything reachable within a month covers ${(lad.reachable / sp.total).toFixed(1)} months of that.`);
+      if(sp.essential > 0) lines.push(`Essentials alone are ${money(sp.essential)} a month, covered for ${(lad.reachable / sp.essential).toFixed(1)} months.`);
+    } else lines.push(`There is not enough spending recorded to work out a runway (${sp.label}).`);
+    if(lad.untagged.length) lines.push(`${lad.untagged.length} account${lad.untagged.length === 1 ? ' has' : 's have'} no cash speed set and ${lad.untagged.length === 1 ? 'is' : 'are'} counted as "within a month".`);
+    return { title:'Liquidity', lines };
+  }
+  if(topic === 'cash_forecast'){
+    const cf = cashflowProjection();
+    const end = cf.balances[cf.horizonISO];
+    lines.push(`Cash you can reach today: ${money(cf.opening)} (Australian dollars).`);
+    lines.push(`Over the next 60 days, counting only the dated bills and paydays on the Bills tab, the lowest point is ${money(cf.min.balance)} on ${astDay(cf.min.date)}${astRel(cf.min.date)}.`);
+    if(end !== undefined) lines.push(`On ${astDay(cf.horizonISO)} it would be ${money(end)}.`);
+    lines.push('Everyday spending is not in this forecast, only dated items.');
+    return { title:'Cash forecast · next 60 days', lines };
+  }
+  if(topic === 'bills'){
+    const t = isoDate(TODAY), to = isoDate(addDays(todayDate(), 30));
+    const list = [];
+    (state.bills || []).forEach(b=> billOccurrences(b, t, to).forEach(d=>{ if(!(billIsLinked(b) && billFindMatch(b, d))) list.push({ b, d }); }));
+    list.sort((a,b)=> a.d.localeCompare(b.d));
+    const late = (state.bills || []).map(b=> ({ b, st:billStatus(b) })).filter(x=> x.st.state === 'late');
+    late.forEach(x=> lines.push(`Late: "${x.b.name}" was due ${astDay(x.st.next)} and has not appeared in Transactions.`));
+    if(!list.length) lines.push('Nothing from the Bills tab falls in the next 30 days.');
+    else {
+      const out = list.filter(x=> billSign(x.b) < 0).reduce((s,x)=> s + Math.abs(billSignedAUD(x.b)), 0);
+      const inn = list.filter(x=> billSign(x.b) > 0).reduce((s,x)=> s + billSignedAUD(x.b), 0);
+      lines.push(`Next 30 days: ${money(out)} going out and ${money(inn)} coming in (Australian dollars).`);
+      list.slice(0, 20).forEach(x=>{
+        const cur = x.b.currency || 'AUD', amt = Number(x.b.amount) || 0;
+        lines.push(`- ${astDay(x.d)}${astRel(x.d)}: ${x.b.kind === 'income' ? 'money in' : x.b.kind === 'saving' ? 'transfer to savings' : 'bill'} "${x.b.name}" ${billSign(x.b) > 0 ? '+' : '-'}${cur === 'AUD' ? money(amt) : `${moneyCur(amt, cur, 2)} ${cur} (${money(toAUD(amt, cur))} AUD)`}`);
+      });
+      if(list.length > 20) lines.push(`- and ${list.length - 20} more`);
+    }
+    return { title:'Bills · next 30 days', lines };
+  }
+  if(topic === 'wishlist'){
+    const open = wishItems().filter(w=> !w.bought).sort((a,b)=> (a.targetDate || '9999').localeCompare(b.targetDate || '9999'));
+    if(!open.length) return { title:'Wishlist', lines:['The wishlist is empty.'] };
+    lines.push(`${open.length} item${open.length === 1 ? '' : 's'} on the wishlist, ${money(open.reduce((s,w)=> s + wishAUD(w), 0))} in total (Australian dollars).`);
+    open.slice(0, 20).forEach(w=>{
+      const cur = w.currency || 'AUD';
+      lines.push(`- "${w.name}": ${cur === 'AUD' ? money(w.price) : `${moneyCur(w.price, cur, 2)} ${cur} (${money(wishAUD(w))} AUD)`} · ${wishPriLabel(w.priority).toLowerCase()}${w.targetDate ? ` · by ${astDay(w.targetDate)}` : ''}`);
+    });
+    if(open.length > 20) lines.push(`- and ${open.length - 20} more`);
+    return { title:'Wishlist', lines };
+  }
+  return { error:`topic must be one of: ${AST_TOPICS.join(', ')}.` };
+}
+
+function astConvert(inp){
+  const amount = Number(String(inp.amount == null ? '' : inp.amount).replace(/[, $]/g, ''));
+  if(!Number.isFinite(amount)) return { error:'amount must be a number.' };
+  const curs = ['AUD'].concat(FX_CURS);
+  const from = String(inp.from || '').trim().toUpperCase(), to = String(inp.to || 'AUD').trim().toUpperCase();
+  if(!curs.includes(from) || !curs.includes(to)) return { error:`Ledger keeps rates for ${curs.join(', ')} only.` };
+  const rate = c=> c === 'AUD' ? 1 : Number(state.fxRates && state.fxRates[c]);
+  if(!(rate(from) > 0) || !(rate(to) > 0)) return { error:`There is no exchange rate for ${!(rate(from) > 0) ? from : to} yet. Refresh the rates on the Net Worth tab.` };
+  const out = amount / rate(from) * rate(to);
+  const at = state.fxRates && state.fxRates.fetchedAt ? new Date(state.fxRates.fetchedAt) : null;
+  const lines = [`${moneyCur(amount, from, 2)} ${from} = ${moneyCur(out, to, 2)} ${to}.`];
+  lines.push(`Rate used: ${[from, to].filter(c=> c !== 'AUD').map(c=> `${rate(c)} ${c} per 1 AUD`).join(', ') || '1 to 1'}${at && !isNaN(at) ? `, fetched ${astDay(isoDate(at))}` : ''}.`);
+  return { title:`Convert · ${from} to ${to}`, lines };
+}
+
+/* ---------- what the model is told ---------- */
+function astSystemPrompt(){
+  const t = todayDate(), now = new Date();
+  const hm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  let tz = '';
+  try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){}
+  const dl = d=> `${CAL_DOW[d.getDay()]} ${isoDate(d)}`;
+  const mon = mondayOf(t);
+  return [
+    `You are the assistant inside Ledger, a personal budget app. You answer questions from the person's own book and prepare to-dos and calendar events for them to confirm.`,
+    `Now: ${MONTHS_LONG[t.getMonth()]} ${t.getDate()}, ${t.getFullYear()}, ${hm}${tz ? ' (' + tz + ')' : ''}.`,
+    `Dates: today is ${dl(t)}. Tomorrow is ${dl(addDays(t, 1))}. Then ${[2,3,4,5,6,7].map(i=> dl(addDays(t, i))).join(', ')}.`,
+    `This week is ${dl(mon)} to ${dl(addDays(mon, 6))}. Next week is ${dl(addDays(mon, 7))} to ${dl(addDays(mon, 13))}.`,
+    `To-do lists: ${todoLists().map(l=> l.name).join(', ') || 'none'}. Event categories: ${(state.eventCategories || []).map(c=> c.name).join(', ') || 'none'}.`,
+    ``,
+    `Rules:`,
+    `1. Every figure, date and item you mention must come from a tool result in this conversation. Call a tool first. Never guess, and never add up or convert amounts yourself: the tools do that.`,
+    `2. add_todo, update_todo, add_event and move_event only prepare a card. Nothing is saved until the person presses the button on the card. Never say it is saved, added or done. Say it is ready for them to confirm.`,
+    `3. You cannot delete anything. You cannot change transactions, net worth, investments, bills, budgets, categories or settings. If asked, say you can't and name the Ledger tab where they can do it themselves.`,
+    `4. To change a to-do or an event, first find it with list_todos, get_agenda or find_items, then pass its label (like T3 or E1) as id. If more than one could match, ask which.`,
+    `5. In tool calls write dates as YYYY-MM-DD and times as 24-hour HH:MM.`,
+    `6. Reply in a few short sentences of plain English. Leave the labels (T3, E1) out of your reply. No headings and no tables; a short list is fine.`
+  ].join('\n');
+}
+
+function astTools(){
+  const fn = (name, description, properties, required)=> ({ type:'function', function:{ name, description, parameters:{ type:'object', properties, required: required || [] } } });
+  const date = d=> ({ type:'string', description:d || 'YYYY-MM-DD' });
+  return [
+    fn('get_agenda', 'What is on between two dates: events, to-dos due, bills and paydays, plus overdue to-dos. Use it for today, tomorrow, this week or any date.',
+      { from:date('first day, YYYY-MM-DD'), to:date('last day, YYYY-MM-DD; leave out for a single day') }, ['from']),
+    fn('list_todos', 'The to-do lists: open items with due dates, priority, steps and notes.',
+      { list:{ type:'string', description:'a list name; leave out for all lists' }, query:{ type:'string', description:'only items containing these words' }, include_done:{ type:'boolean' } }),
+    fn('find_items', 'Find events and to-dos by words in their title or notes.', { query:{ type:'string' } }, ['query']),
+    fn('get_spending', 'Spending, income and saving for a period, by category, with the budget and how much is left. Use it for any question about spending or the budget.',
+      { period:{ type:'string', enum:['today','yesterday','this_week','last_week','this_month','last_month','this_year','last_year','range'] },
+        month:{ type:'string', description:'one calendar month as YYYY-MM, instead of period' },
+        from:date('with period "range": first day'), to:date('with period "range": last day'),
+        category:{ type:'string', description:'only categories containing these words, e.g. groceries' } }),
+    fn('find_transactions', 'Look up recorded transactions and total them. Newest first.',
+      { query:{ type:'string', description:'words in the description or category' }, category:{ type:'string' },
+        type:{ type:'string', enum:['Income','Expenses','Savings'] }, from:date(), to:date(), limit:{ type:'integer', description:'how many to list, at most 25' } }),
+    fn('get_overview', 'A summary of one area: net_worth, investments, liquidity (cash you can reach and how long it lasts), cash_forecast (lowest cash in the next 60 days), bills (next 30 days) or wishlist.',
+      { topic:{ type:'string', enum:AST_TOPICS } }, ['topic']),
+    fn('convert_currency', 'Convert an amount between AUD, THB, USD and HKD at the rate Ledger holds.',
+      { amount:{ type:'number' }, from:{ type:'string', enum:['AUD'].concat(FX_CURS) }, to:{ type:'string', enum:['AUD'].concat(FX_CURS) } }, ['amount','from','to']),
+    fn('add_todo', 'Prepare a new to-do for the person to confirm.',
+      { text:{ type:'string' }, due:date('YYYY-MM-DD, optional'), list:{ type:'string', description:'a list name; default is the first list' },
+        priority:{ type:'string', enum:['none','low','medium','high'] }, note:{ type:'string' } }, ['text']),
+    fn('update_todo', 'Prepare a change to one to-do for the person to confirm: tick it off (done true), move its due date, add a note, or add a step.',
+      { id:{ type:'string', description:'the to-do label, like T3' }, done:{ type:'boolean', description:'true ticks it off' }, due:date('new due date, YYYY-MM-DD'),
+        note:{ type:'string', description:'a note to add' }, step:{ type:'string', description:'a step to add' } }, ['id']),
+    fn('add_event', 'Prepare a new calendar event for the person to confirm.',
+      { title:{ type:'string' }, date:date('start date, YYYY-MM-DD'), time:{ type:'string', description:'HH:MM 24-hour; leave out for all day' },
+        end_date:date('last day, for an event over several days'), category:{ type:'string' }, note:{ type:'string' },
+        repeat:{ type:'string', enum:['none','daily','weekday','weekly','monthly','yearly'] }, until:date('last date of a repeating event, optional') }, ['title','date']),
+    fn('move_event', 'Prepare moving one event to another date or time for the person to confirm. A repeating event moves as a whole series.',
+      { id:{ type:'string', description:'the event label, like E1' }, date:date('new start date, YYYY-MM-DD'), time:{ type:'string', description:'new time HH:MM; "" for all day' } }, ['id'])
+  ];
+}
+const AST_READ  = { get_agenda:astAgenda, list_todos:astListTodos, find_items:astFind, get_spending:astSpending,
+                    find_transactions:astFindTx, get_overview:astOverview, convert_currency:astConvert };
+const AST_WRITE = ['add_todo', 'update_todo', 'add_event', 'move_event'];
+
+/* ---------- the four things it may prepare: each becomes a card ---------- */
+function astPlanFor(name, inp){
+  const err = msg=> ({ error:msg });
+  if(name === 'add_todo'){
+    const text = String(inp.text || '').trim();
+    if(!text) return err('The to-do needs some text.');
+    const due = astDate(inp.due);
+    if(due === null) return err('due must be a date written YYYY-MM-DD.');
+    const list = inp.list ? astListByName(inp.list) : null;
+    if(inp.list && !list) return err(`There is no list called "${inp.list}". Lists: ${todoLists().map(x=> x.name).join(', ')}.`);
+    const listId = list ? list.id : (todoLists()[0] || {}).id;
+    const pk = String(inp.priority == null ? '' : inp.priority).trim().toLowerCase();
+    const pri = ({ low:1, medium:2, high:3, '1':1, '2':2, '3':3 })[pk] || 0;
+    const note = String(inp.note || '').trim();
+    const rows = [['To-do', text], ['Due', due ? astDay(due) + astRel(due) : 'No date'], ['List', astListName(listId)]];
+    if(pri) rows.push(['Priority', TD_PRI[pri][1]]);
+    if(note) rows.push(['Note', note]);
+    let made = null;
+    return { kind:'todo', title:'New to-do', rows, yes:'Add to-do',
+      done:()=> `Added “${text}”${due ? ' · due ' + astDay(due) : ''}`,
+      tell:()=> `Added the to-do "${text}"${made ? ` [${astRef('T', made)}]` : ''}`,
+      apply:()=>{
+        const t = tdAdd(text, { listId, due, pri });
+        if(note) t.notes = `${astStamp()}: ${note}`;
+        made = t.id;
+        return ()=> astRestore('todos', t.id, null);
+      } };
+  }
+  if(name === 'update_todo'){
+    const t = astResolve('T', inp.id);
+    if(!t) return err(`No to-do matches "${inp.id}". Look it up with list_todos first and pass its label, like T3.`);
+    if(t.done) return err(`"${t.text}" is already ticked off.`);
+    const rows = [['To-do', t.text]];
+    const ch = {};
+    if(inp.due !== undefined && inp.due !== null && String(inp.due).trim() !== ''){
+      const due = astDate(inp.due);
+      if(due === null) return err('due must be a date written YYYY-MM-DD.');
+      if(due !== t.dueDate){ ch.due = due; rows.push(['Due', { was: t.dueDate ? astDay(t.dueDate) : 'No date', now: astDay(due) + astRel(due) }]); }
+    }
+    const note = String(inp.note || '').trim(), step = String(inp.step || '').trim();
+    if(note){ ch.note = note; rows.push(['New note', `${astStamp()}: ${note}`]); }
+    if(step){ ch.step = step; rows.push(['New step', step]); }
+    const tick = inp.done === true || inp.done === 'true';
+    if(inp.done === false || inp.done === 'false') return err('Unticking is not something you can prepare. They can untick it on the To-dos tab.');
+    let title = 'Change to-do', yes = 'Save change';
+    if(tick){
+      ch.tick = true;
+      const next = tdRepeats(t) ? tdNextDue(t) : null;
+      if(rows.length === 1){ title = 'Tick off'; yes = 'Tick off'; if(t.dueDate) rows.push(['Due', astDay(t.dueDate) + (t.dueDate < isoDate(TODAY) ? ' · overdue' : '')]); }
+      else rows.push(['Done', 'Ticked off']);
+      if(next) rows.push(['Repeats', `${tdRepeatText(t)} — moves on to ${astDay(next)}`]);
+    }
+    if(!Object.keys(ch).length) return err('Nothing would change. Give done true, a new due date, a note or a step.');
+    const what = [ch.tick ? 'ticked off' : '', ch.due ? `due ${astDay(ch.due)}` : '', ch.note ? 'note added' : '', ch.step ? 'step added' : ''].filter(Boolean).join(', ');
+    return { kind:'todo', title, rows, yes,
+      done:()=> ch.tick && Object.keys(ch).length === 1 ? `Ticked off “${t.text}”` : `“${t.text}” · ${what}`,
+      tell:()=> `Changed the to-do "${t.text}": ${what}`,
+      apply:()=>{
+        const cur = tdItem(t.id);
+        if(!cur) return 'That to-do is no longer there.';
+        if(cur.done && ch.tick) return 'It was already ticked off.';
+        const before = astCopy(cur);
+        if(ch.due){ cur.dueDate = ch.due; if(cur.repeat) cur.repeat.start = cur.dueDate; }
+        if(ch.note){ const line = `${astStamp()}: ${ch.note}`; cur.notes = cur.notes ? `${line}\n${cur.notes}` : line; }
+        if(ch.step) (cur.steps || (cur.steps = [])).push({ id:uid(), text:ch.step, done:false });
+        if(ch.tick) tdTick(cur.id);     // the To-dos tab's own tick, so a repeating to-do rolls to its next date
+        return ()=> astRestore('todos', t.id, before);
+      } };
+  }
+  if(name === 'add_event'){
+    const title = String(inp.title || '').trim();
+    if(!title) return err('The event needs a title.');
+    const date = astDate(inp.date);
+    if(!date) return err('date must be written YYYY-MM-DD.');
+    const time = astClock(inp.time);
+    if(time === null) return err('time must be HH:MM, 24-hour, or left out for all day.');
+    const endRaw = astDate(inp.end_date);
+    if(endRaw === null) return err('end_date must be written YYYY-MM-DD.');
+    const end = endRaw && endRaw > date ? endRaw : '';
+    const cat = astCatByName(inp.category);
+    const fq = String(inp.repeat || 'none').trim().toLowerCase();
+    const freq = EVENT_FREQS.some(f=> f[0] === fq) ? fq : 'none';
+    const until = astDate(inp.until);
+    if(until === null) return err('until must be written YYYY-MM-DD.');
+    const repeat = { freq, interval:1, weekdays:[], endMode:'never', endDate:'', count:10 };
+    if(freq !== 'none' && until && until >= date){ repeat.endMode = 'on'; repeat.endDate = until; }
+    const note = String(inp.note || '').trim();
+    const ev = { id:uid(), title, note, startDate:date, startTime:time || '', endDate:end, categoryId:cat ? cat.id : '', repeat };
+    const also = (state.events || []).filter(e=> eventOccurrences(e, date, date).length).map(e=> `${e.title}${e.startTime ? ' ' + astTime(e.startTime) : ''}`);
+    const rows = [['Event', title], ['When', astWhen(date, time) + astRel(date)]];
+    if(end) rows.push(['Until', astDay(end)]);
+    if(freq !== 'none') rows.push(['Repeats', repeatSummary(ev)]);
+    if(cat || inp.category) rows.push(['Category', cat ? cat.name : `None (there is no category “${String(inp.category).trim()}”)`]);
+    if(note) rows.push(['Note', note]);
+    return { kind:'event', title:'New event', rows, yes:'Add to calendar',
+      warn: also.length ? `Also that day: ${also.slice(0, 4).join(', ')}${also.length > 4 ? '…' : ''}` : '',
+      done:()=> `Added “${title}” · ${astWhen(date, time)}`,
+      tell:()=> `Added the event "${title}" on ${date}${time ? ' at ' + time : ''} [${astRef('E', ev.id)}]`,
+      apply:()=>{ (state.events || (state.events = [])).push(ev); return ()=> astRestore('events', ev.id, null); } };
+  }
+  if(name === 'move_event'){
+    const ev = astResolve('E', inp.id);
+    if(!ev) return err(`No event matches "${inp.id}". Look it up with get_agenda or find_items first and pass its label, like E1.`);
+    const next = { startDate:ev.startDate, startTime:ev.startTime || '', endDate:ev.endDate || '' };
+    if(inp.date !== undefined && inp.date !== null && String(inp.date).trim() !== ''){
+      const d = astDate(inp.date);
+      if(d === null) return err('date must be written YYYY-MM-DD.');
+      next.startDate = d;
+    }
+    if(inp.time !== undefined && inp.time !== null){
+      const tm = astClock(inp.time);
+      if(tm === null) return err('time must be HH:MM, 24-hour, or "" for all day.');
+      next.startTime = tm;
+    }
+    if(next.startDate === ev.startDate && next.startTime === (ev.startTime || '')) return err('Nothing would change. Give a new date or a new time.');
+    if(ev.endDate && next.startDate !== ev.startDate)   // a trip keeps its length when it moves
+      next.endDate = isoDate(addDays(new Date(next.startDate+'T00:00:00'), dayDiff(new Date(ev.startDate+'T00:00:00'), new Date(ev.endDate+'T00:00:00'))));
+    const rep = repeatSummary(ev);
+    const rows = [['Event', ev.title], ['When', { was: astWhen(ev.startDate, ev.startTime), now: astWhen(next.startDate, next.startTime) }]];
+    if(next.endDate) rows.push(['Until', astDay(next.endDate)]);
+    return { kind:'event', title:'Move event', rows, yes:'Save change',
+      warn: rep && next.startDate !== ev.startDate ? `This moves the whole series (${rep.toLowerCase()}), not one date.` : '',
+      done:()=> `Moved “${ev.title}” · now ${astWhen(next.startDate, next.startTime)}`,
+      tell:()=> `Moved the event "${ev.title}" to ${next.startDate}${next.startTime ? ' at ' + next.startTime : ''}`,
+      apply:()=>{
+        const cur = (state.events || []).find(e=> e.id === ev.id);
+        if(!cur) return 'That event is no longer there.';
+        const before = astCopy(cur);
+        cur.startDate = next.startDate; cur.startTime = next.startTime; cur.endDate = next.endDate;
+        return ()=> astRestore('events', ev.id, before);
+      } };
+  }
+  return err('Unknown action.');
+}
+
+/* Everything the model asks for comes through here. A name that is not on one of the
+   two lists above is refused, whatever it is called. */
+function astRunTool(name, inp){
+  try{
+    if(typeof inp === 'string'){ try{ inp = JSON.parse(inp); }catch(e){ inp = {}; } }
+    if(!inp || typeof inp !== 'object' || Array.isArray(inp)) inp = {};
+    name = String(name || '');
+    if(Object.prototype.hasOwnProperty.call(AST_READ, name)){
+      const r = AST_READ[name](inp);
+      if(r.error) return { text:'Error: ' + r.error };
+      // A very long list would crowd the question out of the model's memory, so it is cut and says so.
+      let lines = r.lines, used = 0, keep = 0;
+      while(keep < lines.length && used + lines[keep].length <= AST_TOOL_CHARS){ used += lines[keep].length + 1; keep++; }
+      if(keep < lines.length) lines = lines.slice(0, Math.max(1, keep)).concat(`(${lines.length - Math.max(1, keep)} more lines left out: ask for something narrower.)`);
+      return { read:true, text:[r.title].concat(lines).join('\n'), src:{ title:r.title, lines:lines.map(astStrip) } };
+    }
+    if(AST_WRITE.includes(name)){
+      const plan = astPlanFor(name, inp);
+      if(plan.error) return { text:'Error: ' + plan.error };
+      const id = 'ac' + (++AST.seq) + Date.now().toString(36).slice(-4);
+      AST.plans[id] = plan;
+      AST.cards[id] = { id, status:'pending', title:plan.title, kind:plan.kind, rows:plan.rows, warn:plan.warn || '', yes:plan.yes };
+      return { card:id, text:`A card "${plan.title}" is now on screen for the person to confirm. It is NOT saved yet. Tell them it is ready to check and confirm.` };
+    }
+    return { text:`Error: there is no action called "${name}". You can only use: ${Object.keys(AST_READ).concat(AST_WRITE).join(', ')}. Nothing can be deleted, and transactions, net worth, investments, bills, budgets, categories and settings cannot be changed from here.` };
+  }catch(e){ return { text:'Error: ' + ((e && e.message) || 'something went wrong') }; }
+}
+
+/* ---------- confirming, cancelling, undoing ---------- */
+function astApply(id){
+  const c = AST.cards[id], p = AST.plans[id];
+  if(!c || c.status !== 'pending' || !p) return false;
+  let res;
+  try{ res = p.apply(); }catch(e){ res = 'It could not be saved (' + ((e && e.message) || 'error') + ').'; }
+  if(typeof res === 'string'){ c.status = 'failed'; c.result = res; }
+  else {
+    c.status = 'done'; c.result = p.done();
+    AST.undos[id] = res;
+    AST.outcomes.push(`They confirmed: ${p.tell()}.`);
+  }
+  saveState(); render(); astPaint(); astSaveChat();
+  return c.status === 'done';
+}
+function astCancel(id){
+  const c = AST.cards[id];
+  if(!c || c.status !== 'pending') return;
+  c.status = 'cancelled';
+  AST.outcomes.push(`They cancelled the card "${c.title}" (${String((c.rows[0] || [])[1] || '')}). Nothing changed.`);
+  astPaint(); astSaveChat();
+}
+function astUndo(id){
+  const c = AST.cards[id], u = AST.undos[id];
+  if(!c || c.status !== 'done' || !u) return;
+  u(); delete AST.undos[id];
+  c.status = 'undone';
+  AST.outcomes.push(`They undid: ${c.result}. It is back as it was.`);
+  saveState(); render(); astPaint(); astSaveChat();
+  toast('Undone.');
+}
+function astPending(){ return Object.values(AST.cards).filter(c=> c.status === 'pending' && AST.plans[c.id]); }
+
+/* ---------- the chat is kept on this device, per profile ---------- */
+function astChatKey(){ return AST_CHAT_KEY + ':' + astPid(); }
+function astSaveChat(){
+  try{
+    // Earlier chat is dropped from the front, but only ever up to a question, so an
+    // answer is never left without the look-up it came from.
+    let msgs = AST.msgs;
+    while(msgs.length > 60){
+      let i = 1;
+      while(i < msgs.length && msgs[i].role !== 'user') i++;
+      if(i >= msgs.length) break;
+      msgs = msgs.slice(i);
+    }
+    AST.msgs = msgs;
+    if(AST.view.length > AST_MAX_VIEW) AST.view = AST.view.slice(-AST_MAX_VIEW);
+    const cards = {};
+    AST.view.forEach(v=>{ if(v.t === 'card' && AST.cards[v.id]) cards[v.id] = AST.cards[v.id]; });
+    Object.keys(AST.cards).forEach(k=>{ if(!cards[k]){ delete AST.cards[k]; delete AST.plans[k]; delete AST.undos[k]; } });
+    const keys = Object.keys(AST.refs);
+    if(keys.length > 600) keys.slice(0, keys.length - 600).forEach(k=> delete AST.refs[k]);
+    localStorage.setItem(astChatKey(), JSON.stringify({ at:Date.now(), msgs, view:AST.view, cards, refs:AST.refs, refSeq:AST.refSeq }));
+  }catch(e){ /* storage full or private mode: the chat just isn't kept */ }
+}
+function astLoadChat(){
+  // A reply still on its way belongs to the profile that asked; it is dropped, not shown in another profile's chat.
+  if(AST.abort){ try{ AST.abort.abort(); }catch(e){} }
+  AST.profile = astPid();
+  AST.msgs = []; AST.view = []; AST.cards = {}; AST.plans = {}; AST.undos = {}; AST.outcomes = [];
+  AST.refs = {}; AST.refSeq = { T:0, E:0 }; AST.brief = null; AST.briefTried = '';
+  try{
+    const h = JSON.parse(localStorage.getItem(astChatKey()) || 'null');
+    if(h && Array.isArray(h.msgs) && Array.isArray(h.view)){
+      AST.msgs = h.msgs.filter(m=> m && typeof m.role === 'string');
+      AST.view = h.view.filter(v=> v && typeof v.t === 'string');
+      AST.cards = (h.cards && typeof h.cards === 'object') ? h.cards : {};
+      if(h.refs && typeof h.refs === 'object') AST.refs = h.refs;
+      if(h.refSeq && typeof h.refSeq === 'object') AST.refSeq = { T:Number(h.refSeq.T) || 0, E:Number(h.refSeq.E) || 0 };
+      // A card can't outlive the page that made it: it is closed, never quietly saved.
+      Object.values(AST.cards).forEach(c=>{ if(c.status === 'pending') c.status = 'expired'; if(c.status === 'done') c.status = 'kept'; });
+    }
+  }catch(e){}
+  try{
+    const b = JSON.parse(localStorage.getItem(AST_BRIEF_KEY + ':' + astPid()) || 'null');
+    if(b && b.date === isoDate(TODAY) && typeof b.text === 'string') AST.brief = b;
+  }catch(e){}
+}
+function astEnsureProfile(){ if(AST.profile !== astPid()) astLoadChat(); }
+function astClearChat(){
+  try{ localStorage.removeItem(astChatKey()); }catch(e){}
+  AST.msgs = []; AST.view = []; AST.cards = {}; AST.plans = {}; AST.undos = {}; AST.outcomes = [];
+  AST.refs = {}; AST.refSeq = { T:0, E:0 };
+  astPaint();
+}
+
+/* ---------- talking to the model ---------- */
+async function astChat(messages, o){
+  o = o || {};
+  const body = { model:astSet.model, messages, stream:true, think:false, options:{ temperature:0.2 } };
+  if(o.tools) body.tools = o.tools;
+  const res = await fetch(astBase() + '/api/chat', { method:'POST', signal:o.signal, headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+  if(!res.ok){
+    let m = '';
+    try{ const j = await res.json(); m = j && typeof j.error === 'string' ? j.error : ''; }catch(e){}
+    const e = new Error(m || ('HTTP ' + res.status)); e.status = res.status; throw e;
+  }
+  // The reply arrives a piece at a time, one JSON object per line.
+  let content = '', calls = [];
+  const take = line=>{
+    line = line.trim();
+    if(!line) return;
+    let j;
+    try{ j = JSON.parse(line); }catch(e){ return; }
+    if(j && typeof j.error === 'string'){ const er = new Error(j.error); er.status = 500; throw er; }
+    const m = (j && j.message) || {};
+    if(typeof m.content === 'string' && m.content){ content += m.content; if(o.onText) o.onText(astClean(content)); }
+    if(Array.isArray(m.tool_calls)) calls = calls.concat(m.tool_calls.filter(c=> c && c.function && c.function.name));
+  };
+  if(res.body && res.body.getReader){
+    const rd = res.body.getReader(), dec = new TextDecoder();
+    let buf = '';
+    for(;;){
+      const { done, value } = await rd.read();
+      if(done) break;
+      buf += dec.decode(value, { stream:true });
+      let i;
+      while((i = buf.indexOf('\n')) >= 0){ take(buf.slice(0, i)); buf = buf.slice(i + 1); }
+    }
+    take(buf + dec.decode());
+  } else (await res.text()).split('\n').forEach(take);
+  return { content:astClean(content), calls };
+}
+/* Chrome, Edge and Firefox ask before a website may talk to a program on the same computer.
+   'granted', 'denied', 'prompt' (not asked yet), or '' where the browser has no such permission. */
+const AST_LNA_HELP = 'click the icon at the left of the address bar and switch “Apps on device” to Allow (older Chrome and Edge call it “Local network access”), then reload the page';
+async function astLna(){
+  if(typeof navigator === 'undefined' || !navigator.permissions || !navigator.permissions.query) return '';
+  for(const name of ['loopback-network', 'local-network-access']){
+    try{ const st = await navigator.permissions.query({ name }); if(st && st.state) return st.state; }catch(e){ /* this browser doesn't know the name */ }
+  }
+  return '';
+}
+function astErrText(e){
+  if(e && e.name === 'AbortError') return 'Stopped.';
+  const s = e && e.status, m = String((e && e.message) || '');
+  if(s === 404 && /not found/i.test(m)) return `The model “${astSet.model}” isn’t installed in Ollama. In PowerShell, run: ollama pull ${astSet.model}`;
+  if(s && /does not support tools/i.test(m)) return `The model “${astSet.model}” can’t use tools, which the assistant needs. Pick one tagged “tools” on ollama.com.`;
+  if(s) return `The model returned an error${m ? ` (${m})` : ''}.`;
+  if(e && e.lna === 'denied') return `Your browser is blocking Ledger from reaching apps on this computer. To allow it, ${AST_LNA_HELP}.`;
+  return 'Couldn’t reach the model. Check that Ollama is running on this computer, then press Test in Settings › Assistant.';
+}
+/* What is sent with a question: the instructions, then as much earlier chat as fits.
+   Older look-ups are shortened; the current question's are sent whole. */
+function astOutgoing(){
+  const msgs = AST.msgs;
+  let lastUser = msgs.length - 1;
+  while(lastUser > 0 && msgs[lastUser].role !== 'user') lastUser--;
+  const out = msgs.map((m, i)=> (i < lastUser && m.role === 'tool' && String(m.content).length > 700)
+    ? Object.assign({}, m, { content:String(m.content).slice(0, 700) + '\n…(shortened: look it up again if you need it)' }) : m);
+  const size = a=> a.reduce((s, m)=> s + String(m.content || '').length + (m.tool_calls ? JSON.stringify(m.tool_calls).length : 0), 0);
+  let start = 0;
+  while(size(out.slice(start)) > AST_HIST_CHARS){
+    let j = start + 1;
+    while(j < out.length && out[j].role !== 'user') j++;
+    if(j >= out.length || j > lastUser) break;
+    start = j;
+  }
+  return [{ role:'system', content:astSystemPrompt() }].concat(out.slice(start));
+}
+function astYesText(s){ return /^(yes|yeah|yep|yup|ok|okay|sure|confirm|go ahead|do it|save( it)?|add it|yes please|correct|that'?s right)[.!]*$/i.test(s.trim()); }
+function astNoText(s){ return /^(no|nope|cancel( it)?|don'?t|leave it|never ?mind)[.!]*$/i.test(s.trim()); }
+
+async function astSend(raw){
+  const text = String(raw || '').trim();
+  if(!text || AST.busy) return;
+  astEnsureProfile();
+  // "Yes" and "no" answer the cards on screen without asking the model.
+  const pend = astPending();
+  if(pend.length && (astYesText(text) || astNoText(text))){
+    AST.view.push({ t:'u', text });
+    if(astNoText(text)){ pend.forEach(c=> astCancel(c.id)); AST.view.push({ t:'a', text:'OK, nothing changed.' }); }
+    else { const n = pend.filter(c=> astApply(c.id)).length; AST.view.push({ t:'a', text: n === 1 ? 'Saved.' : `Saved ${n} changes.` }); }
+    astPaint(); astSaveChat();
+    return;
+  }
+  AST.view.push({ t:'u', text });
+  if(!astSet.on || !astBase()){
+    AST.view.push({ t:'err', text: astSet.on ? 'The address in Settings › Assistant isn’t a web address. It should look like http://localhost:11434.' : 'The assistant is switched off. Turn it on in Settings › Assistant.', settings:true });
+    astPaint(); astSaveChat();
+    return;
+  }
+  const notes = AST.outcomes.splice(0);
+  const start = AST.msgs.length;
+  AST.msgs.push({ role:'user', content: notes.length ? `[Since your last reply: ${notes.join(' ')}]\n\n${text}` : text });
+  AST.busy = true; AST.live = '';
+  AST.abort = typeof AbortController === 'function' ? new AbortController() : null;
+  astPaint();
+  const turnCards = [];
+  let looked = 0, lastSaid = null;
+  const pid = astPid();
+  const moved = ()=>{ if(pid === astPid()) return false; AST.busy = false; AST.abort = null; AST.live = ''; astPaint(); return true; };
+  try{
+    for(let step = 0; step < AST_MAX_STEPS; step++){
+      const r = await astChat(astOutgoing(), { tools:astTools(), signal:AST.abort ? AST.abort.signal : undefined, onText:t=>{ AST.live = t; astPaintLive(); } });
+      if(moved()) return;
+      AST.live = '';
+      const msg = { role:'assistant', content:r.content };
+      if(r.calls.length) msg.tool_calls = r.calls.map(c=> Object.assign(c.id ? { id:c.id } : {}, { function:{ name:c.function.name, arguments:c.function.arguments || {} } }));
+      AST.msgs.push(msg);
+      if(r.content){ lastSaid = { t:'a', text:r.content }; AST.view.push(lastSaid); }
+      if(!r.calls.length) break;
+      r.calls.forEach(c=>{
+        const out = astRunTool(c.function.name, c.function.arguments);
+        if(out.read) looked++;
+        if(out.src) AST.view.push({ t:'src', title:out.src.title, lines:out.src.lines });
+        if(out.card){ AST.view.push({ t:'card', id:out.card }); turnCards.push(out.card); }
+        AST.msgs.push(Object.assign({ role:'tool', tool_name:c.function.name, content:out.text }, c.id ? { tool_call_id:c.id } : {}));
+      });
+      astPaint();
+      if(step === AST_MAX_STEPS - 1) AST.view.push({ t:'a', text:'That took too many steps. Try asking in a simpler way.' });
+    }
+    // A turn that ended on a look-up can't be picked up later; close it off.
+    const last = AST.msgs[AST.msgs.length - 1];
+    if(last && last.role === 'tool') AST.msgs.push({ role:'assistant', content:'(stopped)' });
+    // An answer with figures in it that came from no look-up is marked, so it isn't mistaken for the book.
+    if(lastSaid && !looked && !turnCards.length && /\d/.test(lastSaid.text)) lastSaid.unchecked = true;
+    AST.status = 'ready';
+  }catch(e){
+    if(e && !e.status && e.name !== 'AbortError'){ try{ e.lna = await astLna(); }catch(x){} }
+    if(moved()) return;
+    AST.msgs.length = start;               // the question can be asked again cleanly
+    AST.outcomes = notes.concat(AST.outcomes);
+    turnCards.forEach(id=>{ const c = AST.cards[id]; if(c && c.status === 'pending') c.status = 'expired'; });
+    if(AST.live){ AST.view.push({ t:'a', text:AST.live }); AST.live = ''; }
+    AST.view.push({ t:'err', text:astErrText(e), settings: !(e && (e.status || e.name === 'AbortError')), retry: e && e.name === 'AbortError' ? '' : text });
+    if(!(e && e.name === 'AbortError')) AST.status = e && e.status ? 'ready' : 'down';
+  }
+  AST.busy = false; AST.abort = null;
+  astPaint(); astSaveChat();
+}
+
+/* ---------- today: plain facts from the book, and a few sentences if the model is there ---------- */
+function astFacts(){
+  const today = isoDate(TODAY), tom = isoDate(addDays(todayDate(), 1)), in7 = isoDate(addDays(todayDate(), 7));
+  const A = { today:[], week:[], money:[] };
+  const evToday = [];
+  (state.events || []).forEach(ev=> eventOccurrences(ev, today, today).forEach(()=> evToday.push(ev)));
+  evToday.sort((a,b)=> (a.startTime || '').localeCompare(b.startTime || ''));
+  evToday.forEach(ev=> A.today.push({ k:'event', text:`${ev.startTime ? astTime(ev.startTime) + ' · ' : ''}${ev.title}` }));
+  const open = todoItems().filter(t=> !t.done && t.dueDate);
+  open.filter(t=> t.dueDate === today).forEach(t=> A.today.push({ k:'todo', text:t.text }));
+  const over = open.filter(t=> t.dueDate < today).sort((a,b)=> a.dueDate.localeCompare(b.dueDate));
+  over.forEach(t=> A.today.push({ k:'over', text:`${t.text} · due ${astDay(t.dueDate)}` }));
+  const bills = [];
+  (state.bills || []).forEach(b=> billOccurrences(b, today, in7).forEach(d=>{ if(!(billIsLinked(b) && billFindMatch(b, d))) bills.push({ b, d }); }));
+  bills.sort((a,b)=> a.d.localeCompare(b.d));
+  const billText = x=> `${x.b.name} ${billSign(x.b) > 0 ? '+' : '−'}${moneyCur(x.b.amount, x.b.currency || 'AUD')}`;
+  bills.filter(x=> x.d === today).forEach(x=> A.today.push({ k: billSign(x.b) > 0 ? 'in' : 'out', text:billText(x) }));
+  const wk = [];
+  (state.events || []).forEach(ev=> eventOccurrences(ev, tom, in7).forEach(o=> wk.push({ d:o.startISO < tom ? tom : o.startISO, s:'0' + (ev.startTime || ''), k:'event', text:`${ev.title}${ev.startTime ? ' · ' + astTime(ev.startTime) : ''}` })));
+  open.filter(t=> t.dueDate >= tom && t.dueDate <= in7).forEach(t=> wk.push({ d:t.dueDate, s:'1', k:'todo', text:t.text }));
+  bills.filter(x=> x.d > today).forEach(x=> wk.push({ d:x.d, s:'2', k: billSign(x.b) > 0 ? 'in' : 'out', text:billText(x) }));
+  wk.sort((a,b)=> a.d.localeCompare(b.d) || a.s.localeCompare(b.s));
+  wk.forEach(x=> A.week.push({ k:x.k, text:`${astDay(x.d).replace(/ \d{4}$/, '')} · ${x.text}` }));
+  const y = TODAY.getFullYear(), m = TODAY.getMonth();
+  const exp = sumType(trackedTotals(y, m).Expenses), budget = astExpenseBudget(y, m);
+  A.money.push({ k:'', text: budget ? `Spent ${moneyWhole(exp)} of ${moneyWhole(budget)} this month` : `Spent ${moneyWhole(exp)} this month (no budget set)` });
+  if(budget && astPlanReady(y)){
+    const d = paceMonthData(y, m), diff = d.spentNow - d.paceNow;
+    A.money.push({ k: diff > 0 ? 'over' : 'ok', text:`${moneyWhole(Math.abs(diff))} ${diff > 0 ? 'over' : 'under'} pace on day ${d.upTo} of ${d.days}` });
+  }
+  const mon = mondayOf(todayDate());
+  A.money.push({ k:'', text:`${moneyWhole(weekExpenseTotal(mon, addDays(mon, 6)))} spent this week` });
+  if((state.accounts || []).length){
+    const cf = cashflowProjection();
+    A.money.push({ k: cf.min.balance < 0 ? 'over' : '', text:`Lowest cash in 60 days: ${moneyWhole(cf.min.balance)} on ${astDay(cf.min.date)}` });
+  }
+  return A;
+}
+function astFactsText(A){
+  const sec = (name, rows, none)=> `${name}:\n` + (rows.length ? rows.slice(0, 12).map(r=> `- ${({ event:'event', todo:'to-do due', over:'overdue to-do', in:'money in', out:'bill' })[r.k] || 'fact'}: ${r.text}`).join('\n') : `- ${none}`);
+  return [sec('Today', A.today, 'nothing on'), sec('Next 7 days', A.week, 'nothing on'), sec('Money', A.money, 'nothing recorded')].join('\n');
+}
+async function astWriteBrief(force){
+  if(AST.briefBusy || AST.busy || !astSet.on || !astBase()) return;
+  const today = isoDate(TODAY);
+  if(!force && ((AST.brief && AST.brief.date === today) || AST.briefTried === today)) return;
+  AST.briefTried = today; AST.briefBusy = true;
+  astPaintToday();
+  const pid = astPid();
+  try{
+    const t = todayDate();
+    const r = await astChat([
+      { role:'system', content:'You write the morning summary shown in a personal budget app. Use only the facts given. Write two or three short sentences of plain English: what is on today, what to watch in the next few days, and how the money looks. Mention overdue to-dos if there are any. Do not add up, change or invent any figure, and do not give advice. No greeting, no list, no heading.' },
+      { role:'user', content:`Today is ${CAL_DOW[t.getDay()]} ${t.getDate()} ${MONTHS_LONG[t.getMonth()]} ${t.getFullYear()}.\n\n${astFactsText(astFacts())}` }
+    ], {});
+    if(r.content && pid === astPid()){
+      const now = new Date();
+      AST.brief = { date:today, text:r.content, at:`${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2,'0')} ${now.getHours() >= 12 ? 'pm' : 'am'}` };
+      try{ localStorage.setItem(AST_BRIEF_KEY + ':' + pid, JSON.stringify(AST.brief)); }catch(e){}
+    }
+    AST.status = 'ready';
+  }catch(e){ AST.status = e && e.status ? 'ready' : 'down'; }
+  AST.briefBusy = false;
+  astPaintToday(); astPaintStatus();
+}
+
+/* ---------- the tab ---------- */
+const AST_SEND_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+const AST_STOP_ICO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
+
+function astCardHTML(c){
+  const val = v=> (v && typeof v === 'object') ? `<s>${astEsc(v.was)}</s> → <b>${astEsc(v.now)}</b>` : astEsc(v);
+  const rows = (c.rows || []).map(r=> `<div class="ast-row"><span class="k">${astEsc(r[0])}</span><span class="v">${val(r[1])}</span></div>`).join('');
+  if(c.status === 'pending' && AST.plans[c.id]){
+    return `<div class="ast-card" data-card="${astEsc(c.id)}">
+      <div class="ast-card-h"><span class="ast-dot ${c.kind === 'todo' ? 'todo' : ''}"></span><b>${astEsc(c.title)}</b><small>not saved yet</small></div>
+      ${rows}
+      ${c.warn ? `<div class="ast-warn">${astEsc(c.warn)}</div>` : ''}
+      <div class="ast-card-b"><button type="button" class="btn secondary" data-astno="${astEsc(c.id)}">Cancel</button>
+        <button type="button" class="btn" data-astyes="${astEsc(c.id)}">${astEsc(c.yes || 'Save')}</button></div>
+    </div>`;
+  }
+  if(c.status === 'done') return `<div class="ast-done"><span class="ok" aria-hidden="true">✓</span><span>${astEsc(c.result)}</span><button type="button" class="btn secondary" data-astundo="${astEsc(c.id)}">Undo</button></div>`;
+  if(c.status === 'kept') return `<div class="ast-done muted"><span class="ok" aria-hidden="true">✓</span><span>${astEsc(c.result || c.title)}</span></div>`;
+  if(c.status === 'undone') return `<div class="ast-done muted"><span>Undone: ${astEsc(c.result)}</span></div>`;
+  if(c.status === 'failed') return `<div class="ast-done muted"><span>Not saved: ${astEsc(c.result)}</span></div>`;
+  if(c.status === 'expired') return `<div class="ast-done muted"><span>${astEsc(c.title)} — closed before it was confirmed. Nothing changed.</span></div>`;
+  return `<div class="ast-done muted"><span>Cancelled: ${astEsc(c.title)}. Nothing changed.</span></div>`;
+}
+function astStatusHTML(){
+  if(!astSet.on) return '<span class="ast-pill">Off</span>';
+  if(AST.status === 'down') return '<span class="ast-pill bad">Can’t reach the model</span>';
+  return `<span class="ast-pill ${AST.status === 'ready' ? 'ok' : ''}">${astEsc(astSet.model)}${AST.status === 'ready' ? ' · ready' : ''}</span>`;
+}
+function astPaintStatus(){ const el = document.getElementById('astStatus'); if(el) el.innerHTML = astStatusHTML(); }
+function astTodayHTML(){
+  const A = astFacts(), t = todayDate();
+  const col = (title, rows, none)=> `<div class="ast-col"><div class="ast-col-h">${title}</div>${rows.length
+    ? rows.slice(0, 6).map(r=> `<div class="ast-fact ${r.k}"><i aria-hidden="true"></i><span>${astEsc(r.text)}</span></div>`).join('') + (rows.length > 6 ? `<div class="ast-fact more"><i aria-hidden="true"></i><span>and ${rows.length - 6} more</span></div>` : '')
+    : `<div class="ast-fact none"><i aria-hidden="true"></i><span>${none}</span></div>`}</div>`;
+  let words = '';
+  if(AST.briefBusy) words = `<p class="ast-brief muted">Writing today’s summary…</p>`;
+  else if(AST.brief && AST.brief.date === isoDate(TODAY)) words = `<div class="ast-brief">${astMD(AST.brief.text)}<small class="muted">Written by the model at ${astEsc(AST.brief.at)} from the facts below · <button type="button" class="dash-link" id="astBriefAgain">Write again</button></small></div>`;
+  else if(astSet.on) words = `<p class="ast-brief muted">${AST.status === 'down' ? 'The model isn’t reachable, so here are the plain facts.' : 'The plain facts from your book.'} <button type="button" class="dash-link" id="astBriefAgain">Write a summary</button></p>`;
+  return `
+    <div class="dash-card-head"><span class="dash-card-title">Today</span><span class="muted">${CAL_DOW[t.getDay()]} ${t.getDate()} ${MONTHS_LONG[t.getMonth()]}</span></div>
+    ${words}
+    <div class="ast-cols">${col('Today', A.today, 'Nothing on')}${col('Next 7 days', A.week, 'Nothing on')}${col('Money', A.money, '')}</div>`;
+}
+function astPaintToday(){
+  const el = document.getElementById('astToday');
+  if(!el) return;
+  el.innerHTML = astTodayHTML();
+  const again = document.getElementById('astBriefAgain');
+  if(again) again.onclick = ()=> astWriteBrief(true);
+  astFit();
+}
+function astLogHTML(){
+  const parts = [];
+  if(!AST.view.length){
+    parts.push(`<div class="ast-empty">
+      <b>Ask about your book</b>
+      <p>“What’s on this week?” · “How much have I spent on groceries this month?” · “Add a to-do: renew passport, due Friday” · “Move the dentist to 3 pm”</p>
+      <p class="muted">It runs on this computer. Nothing is saved until you press the button on a card (or type yes), and it can’t delete anything.</p>
+    </div>`);
+  }
+  AST.view.forEach(v=>{
+    if(v.t === 'u') parts.push(`<div class="ast-u">${astEsc(v.text)}</div>`);
+    else if(v.t === 'a') parts.push(`<div class="ast-a">${astMD(v.text)}${v.unchecked ? '<small class="ast-unchecked">Answered without looking in your book.</small>' : ''}</div>`);
+    else if(v.t === 'src') parts.push(`<details class="ast-src" data-astsrc="${AST.view.indexOf(v)}"${v.open ? ' open' : ''}><summary>From your book · ${astEsc(v.title)}</summary><div>${(v.lines || []).map(l=> `<div>${astEsc(l)}</div>`).join('')}</div></details>`);
+    else if(v.t === 'card' && AST.cards[v.id]) parts.push(astCardHTML(AST.cards[v.id]));
+    else if(v.t === 'err') parts.push(`<div class="ast-err"><span>${astEsc(v.text)}</span>
+      ${v.retry ? `<button type="button" class="btn secondary" data-astretry="${astEsc(v.retry)}">Try again</button>` : ''}
+      ${v.settings ? `<button type="button" class="btn secondary" data-astsettings>Open Settings</button>` : ''}</div>`);
+  });
+  if(AST.busy) parts.push(`<div class="ast-a ast-live" id="astLive">${AST.live ? astMD(AST.live) : ''}</div><div class="ast-busy" aria-label="Working"><i></i><i></i><i></i></div>`);
+  return parts.join('');
+}
+function astPaint(){
+  const log = document.getElementById('astLog');
+  if(!log) return;
+  log.innerHTML = astLogHTML();
+  log.scrollTop = log.scrollHeight;
+  const sendB = document.getElementById('astSendBtn');
+  if(sendB){ sendB.classList.toggle('stop', AST.busy); sendB.setAttribute('aria-label', AST.busy ? 'Stop' : 'Send'); sendB.innerHTML = AST.busy ? AST_STOP_ICO : AST_SEND_ICO; }
+  astPaintStatus();
+}
+function astPaintLive(){
+  const el = document.getElementById('astLive'), log = document.getElementById('astLog');
+  if(!el || !log) return;
+  const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  el.innerHTML = astMD(AST.live);
+  if(atEnd) log.scrollTop = log.scrollHeight;
+}
+/* The chat fills what is left of the window, so the box you type in is always in view. */
+function astFit(){
+  const box = document.getElementById('astChat');
+  if(!box) return;
+  const top = box.getBoundingClientRect().top + window.scrollY;
+  box.style.height = Math.max(340, window.innerHeight - top - (isPhone() ? 112 : 24)) + 'px';
+}
+function astGrow(){
+  const i = document.getElementById('astIn');
+  if(!i) return;
+  i.style.height = 'auto';
+  i.style.height = Math.min(120, i.scrollHeight) + 'px';
+}
+function astGoSettings(){
+  goToTab('settings');
+  setTimeout(()=>{ const s = document.getElementById('set-assistant'); if(s && s.scrollIntoView) s.scrollIntoView({ block:'start' }); }, 50);
+}
+
+function renderAssistant(c){
+  astEnsureProfile();
+  const old = document.getElementById('astIn');
+  const hadFocus = !!old && document.activeElement === old;
+  const t = todayDate();
+  c.innerHTML = `
+    <div class="dash-head">
+      <h1 class="page-title">Assistant</h1>
+      <span class="muted dash-head-sub">answers from your book · asks before saving anything</span>
+      <span class="ast-head-r"><span id="astStatus"></span>${astSet.on ? '<button type="button" class="btn secondary" id="astClear">Clear chat</button>' : ''}</span>
+    </div>
+    <section class="card dash-card ast-today" id="astToday" aria-label="Today, ${CAL_DOW[t.getDay()]} ${t.getDate()} ${MONTHS_LONG[t.getMonth()]}"></section>
+    ${astSet.on ? `
+    <section class="card ast-chat" id="astChat" aria-label="Chat">
+      <div class="ast-log" id="astLog" role="log" aria-live="polite"></div>
+      <div class="ast-chips">
+        <button type="button" data-astchip="What's on today?">Today</button>
+        <button type="button" data-astchip="What's on this week?">This week</button>
+        <button type="button" data-astchip="How is my spending this month?">Spending</button>
+        <button type="button" data-astchip="Which bills are coming up?">Bills</button>
+        <button type="button" data-astfill="Add a to-do: ">Add a to-do</button>
+        <button type="button" data-astfill="Add an event: ">Add an event</button>
+      </div>
+      <div class="ast-comp">
+        <label for="astIn" class="ast-sr">Message the assistant</label>
+        <textarea id="astIn" rows="1" placeholder="Ask about your book, or say what to add…"></textarea>
+        <button type="button" class="ast-send" id="astSendBtn" aria-label="Send">${AST_SEND_ICO}</button>
+      </div>
+    </section>` : `
+    <section class="card dash-card ast-off">
+      <div><b>The chat is off on this device.</b> <span class="muted">It needs a model running on this computer through Ollama, so it is set up once per computer. The summary above works without it.</span></div>
+      <button type="button" class="btn secondary" id="astOffGo">Open Settings › Assistant</button>
+    </section>`}`;
+  astPaintToday();
+  astPaintStatus();
+  const go = document.getElementById('astOffGo');
+  if(go) go.onclick = astGoSettings;
+  if(!astSet.on) return;
+  const $ = id=> document.getElementById(id);
+  const inp = $('astIn');
+  inp.value = AST.draft || '';
+  const send = ()=>{
+    if(AST.busy){ if(AST.abort) AST.abort.abort(); return; }
+    const v = inp.value;
+    inp.value = ''; AST.draft = ''; astGrow();
+    astSend(v);
+  };
+  $('astSendBtn').onclick = send;
+  inp.addEventListener('keydown', e=>{ if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(); } });
+  inp.addEventListener('input', ()=>{ AST.draft = inp.value; astGrow(); });
+  c.querySelectorAll('[data-astchip]').forEach(b=> b.onclick = ()=> astSend(b.dataset.astchip));
+  c.querySelectorAll('[data-astfill]').forEach(b=> b.onclick = ()=>{ inp.value = b.dataset.astfill; AST.draft = inp.value; inp.focus(); astGrow(); });
+  $('astClear').onclick = async ()=>{
+    if(AST.busy || !AST.view.length) return;
+    if(await askConfirm('Clear this chat? The messages are removed from this device. Anything already saved to your book stays.', { ok:'Clear chat' })) astClearChat();
+  };
+  // "toggle" doesn't bubble, so it is caught on the way down: an opened look-up stays open when the chat redraws.
+  $('astLog').addEventListener('toggle', e=>{
+    const el = e.target;
+    if(el && el.dataset && el.dataset.astsrc !== undefined){ const v = AST.view[Number(el.dataset.astsrc)]; if(v && v.t === 'src') v.open = el.open; }
+  }, true);
+  $('astLog').addEventListener('click', e=>{
+    const b = e.target.closest('button');
+    if(!b) return;
+    if(b.dataset.astyes) astApply(b.dataset.astyes);
+    else if(b.dataset.astno) astCancel(b.dataset.astno);
+    else if(b.dataset.astundo) astUndo(b.dataset.astundo);
+    else if(b.dataset.astretry !== undefined){
+      const q = b.dataset.astretry;
+      // The failed question and its error leave the chat before it is asked again.
+      for(let i = AST.view.length - 1; i >= 0; i--){ if(AST.view[i].t === 'err' && AST.view[i].retry === q){ AST.view.splice(i, 1); break; } }
+      for(let i = AST.view.length - 1; i >= 0; i--){ if(AST.view[i].t === 'u' && AST.view[i].text === q){ AST.view.splice(i, 1); break; } }
+      astSend(q);
+    }
+    else if(b.dataset.astsettings !== undefined) astGoSettings();
+  });
+  astPaint();
+  astGrow();
+  if(hadFocus){ try{ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){} }
+  // Once a day, the first time the tab is opened, the model is asked for a few sentences.
+  astWriteBrief(false);
+}
+window.addEventListener('resize', ()=>{ if(document.getElementById('astChat')) astFit(); });
+
+/* ---------- Settings › Assistant ---------- */
+async function astTest(){
+  const base = astBase();
+  if(!base) return { ok:false, msg:'The address should look like http://localhost:11434.' };
+  if(astIsLocal() && await astLna() === 'denied') return { ok:false, msg:`Your browser is blocking this page from reaching apps on this computer. To allow it, ${AST_LNA_HELP}.` };
+  // A request that needs no permission from Ollama tells "Ollama isn't running" apart from "Ollama doesn't accept this page".
+  let up = false;
+  try{ await fetch(base + '/api/version', { mode:'no-cors', cache:'no-store' }); up = true; }catch(e){}
+  let tags;
+  try{
+    const r = await fetch(base + '/api/tags', { cache:'no-store' });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    tags = await r.json();
+  }catch(e){
+    return up
+      ? { ok:false, origin:true, msg:'Ollama is running, but it doesn’t accept requests from this page yet. Follow the one-time step below, then restart Ollama and press Test again.' }
+      : { ok:false, msg:`Couldn’t reach Ollama at this address. Check that Ollama is running on this computer. If your browser asked whether this site can access other apps and services on this device, the answer has to be Allow: if it was blocked, ${AST_LNA_HELP}.` };
+  }
+  const names = ((tags && tags.models) || []).map(m=> String(m.name || m.model || ''));
+  const want = astSet.model.trim();
+  if(!names.some(n=> n === want || n === want + ':latest' || n.replace(/:latest$/, '') === want))
+    return { ok:false, msg:`Ollama is reachable, but the model “${want}” isn’t installed. Installed: ${names.length ? names.join(', ') : 'none'}. In PowerShell, run: ollama pull ${want}` };
+  try{
+    const r = await fetch(base + '/api/show', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ model:want }) });
+    if(r.ok){ const j = await r.json(); if(Array.isArray(j.capabilities) && !j.capabilities.includes('tools')) return { ok:false, msg:`“${want}” can’t use tools, which the assistant needs. Pick a model tagged “tools” on ollama.com.` }; }
+  }catch(e){ /* older Ollama: the chat test below still tells us */ }
+  const t0 = Date.now();
+  try{
+    const r = await astChat([{ role:'user', content:'Reply with the single word OK.' }], {});
+    let extra = '';
+    try{
+      const ps = await (await fetch(base + '/api/ps', { cache:'no-store' })).json();
+      const m = ((ps && ps.models) || []).find(x=> x.name === want || x.model === want || String(x.name || '').replace(/:latest$/, '') === want);
+      if(m && Number(m.context_length) > 0 && Number(m.context_length) < 8000) extra += ` Ollama is using a context length of ${m.context_length}: set Context length to 8k in Ollama’s settings, or longer questions will lose their beginning.`;
+      if(m && Number(m.size) > 0 && Number(m.size_vram) >= 0 && Number(m.size_vram) < Number(m.size) * 0.98) extra += ` About ${Math.round(Number(m.size_vram) / Number(m.size) * 100)}% of the model is on the graphics card and the rest on the processor, which is slower.`;
+    }catch(e){ /* not every Ollama version reports this */ }
+    return { ok:true, msg:`Working. “${want}” replied in ${((Date.now() - t0) / 1000).toFixed(1)} seconds${r.content ? '' : ' (with an empty reply)'}. The first reply after a break is slower while the model loads.${extra}` };
+  }catch(e){ return { ok:false, msg:astErrText(e) }; }
+}
+function astUrlHintHTML(){
+  const secure = typeof location !== 'undefined' && location.protocol === 'https:';
+  if(!astBase()) return `<div class="ast-set-h neg">This isn’t a web address. It should look like ${AST_DEFAULT_URL}.</div>`;
+  if(!astIsLocal()) return `<div class="ast-set-h neg">This address is not this computer. Everything the assistant looks up in your book would be sent there${secure && /^http:/i.test(astBase()) ? ', and browsers block it from a secure page anyway' : ''}.</div>`;
+  return `<div class="ast-set-h">Ollama’s usual address on this computer. Leave it as it is unless you changed Ollama’s port.</div>`;
+}
+function astTestMsgHTML(){
+  const res = AST.test;
+  return res ? `<span class="${res.ok ? 'pos' : 'neg'}">${res.ok ? '✓ ' : ''}${astEsc(res.msg)}</span>` : 'The name exactly as Ollama lists it (run “ollama list” in PowerShell). It must be a model tagged “tools”.';
+}
+function astSettingsHTML(){
+  const s = astSet, origin = (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) ? location.origin : '';
+  const res = AST.test;
+  return `
+    <section class="card dash-card" id="set-assistant">
+      <div class="dash-card-head"><span class="dash-card-title">Assistant</span><span class="muted">this device only</span></div>
+      <div class="muted set-note">A chat tab that answers from your book and prepares to-dos and events for you to confirm. It uses a model running on this computer through Ollama: your figures go to that address and nowhere else. These settings and the chat are kept on this device, not synced and not in backups.</div>
+      <div class="ast-set">
+        <div class="ast-set-r">
+          <span class="k">Assistant</span>
+          <div><button type="button" class="set-switch ${s.on ? 'on' : ''}" role="switch" aria-checked="${s.on}" aria-label="Assistant" id="astOn"><span></span></button>
+            <span class="muted ast-set-inl">${s.on ? 'On. The chat is on the Assistant tab.' : 'Off. The Assistant tab shows only today’s facts from your book.'}</span></div>
+        </div>
+        <div class="ast-set-r">
+          <label class="k" for="astUrl">Address</label>
+          <div>
+            <div class="ast-set-line"><input type="text" id="astUrl" autocomplete="off" spellcheck="false" value="${astEsc(s.url)}" placeholder="${AST_DEFAULT_URL}"></div>
+            <div id="astUrlHint">${astUrlHintHTML()}</div>
+          </div>
+        </div>
+        <div class="ast-set-r">
+          <label class="k" for="astModel">Model</label>
+          <div>
+            <div class="ast-set-line"><input type="text" id="astModel" autocomplete="off" spellcheck="false" value="${astEsc(s.model)}" placeholder="${AST_DEFAULT_MODEL}">
+              <button type="button" class="btn" id="astTestBtn">Test</button></div>
+            <div class="ast-set-h" id="astTestMsg" role="status">${astTestMsgHTML()}</div>
+          </div>
+        </div>
+        <div class="ast-set-r">
+          <span class="k">One-time step</span>
+          <div>
+            <details class="ast-set-how" id="astHow" ${res && res.origin ? 'open' : ''}>
+              <summary>Let Ollama accept requests from this page</summary>
+              <ol>
+                <li>In the Windows search box, type <b>environment variables</b> and open <b>Edit environment variables for your account</b>.</li>
+                <li>Under “User variables”, press <b>New</b>. Name: <code>OLLAMA_ORIGINS</code> Value: <code>${astEsc(origin || 'the address of this page, without anything after the domain')}</code></li>
+                <li>Press OK, then quit Ollama from its icon near the clock and open it again.</li>
+                <li>Press Test. The first time, your browser asks whether this site can access other apps and services on this device (older Chrome and Edge: “connect to any device on your local network”). Choose <b>Allow</b>.</li>
+              </ol>
+              <div class="ast-set-h">List only this address. Don’t use <code>*</code>, and leave any “allow all browsers” option in Ollama off: either would let every website you visit talk to your model.</div>
+            </details>
+          </div>
+        </div>
+        <div class="ast-set-r">
+          <span class="k">Chat history</span>
+          <div class="ast-set-line"><span class="muted" style="flex:1;">Kept on this device only, the last ${AST_MAX_VIEW} messages, per profile.</span><button type="button" class="btn secondary" id="astHistClear">Clear chat</button></div>
+        </div>
+        <div class="ast-set-r">
+          <span class="k">What it can do</span>
+          <div class="ast-set-h" style="margin-top:0;">Read: the calendar, to-dos, spending and budgets, transactions, bills, net worth, investments, liquidity and the wishlist. Prepare, as a card that is saved only when you press its button or type yes: a new to-do, a change to a to-do (tick off, new due date, note, step), a new event, moving an event. It cannot delete anything, and cannot change transactions, net worth, investments, bills, budgets, categories or settings.</div>
+        </div>
+      </div>
+    </section>`;
+}
+function wireAstSettings(c){
+  const $ = id=> c.querySelector('#' + id);
+  const on = $('astOn');
+  if(!on) return;
+  on.onclick = ()=>{ astSet.on = !astSet.on; astSaveSet(); AST.status = ''; render(); const n = document.getElementById('astOn'); if(n) n.focus(); };
+  const url = $('astUrl'), model = $('astModel'), msg = $('astTestMsg');
+  // Changed in place: redrawing Settings here would swallow a click on Test made straight after typing.
+  const keep = ()=>{
+    astSet.url = url.value.trim() || AST_DEFAULT_URL; astSet.model = model.value.trim() || AST_DEFAULT_MODEL;
+    astSaveSet(); AST.status = '';
+    const h = $('astUrlHint'); if(h) h.innerHTML = astUrlHintHTML();
+  };
+  url.addEventListener('change', ()=>{ keep(); AST.test = null; msg.innerHTML = astTestMsgHTML(); });
+  model.addEventListener('change', ()=>{ keep(); AST.test = null; msg.innerHTML = astTestMsgHTML(); });
+  $('astTestBtn').onclick = async ()=>{
+    keep();
+    const btn = $('astTestBtn');
+    btn.disabled = true; msg.textContent = 'Testing… if your browser asks whether this site can access other apps and services on this device, choose Allow. The first reply can take a little while as the model loads.';
+    const res = await astTest();
+    AST.test = res; AST.status = res.ok ? 'ready' : '';
+    btn.disabled = false;
+    if(!document.contains(msg)) return;      // Settings was left while the test ran
+    msg.innerHTML = astTestMsgHTML();
+    const how = $('astHow'); if(how && res.origin) how.open = true;
+  };
+  $('astHistClear').onclick = async ()=>{
+    astEnsureProfile();
+    if(await askConfirm('Clear the assistant’s chat on this device? Anything already saved to your book stays.', { ok:'Clear chat' })){ astClearChat(); toast('Chat cleared on this device.'); }
+  };
+}
 
 /* =========================================================
    INIT
