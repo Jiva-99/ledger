@@ -2957,6 +2957,17 @@ body.nav-collapsed .gs-side .l, body.nav-collapsed .gs-side kbd{ display:none; }
   .liq-basis{ flex-wrap:wrap; }
   .set-check{ white-space:normal; align-items:flex-start; }
 }
+/* V4.41: Rebalance table on a phone */
+@media (max-width: 600px){
+  table.reb.inv-reb th.r, table.reb.inv-reb td.r{ padding-left:7px; }
+  table.reb.inv-reb td{ font-size:12px; }
+  table.reb.inv-reb th{ font-size:11px; }
+  table.reb.inv-reb th, table.reb.inv-reb td.r{ white-space:nowrap; }
+  table.reb.inv-reb input.reb-weight{ width:44px !important; padding:3px 4px !important; text-align:center; }
+  table.reb.inv-reb input.reb-weight + .muted, table.reb.inv-reb .reb-tag{ display:none; }
+  table.reb.inv-reb tfoot .reb-trade > span{ display:block; }
+  table.reb.inv-reb .rb-now{ display:none; }
+}
 /* V4.39: tags */
 .qa-tag{ width:100%; }
 .tg-chip{ display:inline-flex; align-items:center; gap:5px; font-size:11px; color:var(--text-dim); border:1px solid var(--border); border-radius:9px; padding:0 7px; line-height:17px; margin-left:6px; white-space:nowrap; vertical-align:middle; }
@@ -10211,7 +10222,7 @@ function wireInvestingSection(c){
     };
   });
   bind('rebContribution', function(){
-    investSettings().contribution = Math.max(0, Number(this.value)||0); saveState(); render();
+    setContribution(Math.max(0, Number(this.value)||0), investDisplayCurrency()); saveState(); render();
   }, 'onchange');
   bind('rebCoreTarget', function(){
     investSettings().coreTarget = Math.max(0, Math.min(100, Number(this.value)||0)); saveState(); render();
@@ -10221,12 +10232,36 @@ function wireInvestingSection(c){
   }, 'onchange');
 }
 
+/* V4.41 — "About to invest" is kept as typed, with its currency, so US$337 stays US$337 when the rate
+   moves. settings.investing.contribution stays the AUD figure older versions read; if one of them
+   changes it, the typed amount no longer matches and is ignored. */
+function contributionTyped(){
+  const IS = investSettings(), r = IS.contributionIn;
+  return r && r.cur && Number(r.amt) >= 0 && Math.abs((Number(r.aud)||0) - (Number(IS.contribution)||0)) < 0.005 ? r : null;
+}
+function contributionAUD(){
+  const r = contributionTyped();
+  return r ? toAUD(Number(r.amt)||0, r.cur) : Number(investSettings().contribution)||0;
+}
+function contributionShown(cur){
+  const r = contributionTyped();
+  if(r && r.cur === cur) return Number(r.amt)||0;
+  const v = fromAUD(contributionAUD(), cur);
+  return cur === 'AUD' && !r ? v : Math.round(v);
+}
+function setContribution(amt, cur){
+  const IS = investSettings(), aud = Math.round(toAUD(amt, cur)*100)/100;
+  IS.contribution = aud; IS.contributionIn = { amt, cur, aud };
+}
+
 function investingSectionHTML(){
+  const invCur = investDisplayCurrency();
+  const invM = v=> moneyCur(Math.round(fromAUD(Number(v)||0, invCur)), invCur);
   const inv = dcaUnits();
   const sep = investedUnits().filter(u=> u.sleeve === 'separate');
   const sepValue = sep.reduce((t,u)=> t + u.valueAUD, 0);
   const sepNote = sep.length
-    ? `<div class="muted inv-small inv-sep-note">Not included: ${sep.length} Separate (outside DCA) holding${sep.length===1?'':'s'} worth ${moneyWhole(sepValue)}. They're in the Holdings table and charts above, but not in this split or in Rebalance.</div>`
+    ? `<div class="muted inv-small inv-sep-note">Not included: ${sep.length} Separate (outside DCA) holding${sep.length===1?'':'s'} worth ${invM(sepValue)}. They're in the Holdings table and charts above, but not in this split or in Rebalance.</div>`
     : '';
   if(!inv.length){
     return `
@@ -10243,7 +10278,7 @@ function investingSectionHTML(){
   const IS    = investSettings();
   const scope = REB_SCOPES.some(s=> s[0]===IS.scope) ? IS.scope : 'whole';
   const mode  = REB_MODES.some(m=> m[0]===IS.contributionMode) ? IS.contributionMode : 'gaps';
-  const plan  = rebalancePlan(scope, IS.contribution, mode);
+  const plan  = rebalancePlan(scope, contributionAUD(), mode);
   const band  = Number(IS.driftBand) || 5;
   const split = contributionSplit(inv);
   const buckets = rebalanceBuckets(scope);
@@ -10258,14 +10293,14 @@ function investingSectionHTML(){
   const pp = d=> (d>0?'+':'') + d.toFixed(1) + 'pp';
   // A sell is shown as a negative amount, so the column adds up to what you're putting in.
   const tradeCell = v=> Math.abs(v) < 1 ? '<span class="muted">—</span>'
-    : v > 0 ? `<span class="reb-buy">+${moneyWhole(v)}</span>`
-            : `<span class="reb-sell">−${moneyWhole(Math.abs(v))} <span class="reb-tag">sell</span></span>`;
+    : v > 0 ? `<span class="reb-buy">+${invM(v)}</span>`
+            : `<span class="reb-sell">−${invM(Math.abs(v))} <span class="reb-tag">sell</span></span>`;
 
   const rowsHTML = plan.rows.map(r=>`
     <tr data-rebrow="${r.key}">
       <td>${escHTML(r.name)}${scope==='holdings' ? ` <span class="inv-hsleeve">${sleeveLabel(r.sleeve)}</span>` : ''}</td>
-      <td class="r">${moneyWhole(r.value)}</td>
-      <td class="r">${r.currentPct.toFixed(1)}%</td>
+      <td class="r">${invM(r.value)}</td>
+      <td class="r rb-now">${r.currentPct.toFixed(1)}%</td>
       ${readOnlyTarget
         ? `<td class="r muted">${r.target.toFixed(1)}%</td>`
         : `<td class="r"><input class="reb-weight" type="number" step="1" min="0" max="100" data-weight="${r.key}"
@@ -10274,7 +10309,7 @@ function investingSectionHTML(){
       ${showTrades
         ? `<td class="r reb-trade">${tradeCell(r.allocate)}</td>
            <td class="r"><span class="delta ${driftClass(r.afterDriftPp)}">${pp(r.afterDriftPp)}</span></td>`
-        : `<td class="r">${Math.abs(r.trade) < 1 ? '—' : (r.trade > 0 ? 'buy ' : 'sell ') + moneyWhole(Math.abs(r.trade))}</td>`}
+        : `<td class="r">${Math.abs(r.trade) < 1 ? '—' : (r.trade > 0 ? 'buy ' : 'sell ') + invM(Math.abs(r.trade))}</td>`}
     </tr>`).join('');
 
   const withinBand = plan.worstDrift !== undefined && plan.worstDrift <= band;
@@ -10285,15 +10320,15 @@ function investingSectionHTML(){
   else if(mode==='full'){
     if(plan.sells < 1 && plan.buys < 1) verdict = 'Everything is already on target. Nothing to buy or sell.';
     else if(plan.sells < 1)
-      verdict = `No selling needed — ${moneyWhole(plan.contribution)} split as above puts every holding exactly on target.`;
+      verdict = `No selling needed — ${invM(plan.contribution)} split as above puts every holding exactly on target.`;
     else
-      verdict = `Sell ${moneyWhole(plan.sells)} and buy ${moneyWhole(plan.buys)}${plan.contribution>0 ? ` — a net ${moneyWhole(plan.buys - plan.sells)}, which is what you're putting in` : ''}, and every holding lands exactly on target. Selling a holding for more than it cost is a capital gains event; its order record (🕐 in the holdings table) shows what it cost. Once the orders fill, enter them with Record sale and Record purchase.`;
+      verdict = `Sell ${invM(plan.sells)} and buy ${invM(plan.buys)}${plan.contribution>0 ? ` — a net ${invM(plan.buys - plan.sells)}, which is what you're putting in` : ''}, and every holding lands exactly on target. Selling a holding for more than it cost is a capital gains event; its order record (🕐 in the holdings table) shows what it cost. Once the orders fill, enter them with Record sale and Record purchase.`;
   }
   else if(withinBand) verdict = `Everything is within your ${band}pp band. Nothing to do.`;
   else if(plan.contribution > 0 && fixedByContribution)
-    verdict = `Contributing ${moneyWhole(plan.contribution)} as split above brings every holding back inside the ${band}pp band — no selling, so no capital gains event.`;
+    verdict = `Contributing ${invM(plan.contribution)} as split above brings every holding back inside the ${band}pp band — no selling, so no capital gains event.`;
   else if(plan.contribution > 0)
-    verdict = `Even after ${moneyWhole(plan.contribution)}, the worst drift is ${plan.worstAfter.toFixed(1)}pp — still outside your ${band}pp band. Either contribute more, keep directing contributions this way for a few months, or choose Full rebalance to see what selling would take.`;
+    verdict = `Even after ${invM(plan.contribution)}, the worst drift is ${plan.worstAfter.toFixed(1)}pp — still outside your ${band}pp band. Either contribute more, keep directing contributions this way for a few months, or choose Full rebalance to see what selling would take.`;
   else
     verdict = `Worst drift is ${plan.worstDrift.toFixed(1)}pp against a ${band}pp band. Enter what you're about to invest and this will try to fix it with new money first, since selling triggers capital gains.`;
 
@@ -10325,7 +10360,7 @@ function investingSectionHTML(){
         <span class="fill ${r.key||r.name}" style="width:${Math.max(0,Math.min(100,r.currentPct))}%"></span>
         <span class="mark" style="left:${Math.max(0,Math.min(100,r.target))}%"></span>
       </span>
-      <span class="inv-sleeve-val num-font">${moneyWhole(r.value)}</span>
+      <span class="inv-sleeve-val num-font">${invM(r.value)}</span>
       <span class="inv-sleeve-pct num-font">${r.currentPct.toFixed(1)}% / ${r.target.toFixed(0)}%</span>
       <span class="delta ${driftClass(r.driftPp)}">${pp(r.driftPp)}</span>
     </div>`).join('');
@@ -10333,11 +10368,11 @@ function investingSectionHTML(){
   return `
     <div class="inv-two">
       <div class="card dash-card" id="invSleeves">
-        <div class="dash-card-head"><span class="dash-card-title">Core &amp; satellite</span><span class="muted">all values in AUD</span></div>
+        <div class="dash-card-head"><span class="dash-card-title">Core &amp; satellite</span><span class="muted">all values in ${invCur}</span></div>
         <div class="dash-kpis inv-mini">
-          <div class="dash-kpi"><div class="k-label">Invested value</div><div class="k-val" style="color:var(--gold-bright)">${moneyWhole(split.value)}</div><div class="k-sub">${inv.length} holding${inv.length>1?'s':''} across core and satellite</div></div>
-          <div class="dash-kpi"><div class="k-label">You put in</div><div class="k-val">${moneyWhole(split.contributed)}</div><div class="k-sub">contributions and opening balances</div></div>
-          <div class="dash-kpi"><div class="k-label">The market gave you</div><div class="k-val ${split.gained>=0?'pos':'neg'}">${split.gained>=0?'+':''}${moneyWhole(split.gained)}</div><div class="k-sub">${split.returnPct===null?'—':`${split.returnPct>=0?'+':''}${split.returnPct.toFixed(1)}% on what you contributed`}</div></div>
+          <div class="dash-kpi"><div class="k-label">Invested value</div><div class="k-val" style="color:var(--gold-bright)">${invM(split.value)}</div><div class="k-sub">${inv.length} holding${inv.length>1?'s':''} across core and satellite</div></div>
+          <div class="dash-kpi"><div class="k-label">You put in</div><div class="k-val">${invM(split.contributed)}</div><div class="k-sub">contributions and opening balances</div></div>
+          <div class="dash-kpi"><div class="k-label">The market gave you</div><div class="k-val ${split.gained>=0?'pos':'neg'}">${split.gained>=0?'+':''}${invM(split.gained)}</div><div class="k-sub">${split.returnPct===null?'—':`${split.returnPct>=0?'+':''}${split.returnPct.toFixed(1)}% on what you contributed`}</div></div>
         </div>
         ${whole.rows.length ? `<div class="inv-sleeves">${sleeveBars}</div>
           <div class="muted inv-small">Bar: share of the portfolio now. Marker: target. Grey drift is inside your ${band}pp band, amber is outside it.</div>` : ''}
@@ -10345,7 +10380,7 @@ function investingSectionHTML(){
       </div>
 
       <div class="card dash-card" id="invRebalance">
-        <div class="dash-card-head"><span class="dash-card-title">Rebalance</span><span class="muted">${mode==='full' ? 'buy and sell to land on target' : 'where the next contribution should go'}</span></div>
+        <div class="dash-card-head"><span class="dash-card-title">Rebalance</span><span class="muted">${mode==='full' ? 'buy and sell to land on target' : 'where the next contribution should go'} · in ${invCur}</span></div>
         <div class="inv-reb-controls">
           <label class="liq-basis"><span>Scope</span>
             <select id="rebScope" style="width:auto;">
@@ -10354,8 +10389,8 @@ function investingSectionHTML(){
           </label>
           ${readOnlyTarget ? `<label class="liq-basis"><span>Core target</span>
             <input type="number" id="rebCoreTarget" step="5" min="0" max="100" value="${IS.coreTarget}" style="width:64px;"> <span>%</span></label>` : ''}
-          <label class="liq-basis"><span>About to invest</span>
-            <input type="number" id="rebContribution" step="100" min="0" value="${IS.contribution||0}" style="width:96px;"></label>
+          <label class="liq-basis"><span>About to invest, ${invCur}</span>
+            <input type="number" id="rebContribution" step="100" min="0" value="${contributionShown(invCur)}" style="width:96px;"></label>
           <label class="liq-basis" title="The Calendar shows a reminder every six months from this date">
             <span>Last rebalanced</span>
             <input type="date" id="rebLastDate" value="${IS.lastRebalanceDate||''}" style="width:auto;"></label>
@@ -10373,21 +10408,21 @@ function investingSectionHTML(){
           <thead>
             <tr>
               <th>${scope==='whole'?'Sleeve':'Holding'}</th>
-              <th class="r">Value</th><th class="r">Now</th><th class="r">Target${readOnlyTarget?'':' %'}</th><th class="r">Drift</th>
+              <th class="r">Value</th><th class="r rb-now">Now</th><th class="r">Target${readOnlyTarget?'':' %'}</th><th class="r">Drift</th>
               ${showTrades ? `<th class="r">${mode==='full' ? 'Buy / sell' : 'Put in'}</th><th class="r">After</th>` : '<th class="r">To rebalance</th>'}
             </tr>
           </thead>
           <tbody>${rowsHTML}</tbody>
           ${showTrades ? `<tfoot><tr class="reb-total">
-            <td>Total</td><td class="r">${moneyWhole(plan.total)}</td><td></td><td></td><td></td>
+            <td>Total</td><td class="r">${invM(plan.total)}</td><td class="rb-now"></td><td></td><td></td>
             <td class="r reb-trade">${mode==='full' && plan.sells >= 1
-              ? `<span class="reb-buy">+${moneyWhole(plan.buys)}</span> <span class="reb-sell">−${moneyWhole(plan.sells)}</span>`
-              : `<span class="reb-buy">+${moneyWhole(plan.buys)}</span>`}</td><td></td>
+              ? `<span class="reb-buy">+${invM(plan.buys)}</span> <span class="reb-sell">−${invM(plan.sells)}</span>`
+              : `<span class="reb-buy">+${invM(plan.buys)}</span>`}</td><td></td>
           </tr></tfoot>` : ''}
         </table></div>
         <div class="liq-note">${verdict}</div>`}
         ${weightWarn}
-        ${sep.length ? `<div class="muted inv-small">Excludes Separate (outside DCA): ${moneyWhole(sepValue)}.</div>` : ''}
+        ${sep.length ? `<div class="muted inv-small">Excludes Separate (outside DCA): ${invM(sepValue)}.</div>` : ''}
       </div>
     </div>
 `;
@@ -15381,7 +15416,17 @@ function openWishModal(id){
 
 const VERSION_LOG = [
   {
-    no: 'V4.40', name: 'Search everything', date: 'Dec 2026', current: true,
+    no: 'V4.41', name: 'Rebalance in your currency', date: 'Dec 2026', current: true,
+    items: [
+      'Investments: Core & satellite and Rebalance now follow the USD / AUD / THB / HKD switch at the top of the tab. Before, both were always in AUD, whatever was chosen.',
+      'About to invest is typed in the chosen currency, which is shown beside the box. The amount is kept as you typed it, so US$337 stays US$337 when the rate moves. Switching currency shows what it is worth in the other one.',
+      'An amount entered before this version was read as AUD and still is. If you meant US dollars, choose USD and type it once more.',
+      'On a phone, the Rebalance table is narrower, so Buy / sell can be seen without scrolling sideways. The Now column is left out there; Drift shows the gap from the target.',
+      'Weights, targets and drift are the same in every currency. Only index.html changed.'
+    ]
+  },
+  {
+    no: 'V4.40', name: 'Search everything', date: 'Dec 2026', current: false,
     items: [
       'One search over the whole book: transactions, to-dos (steps and notes too), events, notes, bills, wishlist, tags and accounts, and the tabs themselves. Open it from the box at the top of the sidebar, with Ctrl+K, or from the top of More on a phone.',
       'Type words in any order, an amount such as 24.50, or a date such as 12 Dec. Results are grouped, five to a group, with Show all. The search on the Transactions tab now reads the same way, so it finds dates and words in any order too.',
