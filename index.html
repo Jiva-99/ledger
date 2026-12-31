@@ -2957,6 +2957,74 @@ body.nav-collapsed .gs-side .l, body.nav-collapsed .gs-side kbd{ display:none; }
   .liq-basis{ flex-wrap:wrap; }
   .set-check{ white-space:normal; align-items:flex-start; }
 }
+/* V4.42: calendar views, repeating events */
+.ev-info{ font-size:12px; color:var(--text-dim); background:var(--surface-raised); border-radius:6px; padding:8px 10px; margin:-4px 0 12px; line-height:1.45; }
+.ev-hint{ font-size:11px; margin-top:-6px; }
+.ev-scope{ display:flex; flex-direction:column; gap:2px; margin:12px 0 4px; }
+.ev-scope label{ display:flex; align-items:center; gap:10px; padding:8px 6px; border-radius:6px; cursor:pointer; font-size:14px; }
+.ev-scope label:hover{ background:var(--surface-raised); }
+.ev-scope input{ margin:0; width:16px; height:16px; accent-color:var(--gold); }
+.ev-scope-note{ font-size:12px; margin:4px 6px 0; }
+#calBoard [draggable=true]{ cursor:grab; -webkit-user-drag:element; user-select:none; -webkit-user-select:none; }
+.dragging{ opacity:0.4; }
+.cal-week .cal-day.drop, .cw-acell.drop, .cw-col.drop, .cw-day.drop{ background:color-mix(in srgb, var(--surface) 84%, var(--gold)) !important; }
+.cal-week .cd-items.outm{ opacity:0.5; }
+.cw-row{ display:grid; grid-template-columns:52px repeat(7, minmax(0,1fr)); }
+.cw-day{ all:unset; box-sizing:border-box; cursor:pointer; padding:7px 8px; display:flex; align-items:baseline; gap:6px; min-width:0; border-left:1px solid var(--border); }
+.cw-day i{ font-style:normal; font-size:11px; color:var(--text-faint); }
+.cw-day b{ font-size:15px; font-weight:600; }
+.cw-day.today b{ color:var(--gold-bright); }
+.cw-day.sel{ box-shadow:inset 0 -2px 0 var(--gold); }
+.cw-day:hover{ background:var(--surface-raised); }
+.cw-day:focus-visible, .cm-day:focus-visible, .cw-ev:focus-visible{ outline:2px solid var(--gold); outline-offset:-2px; }
+.cw-day .cd-bal{ margin-left:auto; font-size:11px; color:var(--text-faint); font-variant-numeric:tabular-nums; overflow:hidden; }
+.cw-day .cd-bal.low{ color:var(--amber); } .cw-day .cd-bal.neg{ color:var(--red); }
+.cw-all{ border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+.cw-lab{ font-size:11px; color:var(--text-faint); padding:6px 6px 0; text-align:right; }
+.cw-acell{ border-left:1px solid var(--border); padding:4px; min-height:30px; display:flex; flex-direction:column; gap:3px; min-width:0; }
+.cw-grid{ position:relative; }
+.cw-hours{ position:relative; }
+.cw-hours span{ position:absolute; right:6px; transform:translateY(-50%); font-size:11px; color:var(--text-faint); white-space:nowrap; }
+.cw-col{ position:relative; border-left:1px solid var(--border); cursor:pointer; background-image:repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px 44px); }
+.cw-col.today{ background-color:color-mix(in srgb, var(--surface) 95%, var(--gold)); }
+.cw-ev{ all:unset; box-sizing:border-box; position:absolute; z-index:1; overflow:hidden; border-radius:4px; padding:3px 6px; font-size:11.5px; line-height:1.3; cursor:pointer; color:var(--text);
+  background:color-mix(in srgb, var(--surface-raised) 72%, var(--ev-col)); box-shadow:inset 3px 0 0 var(--ev-col), 0 0 0 1px var(--surface); padding-left:9px; }
+.cw-ev b{ display:block; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cw-ev span{ display:block; color:var(--text-dim); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cw-ev.short{ display:flex; gap:6px; align-items:center; padding-top:0; padding-bottom:0; } .cw-ev.short b{ flex:0 1 auto; }
+.cw-now{ position:absolute; left:0; right:0; height:2px; background:var(--red); z-index:2; pointer-events:none; }
+.cal-gridcard.v-week .cal-grid, .cal-gridcard.v-list .cal-grid{ display:none; }
+.cal-gridcard.v-list .cal-agenda{ display:block; }
+.cal-ag-past, .cal-ag-mon{ font-size:12px; padding:9px 0; }
+.cal-ag-mon{ font-weight:600; color:var(--text-dim); border-bottom:1px solid var(--border); }
+.cal-ag-date[data-calday]{ cursor:pointer; }
+.cal-keys{ font-size:11px; color:var(--text-faint); padding:7px 9px 5px; border-top:1px solid var(--border); margin-top:4px; line-height:1.6; }
+.cal-mini{ display:none; }
+@media (max-width: 1500px){ .cal-headrow .dash-head-sub{ display:none; } }
+@media (max-width: 600px){
+  .cal-views{ display:none !important; }
+  .cal-mini{ display:grid; grid-template-columns:repeat(7, 1fr); padding:8px 8px 10px; }
+  .cm-dow{ text-align:center; font-size:11px; color:var(--text-faint); padding:4px 0; }
+  .cm-day{ all:unset; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; height:44px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .cm-day b{ font-weight:500; font-size:15px; width:28px; height:28px; line-height:28px; text-align:center; border-radius:50%; }
+  .cm-day.out b{ color:var(--text-faint); opacity:0.55; } .cm-day.out span{ opacity:0.4; }
+  .cm-day.today b{ color:var(--gold-bright); font-weight:700; }
+  .cm-day.sel b{ background:var(--gold); color:var(--onacc, #181305); }
+  .cm-day span{ display:flex; gap:3px; height:5px; } .cm-day i{ width:5px; height:5px; border-radius:50%; } .cm-day i.m{ background:var(--gold); border-radius:1px; } .cm-day i.t{ box-shadow:inset 0 0 0 1px var(--text-dim); border-radius:1px; }
+  .cal-pane-cal .cal-dayp{ display:block; margin:0 0 12px; }
+  .cal-pane-cal{ display:flex; flex-direction:column; }
+  .cal-gridcard.v-list .cal-legend{ display:none; }
+}
+.ev-2col{ grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); }
+#evEveryRow.ev-2col{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+#evb input[type=time]{ box-sizing:border-box; width:100%; min-width:0; background:var(--surface-raised); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:7px 9px; font:inherit; font-size:13px; }
+#evb input[type=time]:focus{ outline:none; border-color:var(--gold); }
+@media (max-width: 600px){
+  #evb input[type=time]{ font-size:16px; padding:9px 8px; border-radius:10px; -webkit-appearance:none; appearance:none; }
+  .cal-pane-cal{ gap:12px; } .cal-pane-cal .cal-dayp{ margin:0; }
+}
+#evb .ev-2col input{ box-sizing:border-box; height:36px; }
+@media (max-width: 600px){ #evb .ev-2col input{ height:46px; } }
 /* V4.41: Rebalance table on a phone */
 @media (max-width: 600px){
   table.reb.inv-reb th.r, table.reb.inv-reb td.r{ padding-left:7px; }
@@ -4482,6 +4550,12 @@ function mergeWithDefaults(parsed){
     };
   });
   merged.events = merged.events.filter(ev=> !!ev.startDate);
+  merged.events.forEach(ev=>{   // V4.42: put in shape only when present, so an untouched book stays as it was
+    if('endTime' in ev && !(evHM(ev.endTime) && evHM(ev.startTime))) delete ev.endTime;
+    if('nth' in ev && !(['nth','last'].includes(ev.nth) && ev.repeat.freq === 'monthly')) delete ev.nth;
+    if('skip' in ev){ const s = Array.isArray(ev.skip) ? [...new Set(ev.skip.filter(evISO))].sort() : []; if(s.length) ev.skip = s; else delete ev.skip; }
+    if('series' in ev && !(ev.series && typeof ev.series.id === 'string' && evISO(ev.series.date))) delete ev.series;
+  });
   // Purchases and dividends are the record of record for cost and return, so they
   // are normalised here: every row needs an id to be editable, and the commission
   // and VAT fields are gone — cost is units x price.
@@ -5148,11 +5222,11 @@ function buildWorkbook(){
     b.currency||'AUD', billFreqLabel(b), (billStatus(b).next||''), b.lastPaidDate||'', b.notes||'']));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(billRows), 'Bills');
 
-  const eventRows = [['Title','Category','Starts','Time','Ends','Repeats','Note']];
+  const eventRows = [['Title','Category','Starts','Time','Ends','Repeats','Note','End time','Dates left out']];
   (state.events||[]).forEach(e=>{
     const cat = eventCategory(e);
     eventRows.push([e.title, cat ? cat.name : '', e.startDate, e.startTime||'',
-      e.endDate||'', repeatSummary(e) || 'Does not repeat', e.note||'']);
+      e.endDate||'', repeatSummary(e) || 'Does not repeat', e.note||'', e.endTime||'', (e.skip||[]).join(', ')]);
   });
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(eventRows), 'Events');
 
@@ -11915,7 +11989,7 @@ function eventOccurrenceDates(ev, stopISO){
   } else {
     for(let k=0; k<4000; k++){
       const d = rep.freq === 'daily'   ? addDays(start, k * interval)
-              : rep.freq === 'monthly' ? addPeriod(start, 'Monthly',  k * interval)
+              : rep.freq === 'monthly' ? (ev.nth ? evNthDate(start, k * interval, ev.nth) : addPeriod(start, 'Monthly',  k * interval))
               : rep.freq === 'yearly'  ? addPeriod(start, 'Annually', k * interval)
               : null;
       if(!d || !push(d)) break;
@@ -11931,10 +12005,11 @@ function eventOccurrences(ev, fromISO, toISO){
   const span = ev.endDate
     ? Math.max(0, dayDiff(new Date(ev.startDate+'T00:00:00'), new Date(ev.endDate+'T00:00:00')))
     : 0;
+  const skip = evRepeats(ev) && ev.skip ? ev.skip : [];
   return eventOccurrenceDates(ev, toISO).map(d=>{
     const startISO = isoDate(d), endISO = isoDate(addDays(d, span));
     return { startISO, endISO, span };
-  }).filter(o=> o.endISO >= fromISO && o.startISO <= toISO);
+  }).filter(o=> o.endISO >= fromISO && o.startISO <= toISO && !skip.includes(o.startISO));
 }
 
 function eventCategory(ev){
@@ -11964,6 +12039,7 @@ function repeatSummary(ev){
       .map(([d])=> ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]);
     base += ` on ${names.join(', ')}`;
   }
+  if(r.freq === 'monthly' && ev.nth && ev.startDate) base += ` on ${evNthLabel(ev.startDate, ev.nth)}`;
   if(r.endMode === 'on' && r.endDate) base += `, until ${formatDateShort(r.endDate)}`;
   if(r.endMode === 'after') base += `, ${r.count} time${r.count===1?'':'s'}`;
   return base;
@@ -12052,7 +12128,7 @@ function calendarEvents(fromISO, toISO, opts){
         for(let i=0; i<=o.span; i++){
           const iso = isoDate(addDays(new Date(o.startISO+'T00:00:00'), i));
           if(iso < fromISO || iso > toISO) continue;
-          add(iso, { type:'event', name:ev.title, signed:0, id:ev.id, colour:eventColourKey(ev),
+          add(iso, { type:'event', name:ev.title, signed:0, id:ev.id, occ:o.startISO, range:eventTimeRange(ev), colour:eventColourKey(ev),
                      time: i === 0 ? eventTimeLabel(ev) : '',
                      part: o.span ? (i === 0 ? 'start' : (i === o.span ? 'end' : 'mid')) : '' });
         }
@@ -12119,7 +12195,7 @@ function calEventHTML(ev, compact){
     // The colour key is validated on load and again here, so it can only ever name
     // one of the ten swatches — never arbitrary text reaching a style attribute.
     const key = EVENT_COLOURS.includes(ev.colour) ? ev.colour : 'neutral';
-    return `<button class="cev event${ev.part ? ' span-' + ev.part : ''}" style="--ev-col:var(--ec-${key})" data-calevent="${ev.id}" title="${ev.time ? ev.time + ' ' : ''}${label}"><span class="dot"></span>${ev.time ? `<span class="tm">${ev.time}</span>` : ''}<span class="nm">${label}</span></button>`;
+    return `<button class="cev event${ev.part ? ' span-' + ev.part : ''}" style="--ev-col:var(--ec-${key})" data-calevent="${ev.id}" data-occ="${ev.occ || ''}" title="${ev.time ? (ev.range || ev.time) + ' ' : ''}${label}"><span class="dot"></span>${ev.time ? `<span class="tm">${ev.time}</span>` : ''}<span class="nm">${label}</span></button>`;
   }
   return `<button class="cev todo${ev.done ? ' done' : ''}" data-caltodo="${ev.id}" title="To-do: ${label}"><span class="box" aria-hidden="true"></span><span class="nm">${label}</span></button>`;
 }
@@ -12355,7 +12431,7 @@ function calSpans(fromISO, toISO){
   if(calLayers.events === false) return [];
   const out = [];
   (state.events||[]).forEach(ev=> eventOccurrences(ev, fromISO, toISO).forEach(o=>{
-    if(o.span > 0) out.push({ id: ev.id, name: ev.title, colour: eventColourKey(ev), startISO: o.startISO, endISO: o.endISO });
+    if(o.span > 0) out.push({ id: ev.id, occ: o.startISO, name: ev.title, colour: eventColourKey(ev), startISO: o.startISO, endISO: o.endISO });
   }));
   return out.sort((a,b)=> a.startISO.localeCompare(b.startISO) || b.endISO.localeCompare(a.endISO));
 }
@@ -12370,9 +12446,7 @@ function calWeeksHTML(mb, events, spans, proj, buffer, selISO){
   let html = '';
   for(let w=0; w<weeks; w++){
     const ws = addDays(gridStart, w*7);
-    const lo = isoDate(ws) > mb.firstISO ? isoDate(ws) : mb.firstISO;
-    const weISO = isoDate(addDays(ws, 6));
-    const hiISO = weISO < mb.lastISO ? weISO : mb.lastISO;
+    const lo = isoDate(ws), hiISO = isoDate(addDays(ws, 6));
     const segs = spans.map(s=>{
       const a = s.startISO > lo ? s.startISO : lo, b = s.endISO < hiISO ? s.endISO : hiISO;
       if(a > b) return null;
@@ -12392,7 +12466,7 @@ function calWeeksHTML(mb, events, spans, proj, buffer, selISO){
       const d = addDays(ws, i), iso = isoDate(d);
       const outside = d.getMonth() !== mb.m;
       const bal = proj.balances[iso];
-      const list = outside ? [] : calSortDay((events[iso]||[]).filter(e=> !(e.type === 'event' && e.part)));
+      const list = calSortDay((events[iso]||[]).filter(e=> !(e.type === 'event' && e.part)));
       const showBal = !outside && bal !== undefined && (events[iso]||[]).some(e=> e.type === 'money');
       const tone = bal === undefined || outside || iso < todayISO ? ''
                  : bal < 0 ? ' lowneg' : (buffer > 0 && bal < buffer ? ' low' : '');
@@ -12406,9 +12480,9 @@ function calWeeksHTML(mb, events, spans, proj, buffer, selISO){
           <span class="cd-num${iso===todayISO?' today':''}${outside?' out':''}">${d.getDate()}</span>
           ${showBal ? `<span class="cd-bal${tone.includes('neg') ? ' neg' : tone ? ' low' : ''}">${moneyWhole(bal)}</span>` : ''}
         </div>`;
-      if(list.length) stacks += `<div class="cd-items${past}" style="grid-column:${i+1}; grid-row:${itemsRow};">${calGroupDay(list, iso).map(e=> calEventHTML(e, true)).join('')}</div>`;
+      if(list.length) stacks += `<div class="cd-items${past}${outside ? ' outm' : ''}" style="grid-column:${i+1}; grid-row:${itemsRow};">${calGroupDay(list, iso).map(e=> calEventHTML(e, true)).join('')}</div>`;
     }
-    const lanesHTML = segs.map(sg=> `<button type="button" class="cal-span${sg.contL?' cl':''}${sg.contR?' cr':''}" data-calevent="${sg.id}"
+    const lanesHTML = segs.map(sg=> `<button type="button" class="cal-span${sg.contL?' cl':''}${sg.contR?' cr':''}" data-calevent="${sg.id}" data-occ="${sg.occ}"
         style="grid-column:${sg.c0+1} / ${sg.c1+2}; grid-row:${2+sg.lane}; --ev-col:var(--ec-${EVENT_COLOURS.includes(sg.colour) ? sg.colour : 'neutral'});"
         title="${escHTML(sg.name)} · ${calRangeLabel(sg.startISO, sg.endISO)}">${sg.contL ? '<span class="cont" aria-hidden="true">←</span>' : ''}<span class="dot"></span><span class="nm">${escHTML(sg.name)}</span><span class="when">${calRangeLabel(sg.startISO, sg.endISO)}</span>${sg.contR ? '<span class="cont" aria-hidden="true">→</span>' : ''}</button>`).join('');
     html += `<div class="cal-week" style="grid-template-rows:auto ${lanes ? `repeat(${lanes}, auto) ` : ''}1fr;">${bg}${tops}${lanesHTML}${stacks}</div>`;
@@ -12456,13 +12530,13 @@ function calDayPanelHTML(iso, events, spans, proj, buffer){
   }).join('') + reb.map(()=> `<button type="button" class="cdp-row" data-calreb="1"><span class="l"><span class="t">Rebalance due</span><span class="s">every six months · Investments</span></span></button>`).join('');
 
   const seenEv = new Set();
-  const eventRows = evs.filter(e=> !seenEv.has(e.id) && seenEv.add(e.id)).map(e=>{
+  const eventRows = evs.filter(e=> !seenEv.has(e.id + e.occ) && seenEv.add(e.id + e.occ)).map(e=>{
     const ev = (state.events||[]).find(x=> x.id === e.id);
-    const sp = e.part ? spans.find(s=> s.id === e.id && s.startISO <= iso && s.endISO >= iso) : null;
-    const when = sp ? calRangeLabel(sp.startISO, sp.endISO) : (ev && ev.startTime ? eventTimeLabel(ev) : 'all day');
+    const sp = e.part ? spans.find(s=> s.id === e.id && s.occ === e.occ) : null;
+    const when = sp ? calRangeLabel(sp.startISO, sp.endISO) : (ev && ev.startTime ? eventTimeRange(ev) : 'all day');
     const rep = ev ? repeatSummary(ev) : '';
     const key = EVENT_COLOURS.includes(e.colour) ? e.colour : 'neutral';
-    return `<button type="button" class="cdp-row" data-calevent="${e.id}" style="--ev-col:var(--ec-${key});"><span class="l"><span class="t"><span class="dot"></span>${escHTML(e.name)}</span><span class="s">${when}${rep ? ' · ' + rep : ''}</span></span></button>`;
+    return `<button type="button" class="cdp-row" data-calevent="${e.id}" data-occ="${e.occ}" style="--ev-col:var(--ec-${key});"><span class="l"><span class="t"><span class="dot"></span>${escHTML(e.name)}</span><span class="s">${when}${rep ? ' · ' + rep : ''}</span></span></button>`;
   }).join('');
 
   const todoRows = todos.map(t=> `<label class="cdp-row todo"><input type="checkbox" data-todocheck="${t.id}" ${t.done ? 'checked' : ''}><span class="t${t.done ? ' done' : ''}">${escHTML(t.name)}</span></label>`).join('');
@@ -12543,10 +12617,13 @@ function renderCalendar(c){
   const mb     = monthBounds(key);
   const todayISO = isoDate(TODAY);
   const proj   = cashflowProjection();
-  const events = calendarEvents(mb.firstISO, mb.lastISO);
-  const spans  = calSpans(mb.firstISO, mb.lastISO);
-  const buffer = (liqSettings().limits||{}).bufferToday || 0;
+  const view   = calView(), phone = isPhone();
   const selISO = calSelectedISO(mb);
+  const weekISO = isoDate(mondayOf(evDate(selISO)));
+  const gridTo = isoDate(addDays(mondayOf(mb.last), 6));
+  const events = calendarEvents(isoDate(mondayOf(mb.first)), gridTo);
+  const spans  = calSpans(isoDate(mondayOf(mb.first)), gridTo);
+  const buffer = (liqSettings().limits||{}).bufferToday || 0;
   const isCurrent = key === currentMonthKey();
   const monthPast = mb.lastISO < todayISO;
   const monthName = CAL_MONTH_LONG[mb.m];
@@ -12602,18 +12679,25 @@ function renderCalendar(c){
   win.selISO = selISO; win.range = range;
   const chart = noSchedule ? '' : cashChartHTML(proj, buffer, win);
 
-  const agendaDays = Object.keys(events).filter(iso=> iso >= mb.firstISO && iso <= mb.lastISO).sort();
-  const agenda = agendaDays.map(iso=>{
+  // This month runs on to 30 days from today, so the end of a month isn't a short list.
+  const on30 = isoDate(addDays(todayDate(), 30)), agTo = isCurrent && on30 > mb.lastISO ? on30 : mb.lastISO;
+  const agEvents = calendarEvents(mb.firstISO, agTo);
+  const pastDays = isCurrent ? Object.keys(agEvents).filter(iso=> iso < todayISO).length : 0;
+  const agFrom = pastDays && !calShowPast ? todayISO : mb.firstISO;
+  let agMonth = key;
+  const agenda = (pastDays ? `<div class="cal-ag-past"><button type="button" class="dash-link" id="calPastDays">${calShowPast ? 'Hide earlier days' : `Show earlier days this month (${pastDays})`}</button></div>` : '')
+  + Object.keys(agEvents).filter(iso=> iso >= agFrom).sort().map(iso=>{
     const d = new Date(iso+'T00:00:00');
     const bal = proj.balances[iso];
     // A multi-day event is listed on the day it starts (or the 1st, if it began earlier).
-    const list = calSortDay((events[iso]||[]).filter(e=> !(e.type === 'event' && e.part && e.part !== 'start' && iso !== mb.firstISO)));
+    const list = calSortDay((agEvents[iso]||[]).filter(e=> !(e.type === 'event' && e.part && e.part !== 'start' && iso !== agFrom)));
     if(!list.length) return '';
+    const mon = iso.slice(0,7) !== agMonth ? `<div class="cal-ag-mon">${calMonthLabel(agMonth = iso.slice(0,7))}</div>` : '';
     const showBal = bal !== undefined && iso >= todayISO && list.some(e=> e.type === 'money');
     const t = bal === undefined ? '' : bal < 0 ? ' neg' : (buffer > 0 && bal < buffer ? ' low' : '');
-    return `
+    return `${mon}
       <div class="cal-ag-day${iso===todayISO?' today':''}">
-        <div class="cal-ag-date">
+        <div class="cal-ag-date" data-calday="${iso}">
           <div class="d">${d.getDate()}</div>
           <div class="w">${CAL_DOW[d.getDay()]}</div>
         </div>
@@ -12635,22 +12719,23 @@ function renderCalendar(c){
       <h1 class="page-title">Calendar</h1>
       <span class="muted dash-head-sub">when money actually lands, not just how much</span>
       <div class="spacer"></div>
+      <div class="seg cal-views" role="group" aria-label="View">${[['month','Month'],['week','Week'],['list','Schedule']].map(([k,l])=> `<button type="button" data-calview="${k}" class="${view===k?'on':''}" aria-pressed="${view===k}">${l}</button>`).join('')}</div>
       <div class="cal-layers seg" role="group" aria-label="Show on the calendar">
         ${LAYERS.map(([k,l])=> `<button type="button" class="${calLayers[k]?'on':''}" data-callayer="${k}" aria-pressed="${!!calLayers[k]}">${check(!!calLayers[k])}${l}</button>`).join('')}
       </div>
       <div class="dash-step">
-        <button type="button" id="calPrev" aria-label="Previous month">‹</button>
+        <button type="button" id="calPrev" aria-label="Previous ${view==='week'?'week':'month'}">‹</button>
         <div class="cal-menu-wrap">
-          <button type="button" class="cal-title-lbl cal-pick" id="calMonthPick" data-calmenu="calPickMenu" aria-haspopup="true" aria-expanded="false" aria-label="Choose month and year, now ${calMonthLabel(key)}">${calMonthLabel(key)}<span class="car" aria-hidden="true">▾</span></button>
+          <button type="button" class="cal-title-lbl cal-pick" id="calMonthPick" data-calmenu="calPickMenu" aria-haspopup="true" aria-expanded="false" aria-label="Choose month and year, now ${calMonthLabel(key)}">${view==='week' ? calWeekLabel(weekISO) : calMonthLabel(key)}<span class="car" aria-hidden="true">▾</span></button>
           <div class="cal-menu cal-pick-menu" id="calPickMenu" hidden>
             <div class="cp-year"><button type="button" data-cpyear="-1" aria-label="Previous year">‹</button><span id="cpYear">${mb.y}</span><button type="button" data-cpyear="1" aria-label="Next year">›</button></div>
             <div class="cp-months">${CAL_MONTH_LONG.map((n,i)=> `<button type="button" data-cpmonth="${i}" aria-label="${n}">${n.slice(0,3)}</button>`).join('')}</div>
             <button type="button" id="cpThis">This month</button>
           </div>
         </div>
-        <button type="button" id="calNext" aria-label="Next month">›</button>
+        <button type="button" id="calNext" aria-label="Next ${view==='week'?'week':'month'}">›</button>
       </div>
-      ${isCurrent ? '' : `<button class="btn secondary" id="calToday">Today</button>`}
+      ${(view==='week' ? todayISO >= weekISO && todayISO <= evShift(weekISO, 6) : isCurrent) ? '' : `<button class="btn secondary" id="calToday">Today</button>`}
       <div class="cal-menu-wrap">
         <button class="btn" id="calAdd" data-calmenu="calAddMenu" aria-haspopup="true" aria-expanded="false">+ Add</button>
         <div class="cal-menu right" id="calAddMenu" hidden>
@@ -12667,6 +12752,7 @@ function renderCalendar(c){
         <div class="cal-menu right" id="calMoreMenu" hidden>
           <button type="button" id="calCats">Event categories…</button>
           <button type="button" id="calNewList">New to-do list…</button>
+          ${phone ? '' : `<div class="cal-keys">Keys: M month · W week · S schedule<br>T today · J next · K back · C new event</div>`}
         </div>
       </div>
     </div>
@@ -12716,14 +12802,16 @@ function renderCalendar(c){
 
     <div class="cal-wrap pane-${calPane}">
       <div class="cal-pane-cal">
-        <div class="card cal-gridcard">
-          <div class="cal-grid">
+        <div class="card cal-gridcard v-${view}" id="calBoard">
+          ${phone ? calMiniHTML(mb, events, selISO) : ''}
+          ${view==='week' ? calWeekHTML(weekISO, proj, buffer, selISO) : ''}
+          ${view!=='month' ? '' : `<div class="cal-grid">
             <div class="cal-dows">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="cal-dow">${d}</div>`).join('')}</div>
             ${calWeeksHTML(mb, events, spans, proj, buffer, selISO)}
-          </div>
-          <div class="cal-agenda">
+          </div>`}
+          ${phone || view!=='list' ? '' : `<div class="cal-agenda">
             ${agenda || `<div class="empty-state"><div class="glyph">·</div>Nothing scheduled in ${calMonthLabel(key)}.</div>`}
-          </div>
+          </div>`}
           <div class="cal-legend">
             <span><i class="lg-chip in"></i>Money in</span>
             <span><i class="lg-chip out"></i>Money out</span>
@@ -12732,20 +12820,28 @@ function renderCalendar(c){
             <span><i class="lg-dot"></i>Event · dot is its category</span>
             <span><i class="lg-box"></i>To-do</span>
             ${buffer > 0 ? `<span><i class="lg-strip"></i>Day ends below buffer</span>` : ''}
-            <span class="muted">Click a day to open it · + or double-click to add</span>
+            <span class="muted">${view==='week' ? 'Click a time to add · drag to move' : view==='list' ? 'Click a date to open it' : 'Click a day to open it · + or double-click to add · drag to move'}</span>
           </div>
         </div>
+        ${phone ? calDayPanelHTML(selISO, events, spans, proj, buffer) + `<div class="card cal-gridcard v-list"><div class="cal-agenda">
+            ${agenda || `<div class="empty-state"><div class="glyph">·</div>Nothing scheduled in ${calMonthLabel(key)}.</div>`}
+          </div></div>` : ''}
       </div>
       <div class="cal-pane-todo">
-        ${calDayPanelHTML(selISO, events, spans, proj, buffer)}
+        ${phone ? '' : calDayPanelHTML(selISO, events, spans, proj, buffer)}
         ${todoPaneHTML(key)}
       </div>
     </div>
   `;
 
   const bind = (id, fn)=>{ const el = document.getElementById(id); if(el) el.onclick = fn; };
-  bind('calPrev',  ()=>{ calMonth = shiftMonthKey(key, -1); render(); });
-  bind('calNext',  ()=>{ calMonth = shiftMonthKey(key,  1); render(); });
+  // On a phone the calendar comes first and the cash figures follow it.
+  if(phone) c.querySelectorAll(':scope > .cal-strip, :scope > .liq-banner, :scope > .cl-card').forEach(el=> c.appendChild(el));
+  wireCalDrag(c);
+  c.querySelectorAll('[data-calview]').forEach(b=> b.onclick = ()=>{ state.ui.calView = b.dataset.calview; saveState(); render(); });
+  bind('calPastDays', ()=>{ calShowPast = !calShowPast; render(); });
+  bind('calPrev',  ()=> calStep(-1));
+  bind('calNext',  ()=> calStep(1));
   bind('calToday', ()=>{ calMonth = null; calSelected = todayISO; render(); });
   c.querySelectorAll('[data-calpane]').forEach(b=>
     b.onclick = ()=>{ calPane = b.dataset.calpane; render(); });
@@ -12809,7 +12905,7 @@ function renderCalendar(c){
   c.querySelectorAll('[data-calbill]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); goToTab('bills'); });
   c.querySelectorAll('[data-calreb]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); goToTab('investments'); });
   c.querySelectorAll('[data-caltodo]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); openTodoDetail(b.dataset.caltodo); });
-  c.querySelectorAll('[data-calevent]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); openEventModal(b.dataset.calevent); });
+  c.querySelectorAll('[data-calevent]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); openEventModal(b.dataset.calevent, null, b.dataset.occ); });
   wireCashChart();
   wireTodoPane(c);
 }
@@ -12926,27 +13022,283 @@ function openTodoListModal(editId){
    unit follows the pattern, so the form stays a single field until you ask it for
    more. Laid out to read the way the rule is spoken: every 2 weeks on Tue, Thu,
    until 30 June. */
-function openEventModal(id, prefillDate){
+/* =========================================================
+   V4.42 — REPEATING EVENTS: ONE DATE, THIS AND FOLLOWING, OR ALL
+   A series stays one rule. What is new sits beside the rule, on the event, because older
+   versions rebuild ev.repeat from the fields they know and would drop anything added there:
+     ev.skip    dates of the series that are not shown (deleted, or changed on their own)
+     ev.series  on an event that was one date of a series: { id, date } — which one it was
+     ev.nth     'nth' | 'last': monthly on the third Tuesday / the last Tuesday, from startDate
+     ev.endTime HH:MM, on the event's last day
+========================================================= */
+const evDate  = iso=> new Date(iso + 'T00:00:00');
+const evShift = (iso, n)=> isoDate(addDays(evDate(iso), n));
+const evGap   = (a, b)=> dayDiff(evDate(a), evDate(b));
+const evPos   = wd=> (wd + 6) % 7;                       // Monday first
+const evISO   = v=> typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const evHM    = v=> typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+const evMins  = hm=> evHM(hm) ? Number(hm.slice(0,2)) * 60 + Number(hm.slice(3)) : null;
+const evClock = m=> `${String(Math.floor(m / 60)).padStart(2,'0')}:${String(m % 60).padStart(2,'0')}`;
+function evRepeats(ev){ return !!(ev && ev.repeat && ev.repeat.freq && ev.repeat.freq !== 'none'); }
+
+function evNthDate(start, n, kind){
+  const y = start.getFullYear(), m = start.getMonth() + n, wd = start.getDay(), idx = Math.ceil(start.getDate() / 7);
+  if(kind === 'last' || idx > 4){ const d = new Date(y, m + 1, 0); return addDays(d, -((d.getDay() - wd + 7) % 7)); }
+  const f = new Date(y, m, 1);
+  return new Date(y, m, 1 + ((wd - f.getDay() + 7) % 7) + (idx - 1) * 7);
+}
+const evIsLastWd = iso=>{ const d = evDate(iso); return addDays(d, 7).getMonth() !== d.getMonth(); };
+function evNthLabel(iso, kind){
+  const d = evDate(iso), idx = Math.ceil(d.getDate() / 7);
+  return `the ${kind === 'last' || idx > 4 ? 'last' : ['first','second','third','fourth'][idx - 1]} ${CAL_DOW_LONG[d.getDay()]}`;
+}
+
+/* Every date the rule gives up to a day, the skipped ones included: "after 10 times" counts them. */
+function evSlots(ev, stopISO){ return eventOccurrenceDates(ev, stopISO).map(isoDate).filter(x=> x <= stopISO); }
+/* The date to open when none was tapped (from search, say): the next one, else the last. */
+function evDefaultOcc(ev){
+  if(!evRepeats(ev)) return ev.startDate;
+  const today = isoDate(TODAY), n = eventOccurrences(ev, today, evShift(today, 800)).find(o=> o.startISO >= today);
+  if(n) return n.startISO;
+  const past = eventOccurrences(ev, ev.startDate, today);
+  return past.length ? past[past.length - 1].startISO : ev.startDate;
+}
+function evPayloadAt(ev, occ){
+  const span = ev.endDate ? Math.max(0, evGap(ev.startDate, ev.endDate)) : 0;
+  return { title:ev.title, note:ev.note || '', startDate:occ, startTime:ev.startTime || '', endTime:ev.endTime || '',
+           endDate:span ? evShift(occ, span) : '', categoryId:ev.categoryId || '', repeat:JSON.parse(JSON.stringify(ev.repeat)), nth:ev.nth || '' };
+}
+function evPut(ev, p){
+  ['title','note','startDate','startTime','endDate','categoryId'].forEach(k=> ev[k] = p[k] || '');
+  ev.repeat = p.repeat;
+  if(p.endTime && p.startTime) ev.endTime = p.endTime; else delete ev.endTime;
+  if(p.nth && p.repeat.freq === 'monthly') ev.nth = p.nth === 'last' && evIsLastWd(p.startDate) ? 'last' : 'nth'; else delete ev.nth;
+  return ev;
+}
+const evWds = r=> (r.weekdays || []).slice().sort().join();
+function evRuleSame(a, an, b, bn){
+  return a.freq === b.freq && (a.freq === 'weekday' || a.interval === b.interval) && (a.freq !== 'weekly' || evWds(a) === evWds(b)) && (a.freq !== 'monthly' || (an || '') === (bn || ''))
+    && a.endMode === b.endMode && (a.endMode !== 'on' || a.endDate === b.endDate) && (a.endMode !== 'after' || a.count === b.count);
+}
+const evDetached = id=> (state.events || []).filter(e=> e.series && e.series.id === id);
+function evSetSkip(ev, list){ const s = [...new Set(list)].sort(); if(s.length) ev.skip = s; else delete ev.skip; }
+
+/* Runs a change to the events and hands back its undo, which touches only what the change touched. */
+function evTxn(fn){
+  if(!state.events) state.events = [];
+  const pid = profiles.activeId, before = new Map(state.events.map((e, i)=> [e.id, { s:JSON.stringify(e), i }]));
+  fn();
+  const after = new Map(state.events.map(e=> [e.id, JSON.stringify(e)])), back = [], fresh = [];
+  before.forEach((b, id)=>{ if(after.get(id) !== b.s) back.push({ id, s:b.s, i:b.i }); });
+  after.forEach((v, id)=>{ if(!before.has(id)) fresh.push(id); });
+  return ()=>{
+    if(profiles.activeId !== pid) return 'That was in another profile, so it was not put back.';
+    state.events = (state.events || []).filter(e=> !fresh.includes(e.id));
+    back.forEach(b=>{ const x = JSON.parse(b.s), k = state.events.findIndex(e=> e.id === b.id);
+      if(k >= 0) state.events[k] = x; else state.events.splice(Math.min(b.i, state.events.length), 0, x); });
+    return '';
+  };
+}
+function evToast(msg, undo){ toast(msg, ()=>{ const no = undo(); if(!no) saveState(); render(); toast(no || 'Put back.'); }); }
+
+/* A series that ends, with every date deleted or changed on its own: no rule left to keep. */
+function evDropEmpty(ev){
+  if(ev.repeat.endMode === 'never') return;
+  const stop = ev.repeat.endMode === 'on' && ev.repeat.endDate ? ev.repeat.endDate : '2200-12-31', sk = new Set(ev.skip || []);
+  if(!evSlots(ev, stop).some(x=> !sk.has(x))) state.events = state.events.filter(e=> e !== ev);
+}
+/* A series cut off before a date. With nothing left to show before it, it goes. */
+function evCut(ev, occ){
+  const before = evSlots(ev, evShift(occ, -1)), sk = new Set(ev.skip || []);
+  if(!before.some(x=> !sk.has(x))){ state.events = state.events.filter(e=> e !== ev); return before.length; }
+  if(ev.repeat.endMode === 'after') ev.repeat = { ...ev.repeat, count:before.length };
+  else ev.repeat = { ...ev.repeat, endMode:'on', endDate:evShift(occ, -1) };
+  evSetSkip(ev, (ev.skip || []).filter(x=> x < occ));
+  return before.length;
+}
+/* How the rule and its dates move when one of them goes to another day. Weekly on several days
+   moves only the weekday that was dragged; everything else keeps its place in the order. */
+function evMoveRule(ev, occ, p, fromOcc){
+  const d = evGap(occ, p.startDate), r = ev.repeat, rep = { ...p.repeat };
+  const sameWds = r.freq === 'weekly' && rep.freq === 'weekly' && evWds(r) === evWds(rep), multi = r.freq === 'weekly' && (r.weekdays || []).length > 0;
+  const base = fromOcc ? occ : ev.startDate;
+  let start = evShift(base, d), map = null, nth = p.nth || '';
+  if(nth && Math.ceil(Number(p.startDate.slice(8)) / 7) > 4) nth = 'last';
+  else if(nth === 'last' && !evIsLastWd(p.startDate)) nth = 'nth';
+  if(d && !fromOcc && r.freq === rep.freq && ['monthly','yearly'].includes(r.freq)){   // counted back from where the date was put, so it lands there
+    const k = evSlots(ev, occ).length - 1, back = -k * Math.max(1, r.interval || 1);
+    start = isoDate(nth && r.freq === 'monthly' ? evNthDate(evDate(p.startDate), back, nth) : addPeriod(evDate(p.startDate), r.freq === 'monthly' ? 'Monthly' : 'Annually', back));
+  }
+  if(d && multi){
+    const o = evDate(occ).getDay(), n = evDate(p.startDate).getDay();
+    const w = Math.round(evGap(isoDate(mondayOf(evDate(occ))), isoDate(mondayOf(evDate(p.startDate)))) / 7) * 7;
+    const step = sameWds ? evPos(n) - evPos(o) : 0;
+    map = x=> evShift(x, w + (evDate(x).getDay() === o ? step : 0));
+    if(sameWds) rep.weekdays = [...new Set(r.weekdays.map(x=> x === o ? n : x))];
+    if(!fromOcc){
+      const mon = isoDate(mondayOf(evDate(ev.startDate)));
+      const c = r.weekdays.map(x=> evShift(mon, evPos(x))).filter(x=> x >= ev.startDate).map(map).sort();
+      start = c[0] || evShift(ev.startDate, w);
+    }
+  }
+  const last = [...(ev.skip || []), ...evDetached(ev.id).map(e=> e.series.date), occ].sort().pop();
+  const sameShape = r.freq === rep.freq && r.interval === rep.interval && (r.freq !== 'weekly' || sameWds);
+  if(d && sameShape && !map){
+    const olds = evSlots(ev, last).filter(x=> !fromOcc || x >= occ);
+    const news = eventOccurrenceDates({ startDate:start, nth, repeat:{ ...rep, endMode:'never' } }, evShift(last, Math.abs(d) + 400)).map(isoDate);
+    map = x=> news[olds.indexOf(x)] || evShift(x, d);
+  }
+  if(d && sameShape && rep.endMode === 'on' && rep.endDate === r.endDate && rep.endDate){   // the same number of dates as before
+    const n = evSlots(ev, r.endDate).filter(x=> !fromOcc || x >= occ).length;
+    const news = eventOccurrenceDates({ startDate:start, nth, repeat:{ ...rep, endMode:'after', count:Math.max(1, n) } }, evShift(r.endDate, Math.abs(d) + 40)).map(isoDate);
+    if(news.length) rep.endDate = news[news.length - 1];
+  }
+  return { start, rep, nth, map:map || (x=> x) };
+}
+
+/* scope: 'one' | 'next' | 'all'. p is the date's new contents, as the form or a drag gives them. */
+function evApplyEdit(id, occ, p, scope){
+  const ev = (state.events || []).find(e=> e.id === id);
+  if(!ev) return null;
+  const span = p.endDate ? evGap(p.startDate, p.endDate) : 0;
+  return evTxn(()=>{
+    if(!evRepeats(ev)){ evPut(ev, p); return; }
+    if(scope === 'one'){
+      evSetSkip(ev, (ev.skip || []).concat(occ));
+      state.events.push({ ...evPut({ id:uid() }, { ...p, nth:'', repeat:{ freq:'none', interval:1, weekdays:[], endMode:'never', endDate:'', count:10 } }), series:{ id:ev.id, date:occ } });
+      evDropEmpty(ev);
+      return;
+    }
+    if(p.repeat.freq === 'none'){
+      if(scope === 'all'){ evDetached(ev.id).forEach(e=> delete e.series); evPut(ev, p); delete ev.skip; }
+      else { evCut(ev, occ); state.events.push(evPut({ id:uid() }, p)); }
+      return;
+    }
+    if(scope === 'all'){
+      const m = evMoveRule(ev, occ, p, false);
+      evDetached(ev.id).forEach(e=> e.series = { id:ev.id, date:m.map(e.series.date) });
+      evSetSkip(ev, (ev.skip || []).map(m.map).filter(x=> x !== p.startDate));   // the date just moved always shows
+      evPut(ev, { ...p, nth:m.nth, startDate:m.start, endDate:span ? evShift(m.start, span) : '', repeat:m.rep });
+      return;
+    }
+    const m = evMoveRule(ev, occ, p, true), nid = uid(), r0 = ev.repeat;
+    const skip = (ev.skip || []).filter(x=> x >= occ).map(m.map).filter(x=> x !== p.startDate);
+    evDetached(ev.id).filter(e=> e.series.date >= occ).forEach(e=> e.series = { id:nid, date:m.map(e.series.date) });
+    const n = evCut(ev, occ);
+    if(m.rep.endMode === 'after' && r0.endMode === 'after' && m.rep.count === r0.count) m.rep.count = Math.max(1, r0.count - n);
+    const nu = evPut({ id:nid }, { ...p, nth:m.nth, repeat:m.rep });
+    evSetSkip(nu, skip);
+    state.events.push(nu);
+  });
+}
+function evApplyDelete(id, occ, scope){
+  const ev = (state.events || []).find(e=> e.id === id);
+  if(!ev) return null;
+  return evTxn(()=>{
+    if(!evRepeats(ev) || scope === 'all'){ state.events = state.events.filter(e=> e !== ev && !(e.series && e.series.id === id)); return; }
+    if(scope === 'next'){ state.events = state.events.filter(e=> !(e.series && e.series.id === id && e.series.date >= occ)); evCut(ev, occ); return; }
+    evSetSkip(ev, (ev.skip || []).concat(occ));
+    evDropEmpty(ev);
+  });
+}
+const EV_SCOPE = { one:'This event', next:'This and following events', all:'All events' };
+function evIsFirst(ev, occ){ const sk = new Set(ev.skip || []); return !evSlots(ev, evShift(occ, -1)).some(x=> !sk.has(x)); }
+/* The question Google Calendar asks. Resolves to a scope, or null for Cancel. */
+function evAskScope(o){
+  return new Promise(resolve=>{
+    const prev = document.activeElement, wrap = document.createElement('div');
+    wrap.id = 'askLayer'; wrap.className = 'modal-backdrop ask-layer';
+    wrap.innerHTML = `<div class="modal ask-modal" role="alertdialog" aria-modal="true" aria-labelledby="askMsg">
+      <div class="ask-msg" id="askMsg"></div>
+      <div class="ev-scope" role="radiogroup" aria-labelledby="askMsg">${o.options.map((k, i)=> `<label><input type="radio" name="evScope" value="${k}"${i ? '' : ' checked'}><span>${EV_SCOPE[k]}</span></label>`).join('')}</div>
+      ${o.note ? `<div class="muted ev-scope-note">${escHTML(o.note)}</div>` : ''}
+      <div class="form-actions"><button type="button" class="btn secondary" id="askNo">Cancel</button><button type="button" class="btn${o.danger ? ' danger' : ''}" id="askYes">${o.ok}</button></div></div>`;
+    wrap.querySelector('#askMsg').textContent = o.title;
+    document.body.appendChild(wrap);
+    let over = false;
+    const done = v=>{ if(over) return; over = true; document.removeEventListener('keydown', onKey, true); wrap.remove();
+      try{ if(prev && document.contains(prev) && prev.focus) prev.focus(); }catch(e){} resolve(v); };
+    const yes = ()=> done(wrap.querySelector('input:checked').value);
+    const onKey = e=>{
+      if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); done(null); }
+      else if(e.key === 'Enter' && document.activeElement !== wrap.querySelector('#askNo')){ e.preventDefault(); e.stopPropagation(); yes(); }
+      else if(e.key === 'Tab'){
+        const f = [wrap.querySelector('input:checked'), wrap.querySelector('#askNo'), wrap.querySelector('#askYes')], i = f.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation(); f[(i + (e.shiftKey ? 2 : 1) + (i < 0 ? 1 : 0)) % 3].focus();
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    wrap.querySelector('#askYes').onclick = yes; wrap.querySelector('#askNo').onclick = ()=> done(null);
+    wrap.addEventListener('mousedown', e=>{ if(e.target === wrap) done(null); });
+    wrap.querySelector('input').focus();
+  });
+}
+/* Which answers make sense for a change. A new monthly or yearly pattern takes its day from the date
+   that was tapped, so it can only start there. */
+function evScopesFor(ev, occ, p){
+  const first = evIsFirst(ev, occ), same = !p || evRuleSame(ev.repeat, ev.nth, p.repeat, p.nth);
+  if(same){
+    // A series that starts in February can't move as a whole to the 31st, so All isn't offered for that.
+    const m = p && p.startDate !== occ ? evMoveRule(ev, occ, p, false) : null;
+    const all = !m || p.repeat.freq === 'weekday' || evSlots({ startDate:m.start, nth:m.nth, repeat:m.rep }, p.startDate).includes(p.startDate);
+    return ['one'].concat(first && all ? [] : 'next', all ? 'all' : []);
+  }
+  if(first) return ['all'];
+  const reshaped = ['monthly','yearly'].includes(p.repeat.freq) && (p.repeat.freq !== ev.repeat.freq || (p.nth || '') !== (ev.nth || ''));
+  return reshaped ? ['next'] : ['next','all'];
+}
+const EV_SAID = { one:'This event updated.', next:'This and following events updated.', all:'All events updated.' };
+async function evSaveChange(ev, occ, p, moved){
+  let scope = 'all';
+  if(evRepeats(ev)){
+    const opts = evScopesFor(ev, occ, p), first = evIsFirst(ev, occ);
+    if(first && opts.length === 1) scope = evRuleSame(ev.repeat, ev.nth, p.repeat, p.nth) || p.repeat.freq === ev.repeat.freq ? 'all' : 'next';
+    else scope = await evAskScope({ title:`${moved ? 'Move' : 'Save'} repeating event`, options:opts, ok:moved ? 'Move' : 'Save',
+      note: opts[0] === 'next' ? 'How it repeats changes from this date. Earlier dates stay as they were.' : '' });
+    if(!scope) return false;
+  }
+  const undo = evApplyEdit(ev.id, occ, p, scope);
+  if(!undo) return false;
+  saveState();
+  evToast(evRepeats(ev) || scope !== 'all' ? EV_SAID[scope] : moved ? 'Event moved.' : 'Event updated.', undo);
+  return true;
+}
+
+/* 10:00–11:30 */
+function eventTimeRange(ev){
+  const t = eventTimeLabel(ev);
+  return t && ev.endTime && !ev.endDate ? `${t}–${eventTimeLabel({ startTime:ev.endTime })}` : t;
+}
+
+function openEventModal(id, prefillDate, occISO, seed){
   const root = document.getElementById('modalRoot');
   const ev = id ? (state.events||[]).find(e=> e.id === id) : null;
-  const r  = ev ? ev.repeat : { freq:'none', interval:1, weekdays:[], endMode:'never', endDate:'', count:10 };
-  const startDate = ev ? ev.startDate : (prefillDate || isoDate(TODAY));
+  const series = evRepeats(ev);
+  const occ = ev ? (series ? (evISO(occISO) ? occISO : evDefaultOcc(ev)) : ev.startDate) : null;
+  const base = ev ? evPayloadAt(ev, occ) : { title:'', note:'', startDate:prefillDate || isoDate(TODAY), startTime:'', endTime:'', endDate:'', categoryId:'', nth:'',
+    repeat:{ freq:'none', interval:1, weekdays:[], endMode:'never', endDate:'', count:10 }, ...(seed || {}) };
+  const r = base.repeat;
+  const parent = ev && ev.series ? (state.events||[]).find(e=> e.id === ev.series.id) : null;
+  const gone = series ? (ev.skip || []).filter(x=> !evDetached(ev.id).some(e=> e.series.date === x)) : [];
 
   root.innerHTML = `
     <div class="modal-backdrop" id="evb">
       <div class="modal" style="max-width:480px;">
         <h2>${ev ? 'Edit event' : 'New event'}</h2>
+        ${series ? `<div class="ev-info">${calDateLabel(occ)}, one date of a repeating event. You choose on Save or Delete which dates change.${gone.length ? ` <span class="ev-gone">${gone.length === 1 ? '1 date is' : gone.length + ' dates are'} deleted. <button type="button" class="dash-link" id="evPutBack">Put back</button></span>` : ''}</div>`
+          : parent ? `<div class="ev-info">Changed on its own; it was ${calDateLabel(ev.series.date)} in “${escHTML(parent.title)}”.</div>` : ''}
         <div class="form-grid">
           <label class="field">Title <input type="text" id="evTitle" placeholder="e.g. Dentist"
-            value="${ev ? escHTML(ev.title) : ''}"></label>
+            value="${escHTML(base.title)}"></label>
           <div class="ev-2col">
-            <label class="field">Starts <input type="date" id="evStart" value="${startDate}"></label>
-            <label class="field">Time <input type="time" id="evTime" value="${ev ? (ev.startTime||'') : ''}"></label>
+            <label class="field">Starts <input type="date" id="evStart" value="${base.startDate}"></label>
+            <label class="field">From <input type="time" id="evTime" value="${base.startTime}"></label>
           </div>
-          <label class="field">Ends
-            <input type="date" id="evEnd" value="${ev ? (ev.endDate||'') : ''}">
-            <span class="muted" style="font-size:11px;">Leave blank for a single day. Set it for something spanning several, like a trip.</span>
-          </label>
+          <div class="ev-2col">
+            <label class="field">Ends <input type="date" id="evEnd" value="${base.endDate}"></label>
+            <label class="field">To <input type="time" id="evTimeTo" value="${base.endTime}"></label>
+          </div>
+          <span class="muted ev-hint">Leave Ends blank for a single day, and the times blank for all day.</span>
           <label class="field">Repeats
             <select id="evFreq">${EVENT_FREQS.map(([k,lab])=>
               `<option value="${k}" ${r.freq===k?'selected':''}>${lab}</option>`).join('')}</select>
@@ -12956,11 +13308,12 @@ function openEventModal(id, prefillDate){
               <label class="field">Every <input type="number" id="evInterval" min="1" max="99" step="1" value="${r.interval||1}"></label>
               <div class="field"><span>&nbsp;</span><div class="ev-unit" id="evUnit"></div></div>
             </div>
+            <label class="field" id="evNthRow" style="margin-top:10px;">On <select id="evNth"></select></label>
             <label class="field" id="evDaysRow" style="margin-top:10px;">On
               <div class="ev-days">${WEEKDAYS.map(([d,lab])=>
                 `<button type="button" class="ev-day${(r.weekdays||[]).includes(d)?' on':''}" data-evday="${d}">${lab}</button>`).join('')}</div>
             </label>
-            <label class="field" style="margin-top:10px;">Ends
+            <label class="field" style="margin-top:10px;">Stops
               <select id="evEndMode">
                 <option value="never" ${r.endMode==='never'?'selected':''}>Never</option>
                 <option value="on" ${r.endMode==='on'?'selected':''}>On a date</option>
@@ -12979,11 +13332,11 @@ function openEventModal(id, prefillDate){
             </div>
           </label>
           <label class="field">Note <input type="text" id="evNote" placeholder="optional"
-            value="${ev ? escHTML(ev.note||'') : ''}"></label>
+            value="${escHTML(base.note)}"></label>
         </div>
         <div class="ev-preview muted" id="evPreview"></div>
         <div class="form-actions">
-          ${ev ? `<button class="btn danger" id="evDel" style="margin-right:auto;">Delete</button>` : ''}
+          ${ev ? `<button class="btn danger" id="evDel">Delete</button><button class="btn secondary" id="evCopy" style="margin-right:auto;">Duplicate</button>` : ''}
           <button class="btn secondary" id="evCancel">Cancel</button>
           <button class="btn" id="evSave">${ev ? 'Save' : 'Add event'}</button>
         </div>
@@ -12998,7 +13351,7 @@ function openEventModal(id, prefillDate){
      doesn't discard the title and dates already typed in. */
   const fillCats = (keep)=>{
     const sel = q('#evCat');
-    const want = keep !== undefined ? keep : (ev ? (ev.categoryId||'') : '');
+    const want = keep !== undefined ? keep : base.categoryId;
     sel.innerHTML = `<option value="">No category</option>` +
       (state.eventCategories||[]).map(c=>
         `<option value="${c.id}">${escHTML(c.name)}</option>`).join('');
@@ -13007,6 +13360,26 @@ function openEventModal(id, prefillDate){
   fillCats();
   q('#evCatManage').onclick = ()=> openCategoryManager(()=> fillCats(q('#evCat').value));
 
+  let nth = base.nth || '';
+  const fillNth = ()=>{
+    const d = q('#evStart').value, sel = q('#evNth');
+    if(!evISO(d)){ sel.innerHTML = ''; return; }
+    const fifth = Math.ceil(Number(d.slice(8)) / 7) > 4, last = evIsLastWd(d);
+    const opts = [['', `day ${Number(d.slice(8))}`]].concat(fifth ? [] : [['nth', evNthLabel(d, 'nth')]], last ? [['last', evNthLabel(d, 'last')]] : []);
+    if(!opts.some(o=> o[0] === nth)) nth = nth ? opts[1][0] : '';
+    sel.innerHTML = opts.map(o=> `<option value="${o[0]}" ${o[0] === nth ? 'selected' : ''}>${o[1]}</option>`).join('');
+  };
+  const readRepeat = ()=>{
+    const freq = q('#evFreq').value;
+    return { freq,
+      interval: Math.max(1, Math.min(99, Number(q('#evInterval').value)||1)),
+      // Weekly with nothing ticked repeats on the start date's own weekday, which
+      // is what "weekly" means without further instruction.
+      weekdays: freq === 'weekly' ? [...picked] : [],
+      endMode: q('#evEndMode').value,
+      endDate: q('#evUntil').value || '',
+      count: Math.max(1, Math.min(999, Number(q('#evCount').value)||10)) };
+  };
   const syncForm = ()=>{
     const freq = q('#evFreq').value;
     const meta = EVENT_FREQS.find(f=> f[0] === freq);
@@ -13016,67 +13389,228 @@ function openEventModal(id, prefillDate){
     q('#evEveryRow').style.display = (repeats && meta[2]) ? 'grid' : 'none';
     q('#evUnit').textContent = meta[2] || '';
     q('#evDaysRow').style.display = freq === 'weekly' ? 'flex' : 'none';
+    q('#evNthRow').style.display = freq === 'monthly' ? 'flex' : 'none';
+    fillNth();
     const mode = q('#evEndMode').value;
     q('#evUntilRow').style.display = mode === 'on' ? 'flex' : 'none';
     q('#evCountRow').style.display = mode === 'after' ? 'flex' : 'none';
-    q('#evPreview').textContent = repeats
-      ? repeatSummary({ repeat:{ freq, interval:Number(q('#evInterval').value)||1,
-          weekdays:[...picked], endMode:mode, endDate:q('#evUntil').value, count:Number(q('#evCount').value)||1 } })
-      : '';
+    q('#evPreview').textContent = repeats ? repeatSummary({ startDate:q('#evStart').value, nth, repeat:readRepeat() }) : '';
   };
 
   q('#evCancel').onclick = close;
   q('#evb').addEventListener('click', e=>{ if(e.target.id==='evb') close(); });
   ['#evFreq','#evEndMode','#evInterval','#evUntil','#evCount'].forEach(sel=>
     q(sel).addEventListener('change', syncForm));
+  q('#evNth').addEventListener('change', e=>{ nth = e.target.value; syncForm(); });
+  // Moving the start keeps the length: the end date, and the end time, move with it.
+  let wasStart = base.startDate, wasTime = base.startTime;
+  q('#evStart').addEventListener('change', ()=>{
+    const v = q('#evStart').value, end = q('#evEnd');
+    if(evISO(v) && evISO(wasStart) && evISO(end.value) && v !== wasStart){ end.value = evShift(end.value, evGap(wasStart, v)); end.dispatchEvent(new Event('input', { bubbles:true })); }
+    if(evISO(v)) wasStart = v;
+    syncForm();
+  });
+  q('#evTime').addEventListener('change', ()=>{
+    const a = evMins(wasTime), b = evMins(q('#evTime').value), e = evMins(q('#evTimeTo').value);
+    if(a !== null && b !== null && e !== null && e + b - a < 1440 && e + b - a > 0) q('#evTimeTo').value = evClock(e + b - a);
+    if(b !== null) wasTime = q('#evTime').value;
+  });
   root.querySelectorAll('[data-evday]').forEach(b=> b.onclick = ()=>{
     const d = Number(b.dataset.evday);
     if(picked.has(d)) picked.delete(d); else picked.add(d);
     b.classList.toggle('on', picked.has(d));
     syncForm();
   });
-  if(ev) q('#evDel').onclick = ()=>{
-    confirmDestructive({
-      title:'Delete event',
-      what:`Delete "${escHTML(ev.title)}"?`,
-      lines: (ev.repeat && ev.repeat.freq !== 'none')
-        ? ['This is a repeating event — every occurrence goes, not just one.'] : [],
-      confirmLabel:'Delete event',
-      onConfirm: ()=>{
-        const u = undoSnap('events', x=> x.id === ev.id);
-        state.events = (state.events||[]).filter(x=> x.id !== ev.id);
-        saveState(); render(); toastDeleted('Event deleted.', u);
-      }
-    });
+  const read = ()=>{
+    const title = q('#evTitle').value.trim(), start = q('#evStart').value, end = q('#evEnd').value || '';
+    if(!title){ toast('Give the event a title.'); return null; }
+    if(!evISO(start)){ toast('Pick a start date.'); return null; }
+    if(end && end < start){ toast('The end date is before the start date.'); return null; }
+    const from = q('#evTime').value || '', to = q('#evTimeTo').value || '';
+    if(to && !from){ toast('Give a From time as well, or leave both blank.'); return null; }
+    if(to && (!end || end === start) && to <= from){ toast('It ends before it starts. For one that runs past midnight, set Ends to the next day.'); return null; }
+    return { title, note:q('#evNote').value.trim(), startDate:start, startTime:from, endTime:to, endDate:end === start ? '' : end,
+             categoryId:q('#evCat').value || '', repeat:readRepeat(), nth:q('#evFreq').value === 'monthly' ? nth : '' };
   };
-  q('#evSave').onclick = ()=>{
-    const title = q('#evTitle').value.trim();
-    const start = q('#evStart').value;
-    if(!title){ toast('Give the event a title.'); return; }
-    if(!start){ toast('Pick a start date.'); return; }
-    const end = q('#evEnd').value || '';
-    if(end && end < start){ toast('The end date is before the start date.'); return; }
-    const freq = q('#evFreq').value;
-    const repeat = {
-      freq,
-      interval: Math.max(1, Math.min(99, Number(q('#evInterval').value)||1)),
-      // Weekly with nothing ticked repeats on the start date's own weekday, which
-      // is what "weekly" means without further instruction.
-      weekdays: freq === 'weekly' ? [...picked] : [],
-      endMode: q('#evEndMode').value,
-      endDate: q('#evUntil').value || '',
-      count: Math.max(1, Math.min(999, Number(q('#evCount').value)||10))
-    };
-    const payload = { title, note:q('#evNote').value.trim(), startDate:start,
-                      startTime:q('#evTime').value || '', endDate:end,
-                      categoryId:q('#evCat').value || '', repeat };
-    if(ev){ Object.assign(ev, payload); toast('Event updated.'); }
-    else { (state.events || (state.events = [])).push({ id:uid(), ...payload }); toast('Event added.'); }
-    saveState(); close(); render();
+  if(q('#evPutBack')) q('#evPutBack').onclick = ()=>{
+    const undo = evTxn(()=> evSetSkip(ev, (ev.skip || []).filter(x=> !gone.includes(x))));
+    saveState(); close(); render(); evToast(gone.length === 1 ? 'Date put back.' : `${gone.length} dates put back.`, undo);
   };
+  if(ev) q('#evCopy').onclick = ()=>{
+    const p = read(); if(!p) return;
+    openEventModal(null, p.startDate, null, { ...p, nth:'', repeat:{ freq:'none', interval:1, weekdays:[], endMode:'never', endDate:'', count:10 } });
+    toast('This is a copy. Add event saves it.');
+  };
+  if(ev) q('#evDel').onclick = async ()=>{
+    const drop = (scope, msg)=>{ const undo = evApplyDelete(ev.id, occ, scope); close(); if(!undo) return; saveState(); render(); evToast(msg, undo); };
+    if(series){
+      const scope = await evAskScope({ title:'Delete repeating event', options:evScopesFor(ev, occ), ok:'Delete', danger:true });
+      if(scope) drop(scope, { one:'This event deleted.', next:'This and following events deleted.', all:'All events deleted.' }[scope]);
+      return;
+    }
+    confirmDestructive({ title:'Delete event', what:`Delete "${escHTML(ev.title)}"?`, lines:[], confirmLabel:'Delete event', onConfirm:()=> drop('all', 'Event deleted.') });
+  };
+  q('#evSave').onclick = async ()=>{
+    const p = read(); if(!p) return;
+    if(!ev){
+      const nu = evPut({ id:uid() }, p);
+      (state.events || (state.events = [])).push(nu); toast('Event added.');
+      saveState(); close(); render(); return;
+    }
+    const same = evRuleSame(base.repeat, base.nth, p.repeat, p.nth);
+    const key = o=> JSON.stringify(['title','note','startDate','startTime','endTime','endDate','categoryId'].map(k=> o[k] || ''));
+    if(same && key(base) === key(p)){ close(); return; }
+    if(await evSaveChange(ev, occ, p)){ close(); render(); }
+  };
+  q('#evTitle').addEventListener('keydown', e=>{ if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); e.stopPropagation(); q('#evSave').click(); } });
   syncForm();
   q('#evTitle').focus();
 }
+/* =========================================================
+   V4.42 — CALENDAR VIEWS: week, schedule, the phone's month, dragging, keys
+========================================================= */
+let calShowPast = false;     // Schedule: the days before today, folded until asked for
+function calView(){ return isPhone() ? 'list' : ['month','week','list'].includes(state.ui.calView) ? state.ui.calView : 'month'; }
+const CW_PX = 44;            // one hour on the week view
+function calWeekLabel(ws){
+  const a = evDate(ws), b = addDays(a, 6), M = d=> CAL_MONTH_LONG[d.getMonth()].slice(0,3);
+  return `${a.getDate()}${a.getMonth() !== b.getMonth() ? ' ' + M(a) : ''}${a.getFullYear() !== b.getFullYear() ? ' ' + a.getFullYear() : ''} – ${b.getDate()} ${M(b)} ${b.getFullYear()}`;
+}
+function calWeekHTML(ws, proj, buffer, selISO){
+  const days = Array.from({ length:7 }, (_, i)=> evShift(ws, i)), today = isoDate(TODAY), map = calendarEvents(ws, days[6]);
+  const timed = {}, rest = {};
+  let lo = 7 * 60, hi = 20 * 60;
+  days.forEach(iso=>{
+    timed[iso] = []; rest[iso] = [];
+    calSortDay(map[iso] || []).forEach(e=>{
+      const ev = e.type === 'event' && !e.part ? (state.events || []).find(x=> x.id === e.id) : null, a = ev ? evMins(ev.startTime) : null;
+      if(a === null){ rest[iso].push(e); return; }
+      const b = evMins(ev.endTime), end = b !== null && b > a ? b : Math.min(1440, a + 45);
+      lo = Math.min(lo, Math.floor(a / 60) * 60); hi = Math.max(hi, Math.ceil(end / 60) * 60);
+      timed[iso].push({ e, ev, a, b:end });
+    });
+    // side by side when they overlap: each run of overlapping events shares the width
+    let run = [], runEnd = -1;
+    const close = ()=>{ const n = Math.max(1, ...run.map(x=> x.col + 1)); run.forEach(x=> x.n = n); run = []; };
+    timed[iso].sort((x, y)=> x.a - y.a || y.b - x.b).forEach(x=>{
+      if(x.a >= runEnd){ close(); runEnd = -1; }
+      const used = run.filter(y=> y.b > x.a).map(y=> y.col); x.col = 0; while(used.includes(x.col)) x.col++;
+      run.push(x); runEnd = Math.max(runEnd, x.b);
+    });
+    close();
+  });
+  const hours = []; for(let m = lo; m < hi; m += 60) hours.push(m);
+  const now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
+  const lab = m=> `${m / 60 % 12 || 12} ${m >= 720 ? 'pm' : 'am'}`;
+  return `<div class="cw" data-lo="${lo}">
+    <div class="cw-row cw-head"><span></span>${days.map(iso=>{ const d = evDate(iso), bal = proj.balances[iso], money = (map[iso] || []).some(e=> e.type === 'money');
+      const tone = bal < 0 ? ' neg' : buffer > 0 && bal < buffer ? ' low' : '';
+      return `<button type="button" class="cw-day${iso === today ? ' today' : ''}${iso === selISO ? ' sel' : ''}" data-calday="${iso}" title="${calDateLabel(iso)}"><i>${CAL_DOW[d.getDay()]}</i><b>${d.getDate()}</b>${bal !== undefined && money ? `<span class="cd-bal${tone}">${moneyWhole(bal)}</span>` : ''}</button>`; }).join('')}</div>
+    <div class="cw-row cw-all"><span class="cw-lab">All day</span>${days.map(iso=> `<div class="cw-acell" data-cwday="${iso}">${calGroupDay(rest[iso], iso).map(e=> calEventHTML(e, true)).join('')}</div>`).join('')}</div>
+    <div class="cw-row cw-grid" style="height:${(hi - lo) / 60 * CW_PX}px"><div class="cw-hours">${hours.map((m, i)=> `<span style="top:${i * CW_PX}px">${i ? lab(m) : ''}</span>`).join('')}</div>
+      ${days.map(iso=> `<div class="cw-col${iso === today ? ' today' : ''}" data-cwcol="${iso}">${timed[iso].map(x=>{
+        const key = EVENT_COLOURS.includes(x.e.colour) ? x.e.colour : 'neutral', h = Math.max(20, (x.b - x.a) / 60 * CW_PX - 2), when = eventTimeRange(x.ev);
+        return `<button type="button" class="cw-ev${h < 34 ? ' short' : ''}" draggable="true" data-calevent="${x.e.id}" data-occ="${x.e.occ}" title="${when} ${escHTML(x.ev.title)}" style="top:${(x.a - lo) / 60 * CW_PX}px; height:${h}px; left:calc(${x.col / x.n * 100}% + 2px); width:calc(${100 / x.n}% - 4px); --ev-col:var(--ec-${key});"><b>${escHTML(x.ev.title)}</b><span>${when}</span></button>`; }).join('')}${iso === today && nowM >= lo && nowM < hi ? `<div class="cw-now" style="top:${(nowM - lo) / 60 * CW_PX}px"></div>` : ''}</div>`).join('')}</div>
+  </div>`;
+}
+/* The phone's month: a number and up to three dots a day. */
+function calMiniHTML(mb, events, selISO){
+  const gs = isoDate(mondayOf(mb.first)), n = Math.ceil((evGap(gs, mb.lastISO) + 1) / 7) * 7, today = isoDate(TODAY);
+  let h = ['M','T','W','T','F','S','S'].map(x=> `<span class="cm-dow">${x}</span>`).join('');
+  for(let i = 0; i < n; i++){
+    const iso = evShift(gs, i), list = events[iso] || [], dots = [];
+    list.filter(e=> e.type === 'event').forEach(e=>{ const k = EVENT_COLOURS.includes(e.colour) ? e.colour : 'neutral'; if(!dots.includes(k)) dots.push(k); });
+    const marks = dots.slice(0, 2).map(k=> `<i style="background:var(--ec-${k})"></i>`);
+    if(list.some(e=> e.type === 'money' || e.type === 'rebalance')) marks.push('<i class="m"></i>');
+    if(list.some(e=> e.type === 'todo' && !e.done)) marks.push('<i class="t"></i>');
+    h += `<button type="button" class="cm-day${iso < mb.firstISO || iso > mb.lastISO ? ' out' : ''}${iso === today ? ' today' : ''}${iso === selISO ? ' sel' : ''}" data-calday="${iso}" aria-label="${calDateLabel(iso)}, ${list.length || 'nothing'}${list.length ? ' on' : ' on'}"${iso === selISO ? ' aria-current="date"' : ''}><b>${Number(iso.slice(8))}</b><span>${marks.slice(0, 3).join('')}</span></button>`;
+  }
+  return `<div class="cal-mini">${h}</div>`;
+}
+
+/* ---------- dragging to another day (a mouse; a phone opens the event instead) ---------- */
+let calDrag = null;
+const CAL_DAY_SEL = '[data-cwcol],[data-cwday],[data-calday]';
+function calDayAt(x, y){
+  for(const el of document.elementsFromPoint(x, y)){ const d = el.closest && el.closest(CAL_DAY_SEL); if(d && d.closest('#calBoard')) return d; }
+  return null;
+}
+const calDayISO = el=> el.dataset.cwcol || el.dataset.cwday || el.dataset.calday;
+async function calDropOn(src, el, y){
+  const to = calDayISO(el), d = evGap(src.day, to);
+  if(src.todo){
+    const t = todoItems().find(x=> x.id === src.id); if(!t || !d) return;
+    const was = JSON.stringify(t), pid = profiles.activeId;
+    t.dueDate = to; if(tdRepeats(t)) t.repeat.start = to;
+    saveState(); render();
+    toast(`Due ${calDateLabel(to)}.`, ()=>{ const k = todoItems().findIndex(x=> x.id === src.id); if(profiles.activeId === pid && k >= 0){ todoItems()[k] = JSON.parse(was); saveState(); } render(); });
+    return;
+  }
+  const ev = (state.events || []).find(e=> e.id === src.id); if(!ev) return;
+  const occ = evRepeats(ev) ? src.occ : ev.startDate, p = evPayloadAt(ev, occ);
+  p.startDate = evShift(p.startDate, d); if(p.endDate) p.endDate = evShift(p.endDate, d);
+  if(el.dataset.cwcol && !p.endDate){
+    const lo = Number(el.closest('.cw').dataset.lo), len = evMins(p.endTime) !== null ? evMins(p.endTime) - evMins(p.startTime) : null;
+    const top = y - el.getBoundingClientRect().top;
+    const m = src.timed ? evMins(p.startTime) + Math.round((y - src.y) / CW_PX * 4) * 15 : lo + Math.floor(top / CW_PX * 2) * 30;
+    const a = Math.max(0, Math.min(1440 - Math.max(15, len || 0), m));
+    p.startTime = evClock(a); p.endTime = len === null ? '' : a + len < 1440 ? evClock(a + len) : '23:59';
+  } else if(el.dataset.cwday && src.timed){ p.startTime = ''; p.endTime = ''; }
+  if(p.startDate === occ && p.startTime === (ev.startTime || '')) return;
+  if(await evSaveChange(ev, occ, p, true)) render();
+}
+function wireCalDrag(c){
+  const board = c.querySelector('#calBoard'); if(!board) return;
+  if(!isPhone()) board.querySelectorAll('[data-calevent],[data-caltodo]').forEach(b=>{
+    b.draggable = true;
+    b.addEventListener('dragstart', e=>{
+      const at = calDayAt(e.clientX, e.clientY); if(!at){ e.preventDefault(); return; }
+      calDrag = { id:b.dataset.calevent || b.dataset.caltodo, todo:!!b.dataset.caltodo, occ:b.dataset.occ, day:calDayISO(at), timed:!!b.closest('[data-cwcol]'), y:e.clientY };
+      e.dataTransfer.effectAllowed = 'move'; try{ e.dataTransfer.setData('text/plain', b.title || 'event'); }catch(err){}
+      b.classList.add('dragging');
+    });
+    b.addEventListener('dragend', ()=>{ calDrag = null; b.classList.remove('dragging'); board.querySelectorAll('.drop').forEach(x=> x.classList.remove('drop')); });
+  });
+  board.addEventListener('dragover', e=>{
+    if(!calDrag) return;
+    const el = calDayAt(e.clientX, e.clientY); if(!el) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+    board.querySelectorAll('.drop').forEach(x=>{ if(x !== el) x.classList.remove('drop'); }); el.classList.add('drop');
+  });
+  board.addEventListener('drop', e=>{
+    if(!calDrag) return;
+    e.preventDefault();
+    const el = calDayAt(e.clientX, e.clientY), src = calDrag; calDrag = null;
+    if(el) calDropOn(src, el, e.clientY);
+  });
+  board.querySelectorAll('[data-cwcol]').forEach(col=> col.onclick = e=>{
+    if(e.target.closest('.cw-ev')) return;
+    const m = Number(col.closest('.cw').dataset.lo) + Math.floor((e.clientY - col.getBoundingClientRect().top) / CW_PX * 2) * 30, a = Math.max(0, Math.min(1410, m));
+    calSelected = col.dataset.cwcol;
+    openEventModal(null, col.dataset.cwcol, null, { startTime:evClock(a), endTime:a + 60 < 1440 ? evClock(a + 60) : '' });
+  });
+}
+/* One step back or forward: a month, or a week in the week view. */
+function calStep(n){
+  const key = calMonthKey();
+  if(calView() === 'week'){
+    calSelected = evShift(calSelectedISO(monthBounds(key)), n * 7);
+    const k = calSelected.slice(0, 7); calMonth = k === currentMonthKey() ? null : k;
+  } else calMonth = shiftMonthKey(key, n);
+  render();
+}
+document.addEventListener('keydown', e=>{
+  if(e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || state.ui.activeTab !== 'calendar' || isPhone()) return;
+  if(formOpen() || document.getElementById('gsLayer') || (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
+  const k = String(e.key).toLowerCase(), v = { m:'month', w:'week', s:'list' }[k];
+  if(v){ state.ui.calView = v; saveState(); render(); }
+  else if(k === 't'){ calMonth = null; calSelected = isoDate(TODAY); render(); }
+  else if(k === 'j' || k === 'n') calStep(1);
+  else if(k === 'k' || k === 'p') calStep(-1);
+  else if(k === 'c') openEventModal(null, calSelectedISO(monthBounds(calMonthKey())));
+  else return;
+  e.preventDefault();
+});
 
 /* Categories carry the colour so it is set once per category rather than picked
    on every event. Opened as its own layer on top of whatever is already showing,
@@ -15416,7 +15950,22 @@ function openWishModal(id){
 
 const VERSION_LOG = [
   {
-    no: 'V4.41', name: 'Rebalance in your currency', date: 'Dec 2026', current: true,
+    no: 'V4.42', name: 'A calendar that bends', date: 'Dec 2026', current: true,
+    items: [
+      'Repeating events: changing, moving or deleting one now asks which dates: This event, This and following events, or All events. Before, every change hit the whole series. Tapping an event opens the date you tapped.',
+      'A date you changed on its own is left alone when you change All events later. Deleting All events removes it too. Dates deleted from a series can be put back from the event window, and everything has Undo.',
+      'Week and Schedule views beside Month on a computer. The week shows the hours, overlapping events side by side, and a line for now. Click a time to add an event there.',
+      'Drag an event or a to-do to another day. In the week view, dragging up or down changes the time.',
+      'Events can have an end time. Monthly events can repeat on the third Tuesday or the last Friday, not only on a day number.',
+      'Duplicate an event from its window. Keys on the Calendar tab: M, W, S for the views, T today, J and K to move, C for a new event.',
+      'The month grid also shows what is on in the days from the months either side.',
+      'On a phone the Calendar opens on a month with dots, then the day you tap and what is coming up. The cash figures and chart follow below. Earlier days this month are folded.',
+      'The assistant moves one date of a repeating event unless you choose otherwise on its card, and can set an end time.',
+      'Only index.html changed. A device still on an older version shows deleted dates again, and a third Tuesday by its day number, until it opens this one; nothing is lost.'
+    ]
+  },
+  {
+    no: 'V4.41', name: 'Rebalance in your currency', date: 'Dec 2026', current: false,
     items: [
       'Investments: Core & satellite and Rebalance now follow the USD / AUD / THB / HKD switch at the top of the tab. Before, both were always in AUD, whatever was chosen.',
       'About to invest is typed in the chosen currency, which is shown beside the box. The amount is kept as you typed it, so US$337 stays US$337 when the rate moves. Switching currency shows what it is worth in the other one.',
@@ -16510,7 +17059,7 @@ function astAgenda(inp){
   (state.events || []).forEach(ev=> eventOccurrences(ev, from, to).forEach(o=>{
     const rep = repeatSummary(ev);
     push(o.startISO < from ? from : o.startISO, '0' + (ev.startTime || ''),
-      `event "${ev.title}"${ev.startTime ? ' at ' + astTime(ev.startTime) : ' (all day)'}`
+      `event "${ev.title}"${ev.startTime ? ' at ' + astTime(ev.startTime) + (ev.endTime ? ' to ' + astTime(ev.endTime) : '') : ' (all day)'}`
       + (o.span ? `, ${astDay(o.startISO)} to ${astDay(o.endISO)}` : '')
       + (rep ? ` (repeats: ${rep})` : '') + (ev.note ? ` · note: ${astNote(ev.note)}` : '') + ` [${astRef('E', ev.id)}]`);
   }));
@@ -16932,11 +17481,12 @@ function astTools(){
     fn('delete_note', 'Prepare deleting one note. The person must press Delete on the card. Only when they asked to delete or remove it.',
       { id:{ type:'string', description:'the note label, like N2' } }, ['id']),
     fn('add_event', 'Prepare a new calendar event for the person to confirm.',
-      { title:{ type:'string' }, date:date('start date, YYYY-MM-DD'), time:{ type:'string', description:'HH:MM 24-hour; leave out for all day' },
+      { title:{ type:'string' }, date:date('start date, YYYY-MM-DD'), time:{ type:'string', description:'HH:MM 24-hour; leave out for all day' }, end_time:{ type:'string', description:'HH:MM when it ends, only if the person said so' },
         end_date:date('last day, for an event over several days'), category:{ type:'string' }, note:{ type:'string' },
         repeat:{ type:'string', enum:['none','daily','weekday','weekly','monthly','yearly'] }, until:date('last date of a repeating event, optional') }, ['title','date']),
-    fn('move_event', 'Prepare moving one event to another date or time for the person to confirm. A repeating event moves as a whole series.',
-      { id:{ type:'string', description:'the event label, like E1' }, date:date('new start date, YYYY-MM-DD'), time:{ type:'string', description:'new time HH:MM; "" for all day' } }, ['id']),
+    fn('move_event', 'Prepare moving one event to another date or time for the person to confirm. For a repeating event it moves one date; the person can choose this and following, or all, on the card.',
+      { id:{ type:'string', description:'the event label, like E1' }, date:date('new start date, YYYY-MM-DD'), time:{ type:'string', description:'new time HH:MM; "" for all day' },
+        on:date('for a repeating event: which of its dates to move; leave out for the next one') }, ['id']),
     fn('add_transaction', 'Prepare one new transaction (money spent, received or saved) for the person to confirm.',
       { type:{ type:'string', enum:['Expenses','Income','Savings'] }, amount:{ type:'number', description:'the amount the person gave' }, category:{ type:'string', description:'the kind of spending in a word or two, e.g. groceries' },
         details:{ type:'string', description:'the shop or what it was' }, date:date('YYYY-MM-DD; leave out for today'), currency:{ type:'string', enum:['AUD'].concat(FX_CURS), description:'leave out for AUD' } }, ['type','amount','category']),
@@ -17274,6 +17824,7 @@ function astPlanFor(name, inp){
     if(!date) return err('date must be written YYYY-MM-DD.');
     const time = astClock(inp.time);
     if(time === null) return err('time must be HH:MM, 24-hour, or left out for all day.');
+    const till = astClock(inp.end_time), endTime = till && time && till > time ? till : '';
     const endRaw = astDate(inp.end_date);
     if(endRaw === null) return err('end_date must be written YYYY-MM-DD.');
     const end = endRaw && endRaw > date ? endRaw : '';
@@ -17286,8 +17837,10 @@ function astPlanFor(name, inp){
     if(freq !== 'none' && until && until >= date){ repeat.endMode = 'on'; repeat.endDate = until; }
     const note = String(inp.note || '').trim();
     const ev = { id:uid(), title, note, startDate:date, startTime:time || '', endDate:end, categoryId:cat ? cat.id : '', repeat };
+    if(endTime) ev.endTime = endTime;
     const also = (state.events || []).filter(e=> eventOccurrences(e, date, date).length).map(e=> `${e.title}${e.startTime ? ' ' + astTime(e.startTime) : ''}`);
     const rows = [['Event', title], ['When', astWhen(date, time) + astRel(date)]];
+    if(endTime) rows.push(['Ends', astTime(endTime)]);
     if(end) rows.push(['Until', astDay(end)]);
     if(freq !== 'none') rows.push(['Repeats', repeatSummary(ev)]);
     if(cat || inp.category) rows.push(['Category', cat ? cat.name : `None (there is no category “${String(inp.category).trim()}”)`]);
@@ -17301,33 +17854,43 @@ function astPlanFor(name, inp){
   if(name === 'move_event'){
     const ev = astResolve('E', inp.id);
     if(!ev) return err(`No event matches "${inp.id}". Look it up with get_agenda or find_items first and pass its label, like E1.`);
-    const next = { startDate:ev.startDate, startTime:ev.startTime || '', endDate:ev.endDate || '' };
+    const rep = evRepeats(ev);
+    let occ = ev.startDate;
+    if(rep){
+      const on = astDate(inp.on);
+      if(on === null) return err('on must be written YYYY-MM-DD.');
+      if(on && !eventOccurrences(ev, on, on).some(o=> o.startISO === on)) return err(`"${ev.title}" is not on ${on}. It repeats: ${repeatSummary(ev)}.`);
+      occ = on || evDefaultOcc(ev);
+    }
+    const next = evPayloadAt(ev, occ);
     if(inp.date !== undefined && inp.date !== null && String(inp.date).trim() !== ''){
       const d = astDate(inp.date);
       if(d === null) return err('date must be written YYYY-MM-DD.');
+      if(next.endDate) next.endDate = evShift(d, evGap(occ, next.endDate));   // a trip keeps its length when it moves
       next.startDate = d;
     }
     if(inp.time !== undefined && inp.time !== null){
       const tm = astClock(inp.time);
       if(tm === null) return err('time must be HH:MM, 24-hour, or "" for all day.');
+      const len = next.endTime && !next.endDate ? evMins(next.endTime) - evMins(next.startTime) : null;
+      if(!tm) next.endTime = ''; else if(len !== null) next.endTime = evMins(tm) + len < 1440 ? evClock(evMins(tm) + len) : '';
       next.startTime = tm;
     }
-    if(next.startDate === ev.startDate && next.startTime === (ev.startTime || '')) return err('Nothing would change. Give a new date or a new time.');
-    if(ev.endDate && next.startDate !== ev.startDate)   // a trip keeps its length when it moves
-      next.endDate = isoDate(addDays(new Date(next.startDate+'T00:00:00'), dayDiff(new Date(ev.startDate+'T00:00:00'), new Date(ev.endDate+'T00:00:00'))));
-    const rep = repeatSummary(ev);
-    const rows = [['Event', ev.title], ['When', { was: astWhen(ev.startDate, ev.startTime), now: astWhen(next.startDate, next.startTime) }]];
+    if(next.startDate === occ && next.startTime === (ev.startTime || '')) return err('Nothing would change. Give a new date or a new time.');
+    const rows = [['Event', ev.title], ['When', { was: astWhen(occ, ev.startTime), now: astWhen(next.startDate, next.startTime) }]];
     if(next.endDate) rows.push(['Until', astDay(next.endDate)]);
-    return { kind:'event', title:'Move event', rows, yes:'Save change',
-      warn: rep && next.startDate !== ev.startDate ? `This moves the whole series (${rep.toLowerCase()}), not one date.` : '',
-      done:()=> `Moved “${ev.title}” · now ${astWhen(next.startDate, next.startTime)}`,
-      tell:()=> `Moved the event "${ev.title}" to ${next.startDate}${next.startTime ? ' at ' + next.startTime : ''}`,
+    let scope = rep ? 'one' : 'all';
+    if(rep){ rows.push(['Repeats', repeatSummary(ev)]); rows.push(['Change', EV_SCOPE.one]); }
+    return { kind:'event', title:'Move event', rows, yes:'Save change', scopes: rep ? evScopesFor(ev, occ) : null,
+      setScope: rep ? v=>{ if(!evScopesFor(ev, occ).includes(v)) return false; scope = v; rows[rows.length - 1][1] = EV_SCOPE[v]; return true; } : null,
+      done:()=> `Moved “${ev.title}” · now ${astWhen(next.startDate, next.startTime)}${rep && scope !== 'one' ? ` (${scope === 'all' ? 'all events' : 'this and following'})` : ''}`,
+      tell:()=> `Moved the event "${ev.title}" to ${next.startDate}${next.startTime ? ' at ' + next.startTime : ''}${rep ? ` (${EV_SCOPE[scope].toLowerCase()})` : ''}`,
       apply:()=>{
         const cur = (state.events || []).find(e=> e.id === ev.id);
         if(!cur) return 'That event is no longer there.';
-        const before = astCopy(cur);
-        cur.startDate = next.startDate; cur.startTime = next.startTime; cur.endDate = next.endDate;
-        return ()=> astRestore('events', ev.id, before);
+        if(rep && !eventOccurrences(cur, occ, occ).some(o=> o.startISO === occ)) return 'That date is no longer in the series.';
+        const undo = evApplyEdit(ev.id, occ, next, scope);
+        return ()=>{ undo(); };
       } };
   }
   return err('Unknown action.');
@@ -17356,6 +17919,7 @@ function astRunTool(name, inp){
       AST.plans[id] = plan;
       AST.cards[id] = { id, status:'pending', title:plan.title, kind:plan.kind, rows:plan.rows, warn:plan.warn || '', yes:plan.yes, danger:!!plan.danger, press:!!plan.press };
       if(plan.setCat){ AST.cards[id].catType = plan.catType; AST.cards[id].cat = plan.cat; }
+      if(plan.setScope){ AST.cards[id].scopes = plan.scopes; AST.cards[id].scope = 'one'; }
       if(plan.setList && todoLists().length > 1) AST.cards[id].listId = plan.listId;      // the card offers the lists
       return { card:id, text: plan.danger
         ? `A card "${plan.title}" is now on screen. Nothing is deleted yet: only the person pressing Delete on the card deletes it. Tell them to check the card and press Delete if they are sure.`
@@ -17861,6 +18425,8 @@ function astCardHTML(c){
   const pick = live && c.listId && AST.plans[c.id].setList && todoLists().length > 1;
   const rows = (c.rows || []).map(r=> `<div class="ast-row"><span class="k">${astEsc(r[0])}</span><span class="v">${pick && r[0] === 'List'
     ? `<select class="ast-pick" aria-label="List" data-astlist="${astEsc(c.id)}">${todoLists().map(l=> `<option value="${astEsc(l.id)}" ${l.id === c.listId ? 'selected' : ''}>${astEsc(l.name)}</option>`).join('')}</select>`
+    : live && c.scopes && AST.plans[c.id].setScope && r[0] === 'Change'
+    ? `<select class="ast-pick" aria-label="Which dates change" data-astscope="${astEsc(c.id)}">${c.scopes.map(k=> `<option value="${k}" ${k === c.scope ? 'selected' : ''}>${EV_SCOPE[k]}</option>`).join('')}</select>`
     : live && c.catType && AST.plans[c.id].setCat && r[0] === 'Category'
     ? `<select class="ast-pick" aria-label="Category" data-astcat="${astEsc(c.id)}">${(state.categories[c.catType] || []).map(x=> `<option value="${astEsc(x)}" ${x === c.cat ? 'selected' : ''}>${astEsc(x)}</option>`).join('')}</select>`
     : val(r[1])}</span></div>`).join('');
@@ -18036,6 +18602,11 @@ function renderAssistant(c){
   }, true);
   $('astLog').addEventListener('change', e=>{
     const el = e.target;
+    if(el && el.dataset && el.dataset.astscope){
+      const c = AST.cards[el.dataset.astscope], p = AST.plans[el.dataset.astscope];
+      if(c && p && c.status === 'pending' && p.setScope && p.setScope(el.value)){ c.scope = el.value; astSaveChat(); }
+      return;
+    }
     if(el && el.dataset && el.dataset.astcat){
       const c = AST.cards[el.dataset.astcat], p = AST.plans[el.dataset.astcat];
       if(c && p && c.status === 'pending' && p.setCat && p.setCat(el.value)){ c.cat = el.value; astSaveChat(); }
