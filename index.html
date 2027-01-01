@@ -3185,8 +3185,8 @@ body.nav-collapsed .gs-side .l, body.nav-collapsed .gs-side kbd{ display:none; }
     onAuthStateChanged, signOut
   } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
   import {
-    getFirestore, doc, setDoc, getDoc, getDocFromServer, runTransaction, enableIndexedDbPersistence
-  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+    getFirestore, doc, setDoc, getDoc, runTransaction
+  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-lite.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDD8qLHIX2BS56nRDwdJ7Daod_OcrCV3FY",
@@ -3202,10 +3202,24 @@ body.nav-collapsed .gs-side .l, body.nav-collapsed .gs-side kbd{ display:none; }
   const db = getFirestore(fbApp);
   const provider = new GoogleAuthProvider();
 
-  // Lets edits queue locally (e.g. on a plane) and sync once back online. Safe to ignore
-  // if it fails (e.g. multiple tabs open, or an unsupported browser) — sync still works,
-  // just without the offline queue.
-  enableIndexedDbPersistence(db).catch(()=>{});
+  // V4.43 — the "lite" Firestore: each read and write is one ordinary web request to the
+  // server. The full version kept a streaming connection open (which some iPads, VPNs and
+  // content blockers break, so it reported "offline") and its own queue of writes on the
+  // device. A book queued there by V4.30 or older was still waiting, and would have been
+  // sent over the cloud copy without any check the next time the device connected. Nothing
+  // uses that store now, so it is deleted unsent. The book itself is in localStorage.
+  (async ()=>{
+    try{
+      const names = indexedDB.databases ? (await indexedDB.databases()).map(d=> d.name) : ['firestore/[DEFAULT]/ledger-6508e/main'];
+      names.filter(n=> /^firestore\//.test(n || '')).forEach(n=> indexedDB.deleteDatabase(n));
+    }catch(e){ /* tried again on the next open */ }
+  })();
+  // A request the device put to sleep half-way may never answer. Give up, and let the app try again.
+  const TIMED_OUT = 'The cloud did not answer in time.';
+  const within = (ms, job)=> new Promise((res, rej)=>{
+    const t = setTimeout(()=> rej(Object.assign(new Error(TIMED_OUT), { offline:true, code:'timeout' })), ms);
+    job.then(v=>{ clearTimeout(t); res(v); }, e=>{ clearTimeout(t); rej(e); });
+  });
 
   // Firestore rejects `undefined` fields, and won't accept a class instance directly —
   // round-tripping through JSON guarantees a plain, clean object either way.
@@ -3230,14 +3244,14 @@ body.nav-collapsed .gs-side .l, body.nav-collapsed .gs-side kbd{ display:none; }
     // newer than this device?" can only be answered by the cloud. With no
     // connection the read fails, and the app keeps the change on the device.
     async pullMeta(uid){
-      const snap = await getDocFromServer(doc(db, 'users', uid, 'meta', 'profiles'));
+      const snap = await within(20000, getDoc(doc(db, 'users', uid, 'meta', 'profiles')));
       return snap.exists() ? snap.data() : null;
     },
     async pushMeta(uid, metaObj){
-      await setDoc(doc(db, 'users', uid, 'meta', 'profiles'), clean(metaObj));
+      await within(20000, setDoc(doc(db, 'users', uid, 'meta', 'profiles'), clean(metaObj)));
     },
     async pullProfile(uid, profileId){
-      const snap = await getDocFromServer(doc(db, 'users', uid, 'profiles', profileId));
+      const snap = await within(30000, getDoc(doc(db, 'users', uid, 'profiles', profileId)));
       return snap.exists() ? snap.data() : null;
     },
     // V4.31 — the only way a profile is written. Check and write are one step (a
@@ -3247,13 +3261,17 @@ body.nav-collapsed .gs-side .l, body.nav-collapsed .gs-side kbd{ display:none; }
     async pushProfileIfUnchanged(uid, profileId, dataObj, unchanged){
       const ref = doc(db, 'users', uid, 'profiles', profileId);
       const data = clean(dataObj);
-      return runTransaction(db, async (tx)=>{
-        const snap = await tx.get(ref);
-        const cur = snap.exists() ? snap.data() : null;
-        if(!unchanged(cur)) return { written:false, cloud:cur };
-        tx.set(ref, data);
-        return { written:true };
-      });
+      let dropped = false;     // given up on: a late retry must not write an older copy
+      try{
+        return await within(60000, runTransaction(db, async (tx)=>{
+          const snap = await tx.get(ref);
+          if(dropped) throw new Error(TIMED_OUT);
+          const cur = snap.exists() ? snap.data() : null;
+          if(!unchanged(cur)) return { written:false, cloud:cur };
+          tx.set(ref, data);
+          return { written:true };
+        }));
+      }catch(e){ dropped = true; throw e; }
     }
   };
 
@@ -4343,7 +4361,7 @@ async function switchProfile(id){
   // V4.31 — anything this profile still has to upload goes first (if the cloud can
   // be reached; otherwise it stays marked and goes up when you come back to it).
   clearTimeout(cloudSyncTimer);
-  if(cloudUser && hasUnsynced(profiles.activeId) && navigator.onLine !== false){ try{ await syncNow('switch'); }catch(e){} }
+  if(cloudUser && hasUnsynced(profiles.activeId)){ try{ await syncNow('switch'); }catch(e){} }
   profiles.activeId = id;
   saveProfiles();
   // The device's own copy first, then the same check as on opening: the cloud copy
@@ -4723,11 +4741,36 @@ const CLOUD_STATUS_TEXT = {
   pulling: 'Checking the cloud…',
   syncing: 'Syncing…',
   synced:  'Synced',
-  offline: 'Offline — changes are kept on this device',
-  error:   'Sync failed — will retry'
+  offline: 'Can’t reach the cloud. Changes stay on this device',
+  error:   'Sync failed. Trying again',
+  waiting: 'Newer copy waiting until you finish typing'
 };
+/* V4.43 — when the cloud was last reached from this device, and what went wrong since. */
+let syncFails = 0, syncLastError = '', syncOKThisOpen = false;
+const syncLastKey = ()=> 'ledgerApp_synclast_v1_' + (cloudUser ? cloudUser.uid : 'none');
+function syncLastOK(){ try{ return localStorage.getItem(syncLastKey()) || ''; }catch(e){ return ''; } }
+function syncWhen(iso){
+  if(!iso) return 'never on this device';
+  const d = new Date(iso), t = d.toLocaleTimeString('en-AU', { hour:'numeric', minute:'2-digit' });
+  return isoDate(d) === isoDate(new Date()) ? `today, ${t}` : `${shortIsoDate(isoDate(d))}, ${t}`;
+}
+function syncTryNow(){ syncRetryDelay = 0; cloudStatus = 'pulling'; renderCloudStatus(); syncNow('manual'); }
+/* Shown above the tab when this device hasn't reached the cloud since it was opened: the book on
+   screen may be an old one, and that is worth knowing before changing anything. */
+document.addEventListener('click', e=>{ if(e.target && e.target.id === 'setSyncNow') syncTryNow(); });
+function paintSyncBanner(){
+  const c = document.getElementById('content'); if(!c) return;
+  const was = document.getElementById('syncStaleBanner'), need = !!cloudUser && syncFails >= 2 && (!syncOKThisOpen || syncFails >= 5);
+  if(!need){ if(was) was.remove(); return; }
+  if(was) return;
+  c.insertAdjacentHTML('afterbegin', `<div class="fx-alert cu-alert" role="status" id="syncStaleBanner"><b>This device can’t reach the cloud, so this may be an older copy.</b>
+    Last checked: ${escHTML(syncWhen(syncLastOK()))}. It’s safer to wait before changing anything here. <button type="button" class="dash-link" id="syncTryBtn">Try again</button></div>`);
+  document.getElementById('syncTryBtn').onclick = syncTryNow;
+}
 
 function renderCloudStatus(){
+  paintSyncBanner();
+  const sl = document.getElementById('setSyncLine'); if(sl) sl.innerHTML = syncLineHTML();
   const el = document.getElementById('cloudStatusArea');
   if(!el) return;
   // The collapsed sidebar has no room for the status text, so a dot carries it.
@@ -4760,12 +4803,18 @@ function renderCloudStatus(){
   el.innerHTML = `
     <div class="muted" style="font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escHTML(cloudUser.email||'')}"><span style="color:var(--green);">✓</span> ${escHTML(cloudUser.name || cloudUser.email || 'Signed in')}</div>
     <div style="font-size:11px; margin:2px 0 6px 0; color:${statusColor};">${statusText}</div>
-    <button id="cloudSignOutBtn">Sign out</button>
+    ${['offline','error'].includes(cloudStatus) ? '<button id="cloudTryBtn" style="margin-bottom:6px;">Try again</button>' : ''}<button id="cloudSignOutBtn">Sign out</button>
   `;
+  const again = document.getElementById('cloudTryBtn');
+  if(again) again.onclick = syncTryNow;
   const out = document.getElementById('cloudSignOutBtn');
   if(out) out.onclick = ()=> window.LedgerCloud.signOutUser();
 }
 
+function syncLineHTML(){
+  if(!cloudUser) return 'Not signed in to cloud sync on this device.';
+  return `<b>${escHTML(CLOUD_STATUS_TEXT[cloudStatus] || '')}</b> · last reached ${escHTML(syncWhen(syncLastOK()))}${syncFails && syncLastError ? `<br>Last problem: ${escHTML(syncLastError)}` : ''}`;
+}
 /* Called by the Firebase module script whenever sign-in state changes */
 /* Called by the Firebase module script if the sign-in popup fails or is blocked/cancelled */
 window.onLedgerSignInError = function(err){
@@ -4786,7 +4835,7 @@ window.onLedgerAuthChange = async function(user){
   cloudAuthChecked = true;
   cloudSignInPending = false;
   cloudUnavailable = false;
-  syncReady = false; cloudHasMeta = false; syncRetryDelay = 0;
+  syncReady = false; cloudHasMeta = false; syncRetryDelay = 0; syncFails = 0; syncLastError = ''; syncOKThisOpen = false;
   clearTimeout(cloudSyncTimer); clearTimeout(syncRetryTimer);
   if(user){
     cloudStatus = 'pulling';
@@ -4882,6 +4931,20 @@ function cloudMatchesBase(cloud, base){
   return syncSig(cloud) === base;
 }
 
+/* V4.43 — uploads sent but not confirmed. If the upload arrived and only the answer was lost (an
+   iPad put to sleep half-way), the cloud holds a copy this device doesn't expect. Before, that
+   looked like another device's work and replaced anything typed here since. The stamp and the
+   fingerprint must both be ours, and it only counts until another copy is taken. */
+const SYNCSENT_PREFIX = 'ledgerApp_syncsent_v1_';
+const syncSentKey = pid=> SYNCSENT_PREFIX + (cloudUser ? cloudUser.uid : 'none') + '_' + pid;
+function getSent(pid){ try{ const a = JSON.parse(localStorage.getItem(syncSentKey(pid)) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function setSent(pid, list){ try{ if(list.length) localStorage.setItem(syncSentKey(pid), JSON.stringify(list.slice(-6))); else localStorage.removeItem(syncSentKey(pid)); }catch(e){} }
+function sentByUs(cloud, sent){
+  if(!cloud || !cloud._sync) return false;
+  const s = sent.find(x=> x && x.id === cloud._sync.id);
+  return !!s && s.sig === syncSig(cloud);
+}
+
 /* A newer cloud copy never swaps the book under a form you have open or a box you
    are typing in. The swap waits until you close it. */
 function formOpen(){
@@ -4892,7 +4955,8 @@ function formOpen(){
   if(!a || a === document.body) return false;
   if(a.id === 'profileSelect' || a.id === 'astIn' || a.id === 'ntSearch' || a.id === 'gsIn') return false;
   if((a.id === 'ntText' || a.id === 'ntTitle') && !ntBusyTyping()) return false;
-  return !!(a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  // V4.43: a filter that was picked from keeps the focus on an iPad; there is nothing in it to lose.
+  return !!(a.isContentEditable || a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(checkbox|radio|button)$/.test(a.type)));
 }
 function deferSyncUntilFormCloses(){
   if(syncDeferTimer) return;
@@ -4916,13 +4980,12 @@ function conflictBannerHTML(){
 }
 
 function isOfflineError(e){
-  if(navigator.onLine === false) return true;
   const code = e && e.code, msg = String(e && e.message || '');
-  return !!(e && e.offline) || code === 'unavailable' || /offline|network/i.test(msg);
+  return !!(e && e.offline) || code === 'unavailable' || /offline|network|request failed|load failed|failed to fetch/i.test(msg + ' ' + code);
 }
 function scheduleSyncRetry(){
   clearTimeout(syncRetryTimer);
-  syncRetryDelay = Math.min(syncRetryDelay ? syncRetryDelay * 2 : 15000, 5*60*1000);
+  syncRetryDelay = Math.min(syncRetryDelay ? syncRetryDelay * 2 : 4000, 60*1000);
   syncRetryTimer = setTimeout(()=> syncNow('retry'), syncRetryDelay);
 }
 
@@ -4935,7 +4998,7 @@ async function syncNow(why){
   clearTimeout(syncRetryTimer);
   const userId = cloudUser.uid;
   try{
-    if(navigator.onLine === false) throw Object.assign(new Error('offline'), { offline:true });
+    // V4.43: no look at navigator.onLine here. An iPad can report "offline" with a working connection.
     if(!syncReady) await syncBoot(userId);
     if(!cloudUser || cloudUser.uid !== userId) return;
     if(metaDirty && cloudHasMeta){
@@ -4944,11 +5007,16 @@ async function syncNow(why){
     }
     await reconcileProfile(userId);
     syncRetryDelay = 0;
+    if(!cloudUser || cloudUser.uid !== userId) return;
+    syncFails = 0; syncLastError = ''; syncOKThisOpen = true;
+    try{ localStorage.setItem(syncLastKey(), new Date().toISOString()); }catch(e){}
   }catch(e){
     if(!cloudUser || cloudUser.uid !== userId) return;
     const off = isOfflineError(e);
     if(!off) console.error('Cloud sync failed', e);
     cloudStatus = off ? 'offline' : 'error';
+    syncFails++;
+    syncLastError = `${new Date().toLocaleTimeString('en-AU', { hour:'numeric', minute:'2-digit' })} · ${String(e && e.code || '')} ${String(e && e.message || e).slice(0, 160)}${navigator.onLine === false ? ' · the device says it is offline' : ''}`.replace(/\s+/g, ' ');
     scheduleSyncRetry();
   }finally{
     syncBusy = false;
@@ -5004,12 +5072,13 @@ async function reconcileProfile(userId){
   const stillHere = ()=> cloudUser && cloudUser.uid === userId && profiles.activeId === pid;
   for(let attempt = 0; attempt < 4; attempt++){
     const base = getSyncBase(pid);     // null: this device has never seen the cloud copy
+    const sent = getSent(pid);
     let cloud, haveCloud = false;
 
     if(hasWorkToUpload(pid) && base !== null){
       // Unsynced edits and a known starting point: straight to the upload. The
       // transaction reads the cloud copy and only writes if it is the one we know.
-      const up = await uploadIfUnchanged(userId, pid, cur=> cloudMatchesBase(cur, base));
+      const up = await uploadIfUnchanged(userId, pid, cur=> cloudMatchesBase(cur, base) || sentByUs(cur, sent));
       if(!stillHere()) return;
       if(up.written) return;
       cloud = up.cloud; haveCloud = true;
@@ -5031,14 +5100,14 @@ async function reconcileProfile(userId){
       continue;                        // something appeared meanwhile: look again
     }
 
-    if(cloudMatchesBase(cloud, base)){
+    if(cloudMatchesBase(cloud, base) || sentByUs(cloud, sent)){
       setSyncBase(pid, syncSig(cloud));          // (replaces an upload stamp with the real fingerprint)
       if(!hasWorkToUpload(pid)){ cloudStatus = 'synced'; return; }
       continue;                        // unchanged, and there is work to send: next pass uploads
     }
 
     // The cloud holds a copy this device hasn't seen.
-    if(formOpen()){ cloudStatus = 'syncing'; deferSyncUntilFormCloses(); return; }
+    if(formOpen()){ cloudStatus = 'waiting'; deferSyncUntilFormCloses(); return; }
     adoptCloudCopy(pid, cloud, base === null);
     cloudStatus = 'synced';
     return;
@@ -5051,8 +5120,11 @@ async function uploadIfUnchanged(userId, pid, unchanged){
   const payload = JSON.parse(JSON.stringify(state));
   payload._sync = { id: token, at: new Date().toISOString() };
   cloudStatus = 'syncing'; renderCloudStatus();
-  const r = await window.LedgerCloud.pushProfileIfUnchanged(userId, pid, payload, unchanged);
+  const mine = { id: token, sig: syncSig(payload) };
+  setSent(pid, getSent(pid).concat(mine));
+  const r = await window.LedgerCloud.pushProfileIfUnchanged(userId, pid, payload, cur=> unchanged(cur) || sentByUs(cur, [mine]));
   if(!r || !r.written) return { written:false, cloud: r ? r.cloud : null };
+  setSent(pid, [mine]);
   // It's up. From this moment the cloud copy is ours: remember it by its stamp...
   setSyncBase(pid, 't:' + token);
   if(profiles.activeId === pid && localEditSeq === seq) clearUnsynced(pid);
@@ -5088,6 +5160,7 @@ function adoptCloudCopy(pid, cloud, firstSight){
   restoreBaseline();
   try{ const str = JSON.stringify(state); measureData(str); localStorage.setItem(DATA_PREFIX + pid, str); }catch(e){}
   setSyncBase(pid, syncSig(cloud));
+  setSent(pid, []);
   clearUnsynced(pid);
   renderProfileSwitcher();
   render();
@@ -5100,7 +5173,7 @@ function scheduleCloudPush(){
   if(!cloudUser) return;
   if(!hasWorkToUpload(profiles.activeId) && !metaDirty) return;
   clearTimeout(cloudSyncTimer);
-  cloudStatus = navigator.onLine === false ? 'offline' : 'syncing';
+  cloudStatus = 'syncing';
   renderCloudStatus();
   cloudSyncTimer = setTimeout(()=>{ cloudSyncTimer = null; syncNow('edit'); }, 1500);
 }
@@ -6033,6 +6106,7 @@ function render(){
   renderTab(c, tab);
   // Every figure on every tab flows through toAUD(), so the warning belongs above
   // all of them rather than tucked into the Net Worth tab where it started.
+  paintSyncBanner();
   const cf = conflictBannerHTML();
   if(cf){
     c.insertAdjacentHTML('afterbegin', cf);
@@ -13882,6 +13956,7 @@ function renderSettings(c){
               <button class="btn secondary" id="importBtn2">Import into this profile</button>
             </div>
             <div class="muted set-note" style="margin-top:8px;">Data is stored in this browser (localStorage), per profile, and synced to the cloud when you're signed in. Export a backup regularly, especially before clearing browser data.</div>
+            <div class="set-note" style="margin-top:10px; display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap;"><span class="muted" id="setSyncLine" style="flex:1 1 220px;">${syncLineHTML()}</span>${cloudUser ? '<button type="button" class="btn secondary" id="setSyncNow">Sync now</button>' : ''}</div>
             ${(()=>{
               const u = cloudUsage();
               let txB = 0; try{ txB = new TextEncoder().encode(JSON.stringify(state.transactions||[])).length; }catch(e){}
@@ -15950,7 +16025,20 @@ function openWishModal(id){
 
 const VERSION_LOG = [
   {
-    no: 'V4.42', name: 'A calendar that bends', date: 'Dec 2026', current: true,
+    no: 'V4.43', name: 'Sync fixed for the iPad', date: 'Jan 2027', current: true,
+    items: [
+      'Fixed: a device that rarely reached the cloud, such as an iPad, could still hold an upload queued by V4.30 or older. The next time it connected, that old book would be sent over the cloud copy without a check. Anything left in that queue is now deleted unsent.',
+      'Fixed: an iPad can say it is offline with a working connection, and Ledger believed it and never tried. It now always tries, and only says it can’t reach the cloud when a request really fails.',
+      'Each read and save is now an ordinary web request instead of a streaming connection, which some iPads, VPNs and content blockers break. It also makes Ledger open a little faster.',
+      'Fixed: if an upload arrived but the answer was lost, as when a device goes to sleep half-way, the next sync took the device’s own copy for another device’s and replaced anything you had changed since.',
+      'A request that never answers is given up after a while and tried again, every few seconds at first and then once a minute. Before, one could block syncing until Ledger was reopened.',
+      'If a device hasn’t reached the cloud since it was opened, a notice at the top of every tab says you may be looking at an older copy, when it was last checked, and offers Try again. Settings › Data shows the last problem and has Sync now.',
+      'A filter you had picked from could keep a newer copy waiting for as long as it held the focus. It no longer does.',
+      'Only index.html changed. Your book and its rules are the same: when two devices both changed, the cloud copy wins and the other is kept in Settings › Restore points.'
+    ]
+  },
+  {
+    no: 'V4.42', name: 'A calendar that bends', date: 'Dec 2026', current: false,
     items: [
       'Repeating events: changing, moving or deleting one now asks which dates: This event, This and following events, or All events. Before, every change hit the whole series. Tapping an event opens the date you tapped.',
       'A date you changed on its own is left alone when you change All events later. Deleting All events removes it too. Dates deleted from a series can be put back from the event window, and everything has Undo.',
