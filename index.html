@@ -2581,6 +2581,31 @@ table.ol-table .ol-bar-btns .btn{ padding:5px 14px; }
 .tx-more td{ text-align:center; padding:14px 8px; }
 .inv-fx{ margin-top:12px; }
 
+/* ===== V4.44 — Import wishes ===== */
+.wish-unp{ font-size:12px; } .wish-unp:empty{ display:none; }
+.wimp-lead{ margin:0 0 12px; font-size:13px; } .wimp-paste{ margin-top:12px; }
+.wimp-err{ color:var(--red); font-size:13px; margin-top:10px; } .wimp-err p{ margin:0; } .wimp-err ul{ margin:6px 0 0; padding-left:18px; } .wimp-err li{ overflow-wrap:anywhere; }
+.wimp{ max-width:640px; width:100%; }
+.wimp-top{ display:flex; flex-wrap:wrap; gap:12px 20px; align-items:flex-start; justify-content:space-between; margin-bottom:10px; }
+.wimp-tick{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12.5px; } .wimp-tick .btn{ padding:5px 10px; font-size:12.5px; }
+.wimp-list{ border-top:1px solid var(--border); max-height:50vh; overflow-y:auto; overscroll-behavior:contain; }
+.wimp-row{ display:flex; gap:10px; align-items:flex-start; padding:9px 4px; border-bottom:1px solid var(--border); }
+.wimp-row > input{ width:16px; height:16px; margin:2px 0 0; flex:none; accent-color:var(--gold); }
+.wimp-row.done .wimp-main{ opacity:.55; }
+.wimp-main{ flex:1; min-width:0; } .wimp-name{ font-size:14px; font-weight:600; overflow-wrap:anywhere; cursor:pointer; }
+.wimp-meta{ display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; font-size:12.5px; margin-top:3px; }
+.wimp-price{ display:inline-flex; gap:5px; align-items:center; color:var(--text-dim); } .wimp-price input{ width:86px; padding:3px 7px; font-size:12.5px; }
+.wimp-note{ font-size:12px; line-height:1.4; margin-top:3px; white-space:pre-line; overflow-wrap:anywhere; }
+.wimp-box{ display:flex; align-items:center; flex:none; } .wimp-box b{ min-width:24px; text-align:center; font-size:13.5px; }
+.wimp-box button{ width:28px; height:28px; border:1px solid var(--border); border-radius:7px; background:var(--surface-raised); color:var(--text); font-size:15px; line-height:1; cursor:pointer; padding:0; }
+.wimp-box button:disabled{ opacity:.35; cursor:default; }
+.wimp-foot{ align-items:center; } .wimp-foot #wiSum{ margin-right:auto; font-size:12.5px; }
+@media (max-width: 600px){
+  .wimp-foot{ position:sticky; bottom:calc(-18px - env(safe-area-inset-bottom)); background:var(--surface); margin-top:0; padding:12px 0 calc(18px + env(safe-area-inset-bottom)); }
+  .wimp-list{ max-height:none; overflow:visible; }
+  .wimp-row > input{ width:22px; height:22px; } .wimp-box button{ width:40px; height:40px; }
+  .wimp-price input{ font-size:16px; width:96px; min-height:38px; } .wimp-tick .btn{ min-height:40px; height:40px; box-sizing:border-box; padding:0 11px; }
+}
 /* ===== V4.28 — Wishlist ===== */
 .wish-sum{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; margin-bottom:12px; }
 .wish-sum > div{ display:flex; flex-direction:column; gap:2px; }
@@ -4544,6 +4569,8 @@ function mergeWithDefaults(parsed){
   merged.wishes.forEach(w=>{
     if(!w.id) w.id = uid();
     w.price = Number(w.price) >= 0 ? Number(w.price) : 0;
+    if(w.noPrice !== true || w.price > 0) delete w.noPrice;   // V4.44
+    if(typeof w.sourceId !== 'string') delete w.sourceId;
     if(!['AUD','THB','USD','HKD'].includes(w.currency)) w.currency = 'AUD';
     if(!['need','really','want'].includes(w.priority)) w.priority = 'want';
     if(typeof w.targetDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(w.targetDate)) w.targetDate = '';
@@ -7117,7 +7144,7 @@ function yrData(y){
   const ev = (state.events || []).reduce((n, e)=> n + eventOccurrences(e, from, end).length, 0);
   if(ev) L.push(['Calendar events', ev.toLocaleString('en-AU')]);
   const wishes = wishItems().filter(w=> w.bought && w.boughtAt >= from && w.boughtAt <= end);
-  if(wishes.length) L.push(['Wishes bought', `${wishes.length} · ${moneyWhole(wishes.reduce((s, w)=> s + wishAUD(w), 0))}`]);
+  if(wishes.length) L.push(['Wishes bought', `${wishes.length} · ${moneyWhole(wishes.reduce((s, w)=> s + wishAUD(w), 0))}${wishUnpriced(wishes)}`]);
   const track = earliestTrackingDateISO();
   R.nw = (state.accounts || []).length && track && track <= end ? nwWaterfallData({ start:`${y - 1}-12-31`, end }) : null;
   return R;
@@ -15844,7 +15871,10 @@ function tdSyncBadge(){
    only link to the rest of Ledger is the exchange rate, so a price in another
    currency also shows what it is in AUD today.
    state.wishes = [{ id, name, price, currency, targetDate, priority, link, note,
-                     photo, createdAt, bought, boughtAt }]
+                     photo, createdAt, bought, boughtAt, noPrice, sourceId }]
+   V4.44, both optional: noPrice marks a price that isn't known yet (price stays 0, so
+   an older version still adds up), and sourceId says which row and box of an imported
+   file a wish came from, so the same box is never added twice.
 ========================================================= */
 const WISH_PRI = [ ['need','Need'], ['really','Really want'], ['want','Want'] ];
 const WISH_MONTHS = 6;
@@ -15853,6 +15883,7 @@ let wishFilter = 'all', wishSort = 'date', wishShowBought = false;
 function wishItems(){ return state.wishes || (state.wishes = []); }
 function wishMaxDate(){ return isoDate(new Date(TODAY.getFullYear(), TODAY.getMonth() + WISH_MONTHS, TODAY.getDate())); }
 function wishPriLabel(p){ const x = WISH_PRI.find(k=> k[0] === p); return x ? x[1] : 'Want'; }
+function wishNoPrice(w){ return w.noPrice === true && !(Number(w.price) > 0); }
 function wishAUD(w){ return toAUD(Number(w.price) || 0, w.currency || 'AUD'); }
 /* Only ordinary web links are kept; anything else typed into a link box is dropped. */
 function wishUrl(v){
@@ -15861,14 +15892,16 @@ function wishUrl(v){
   const u = /^https?:\/\//i.test(s) ? s : (/^[\w-]+(\.[\w-]+)+(\/|$)/.test(s) ? 'https://' + s : '');
   try{ return u && /^https?:$/.test(new URL(u).protocol) ? u : ''; }catch(e){ return ''; }
 }
+/* "+ 3 without a price", so a total never passes for the whole cost. */
+function wishUnpriced(list, lead){ const n = list.filter(wishNoPrice).length; return n ? `${lead === undefined ? ' + ' : lead}${n} without a price` : ''; }
 function wishHost(u){ try{ return new URL(u).hostname.replace(/^www\./, ''); }catch(e){ return 'link'; } }
 function wishSorted(list){
   const rank = { need:0, really:1, want:2 };
   const byDate = (a,b)=> (a.targetDate || '9999').localeCompare(b.targetDate || '9999');
   const arr = list.slice();
   if(wishSort === 'priority') arr.sort((a,b)=> rank[a.priority] - rank[b.priority] || byDate(a,b));
-  else if(wishSort === 'price') arr.sort((a,b)=> wishAUD(b) - wishAUD(a));
-  else if(wishSort === 'cheap') arr.sort((a,b)=> wishAUD(a) - wishAUD(b));
+  else if(wishSort === 'price') arr.sort((a,b)=> wishNoPrice(a) - wishNoPrice(b) || wishAUD(b) - wishAUD(a));
+  else if(wishSort === 'cheap') arr.sort((a,b)=> wishNoPrice(a) - wishNoPrice(b) || wishAUD(a) - wishAUD(b));
   else if(wishSort === 'name') arr.sort((a,b)=> String(a.name||'').localeCompare(String(b.name||''), undefined, { numeric:true, sensitivity:'base' }));
   else if(wishSort === 'new') arr.sort((a,b)=> String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
   else arr.sort((a,b)=> byDate(a,b) || rank[a.priority] - rank[b.priority]);
@@ -15886,7 +15919,7 @@ function wishCardHTML(w){
         <div class="wish-top"><span class="wish-pri ${w.priority}">${wishPriLabel(w.priority)}</span>
           <button type="button" class="icon-btn" data-wishedit="${w.id}" aria-label="Edit ${escHTML(w.name)}" title="Edit">✎</button></div>
         <h3 class="wish-name">${escHTML(w.name)}</h3>
-        <div class="wish-price num-font">${moneyCur(w.price, cur, Number(w.price) % 1 ? 2 : 0)}${cur !== 'AUD' ? ` <span class="muted">≈ ${moneyWhole(wishAUD(w))}</span>` : ''}</div>
+        <div class="wish-price num-font">${wishNoPrice(w) ? '<span class="muted">No price yet</span>' : `${moneyCur(w.price, cur, Number(w.price) % 1 ? 2 : 0)}${cur !== 'AUD' ? ` <span class="muted">≈ ${moneyWhole(wishAUD(w))}</span>` : ''}`}</div>
         ${w.bought ? `<div class="wish-date muted">Bought ${w.boughtAt ? formatDateShort(w.boughtAt) : ''}</div>`
           : w.targetDate ? `<div class="wish-date ${late ? 'neg' : 'muted'}">By ${formatDateShort(w.targetDate)} · ${late ? 'date passed' : relFromToday(w.targetDate)}</div>`
           : `<div class="wish-date muted">No date</div>`}
@@ -15909,16 +15942,20 @@ function renderWishlist(c){
   const addBtn = isPhone()
     ? `<button type="button" class="ph-ib gold" id="wishAdd" aria-label="Add a wish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`
     : `<button type="button" class="btn" id="wishAdd">+ Add wish</button>`;
+  const impBtn = isPhone()
+    ? `<button type="button" class="ph-ib" id="wishImport" aria-label="Import wishes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg></button>`
+    : `<button type="button" class="btn secondary" id="wishImport">Import</button>`;
+  const need = open.filter(w=> w.priority === 'need');
   c.innerHTML = `
     <div class="${isPhone() ? 'ph-top' : 'dash-head'}">
       <h1 class="page-title">Wishlist</h1>
       ${isPhone() ? '' : `<span class="muted dash-head-sub">things to buy in the next ${WISH_MONTHS} months</span><span style="flex:1"></span>`}
-      ${addBtn}
+      ${impBtn}${addBtn}
     </div>
     <div class="card wish-sum">
       <div><span class="k-label">On the list</span><b class="num-font">${open.length}</b></div>
-      <div><span class="k-label">Total${foreign ? ', in AUD today' : ''}</span><b class="num-font">${moneyWhole(total)}</b></div>
-      <div><span class="k-label">Need</span><b class="num-font">${moneyWhole(open.filter(w=> w.priority === 'need').reduce((t,w)=> t + wishAUD(w), 0))}</b></div>
+      <div><span class="k-label">Total${foreign ? ', in AUD today' : ''}</span><b class="num-font">${moneyWhole(total)}</b><span class="muted wish-unp">${wishUnpriced(open)}</span></div>
+      <div><span class="k-label">Need</span><b class="num-font">${moneyWhole(need.reduce((t,w)=> t + wishAUD(w), 0))}</b><span class="muted wish-unp">${wishUnpriced(need)}</span></div>
       <div><span class="k-label">Bought</span><b class="num-font">${bought.length}</b></div>
     </div>
     <div class="wish-bar">
@@ -15939,6 +15976,7 @@ function renderWishlist(c){
     ${bought.length ? `<button type="button" class="td-showdone" id="wishShowBought" aria-expanded="${wishShowBought}">${wishShowBought ? 'Hide' : 'Show'} ${bought.length} bought</button>
       ${wishShowBought ? `<div class="wish-grid">${bought.slice().sort((a,b)=> (b.boughtAt || '').localeCompare(a.boughtAt || '')).map(wishCardHTML).join('')}</div>` : ''}` : ''}`;
   c.querySelector('#wishAdd').onclick = ()=> openWishModal();
+  c.querySelector('#wishImport').onclick = openWishImport;
   c.querySelectorAll('[data-wishfilter]').forEach(b=> b.onclick = ()=>{ wishFilter = b.dataset.wishfilter; render(); });
   c.querySelector('#wishSort').onchange = e=>{ state.ui.wishSort = e.target.value; saveState(); render(); };
   c.querySelectorAll('[data-wishedit]').forEach(b=> b.onclick = ()=> openWishModal(b.dataset.wishedit));
@@ -15963,7 +16001,7 @@ function openWishModal(id){
         <div class="form-grid">
           <label class="field">Name <input type="text" id="wName" placeholder="e.g. Mechanical keyboard" value="${w ? escHTML(w.name) : ''}"></label>
           <div class="wish-two">
-            <label class="field">Price <input type="number" id="wPrice" min="0" step="0.01" inputmode="decimal" placeholder="0" value="${w ? w.price : ''}"></label>
+            <label class="field">Price <input type="number" id="wPrice" min="0" step="0.01" inputmode="decimal" placeholder="not known yet" value="${w && !wishNoPrice(w) ? w.price : ''}"></label>
             <label class="field">Currency <select id="wCur">${NET_WORTH_CURRENCIES.map(c=> `<option ${(w ? (w.currency || 'AUD') : 'AUD') === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
           </div>
           <div class="muted wish-aud" id="wAud" aria-live="polite"></div>
@@ -16005,7 +16043,8 @@ function openWishModal(id){
   $('wSave').onclick = ()=>{
     const name = $('wName').value.trim(), price = Number($('wPrice').value);
     if(!name){ toast('Give it a name.'); $('wName').focus(); return; }
-    if(!(price >= 0) || $('wPrice').value.trim() === ''){ toast('Enter a price (0 is fine if you don’t know yet).'); $('wPrice').focus(); return; }
+    const noPrice = $('wPrice').value.trim() === '' && !$('wPrice').validity.badInput;
+    if(!(price >= 0) || $('wPrice').validity.badInput){ toast('That price doesn’t look right. Leave it blank if you don’t know it yet.'); $('wPrice').focus(); return; }
     let date = $('wDate').value.trim();
     if(date && !dpIsISO(date)) date = (typeof dpParse === 'function' ? dpParse(date) : '') || '';
     if($('wDate').value.trim() && !date){ toast('That date doesn’t look right.'); return; }
@@ -16015,6 +16054,7 @@ function openWishModal(id){
     if(linkRaw && !wishUrl(linkRaw)){ toast('The link needs to be a web address, like https://shop.com/item.'); return; }
     if(photoRaw && !wishUrl(photoRaw)){ toast('The photo link needs to be a web address ending in a picture.'); return; }
     const rec = { name, price, currency:$('wCur').value, targetDate:date, priority:pri, link:wishUrl(linkRaw), photo:wishUrl(photoRaw), note:$('wNote').value.trim() };
+    if(noPrice) rec.noPrice = true; else if(w) delete w.noPrice;
     if(w){ Object.assign(w, rec); toast('Wish updated.'); }
     else { wishItems().push(Object.assign({ id:uid(), createdAt:new Date().toISOString(), bought:false }, rec)); toast('Added to your wishlist.'); }
     saveState(); close(); render();
@@ -16022,10 +16062,218 @@ function openWishModal(id){
   if(!w && !isPhone()) $('wName').focus();
 }
 
+/* =========================================================
+   V4.44 — IMPORT WISHES
+   Reads a small JSON file (or its pasted text), shows every row, and adds the ticked ones as
+   ordinary wishes. A row can stand for several boxes of one kit: each box becomes its own wish
+   with sourceId "<row's sourceId>#<box number>". Nothing already on the list is changed.
+   A file with any mistake in it is refused whole, so it is never half read.
+========================================================= */
+const WIMP_FORMAT = 'ledger-wishlist-import', WIMP_BOXES = 20, WIMP_ROWS = 500, WIMP_CHARS = 1_000_000;
+const WIMP_PRI = { 'need':'need', 'really want':'really', 'want':'want' };
+
+function wimpLink(v){
+  const s = v.trim();
+  try{ return new URL(s).protocol === 'https:' && /^https:\/\//i.test(s) ? s : ''; }catch(e){ return ''; }
+}
+/* Gives { rows } or { error, more }. */
+function wimpParse(text){
+  const bad = (error, more)=> ({ error, more:more || [] });
+  const src = String(text || '').replace(/^\uFEFF/, '').trim();
+  if(!src) return bad('There is nothing to read. Choose a file or paste its text.');
+  if(src.length > WIMP_CHARS) return bad('That file is too big to be a wishlist.');
+  let f;
+  try{ f = JSON.parse(src); }catch(e){ return bad('That isn’t a complete JSON file, so it can’t be read. Nothing was changed.'); }
+  if(!f || typeof f !== 'object' || f.format !== WIMP_FORMAT) return bad('That file isn’t a wishlist import. Nothing was changed.');
+  if(f.formatVersion !== 1) return bad('That file uses a newer wishlist format than this version of Ledger can read.');
+  if(!Array.isArray(f.wishes) || !f.wishes.length) return bad('There are no wishes in that file.');
+  if(f.wishes.length > WIMP_ROWS) return bad(`That file has ${f.wishes.length} rows. The most that can be read at once is ${WIMP_ROWS}.`);
+  const problems = [], seen = new Set(), rows = [];
+  f.wishes.forEach((x, i)=>{
+    const blank = v=> v === undefined || v === null || v === '';
+    const name = x && typeof x.name === 'string' ? x.name.trim() : '';
+    const no = msg=> problems.push(`Row ${i + 1}${name ? ` (${name.slice(0, 40)})` : ''}: ${msg}`);
+    if(!x || typeof x !== 'object'){ no('not a wish.'); return; }
+    const id = typeof x.sourceId === 'string' ? x.sourceId.trim() : '';
+    if(!name || name.length > 200) no('needs a name of up to 200 characters.');
+    if(!id || id.length > 200) no('needs a sourceId.');
+    else if(seen.has(id)) no('has the same sourceId as another row.');
+    seen.add(id);
+    if(!blank(x.price) && !(typeof x.price === 'number' && x.price >= 0 && x.price < 1e9)) no('the price must be a number, or null.');
+    if(!NET_WORTH_CURRENCIES.includes(x.currency)) no(`the currency must be one of ${NET_WORTH_CURRENCIES.join(', ')}.`);
+    if(!Object.prototype.hasOwnProperty.call(WIMP_PRI, x.priority)) no('the priority must be want, really want or need.');
+    if(!blank(x.boxes) && !(Number.isInteger(x.boxes) && x.boxes >= 1 && x.boxes <= WIMP_BOXES)) no(`boxes must be a whole number from 1 to ${WIMP_BOXES}.`);
+    if(!blank(x.targetDate) && !(typeof x.targetDate === 'string' && dpIsISO(x.targetDate))) no('the target date must be written YYYY-MM-DD.');
+    ['link', 'photoLink'].forEach(k=>{ if(!blank(x[k]) && !(typeof x[k] === 'string' && wimpLink(x[k]))) no(`the ${k === 'link' ? 'link' : 'photo link'} must start with https://.`); });
+    if(!blank(x.note) && !(typeof x.note === 'string' && x.note.length <= 2000)) no('the note must be text of up to 2,000 characters.');
+    rows.push({ id, name, price:blank(x.price) ? null : x.price, currency:x.currency, priority:WIMP_PRI[x.priority], boxes:x.boxes || 1,
+      date:x.targetDate || '', link:blank(x.link) ? '' : String(x.link).trim(), photo:blank(x.photoLink) ? '' : String(x.photoLink).trim(), note:blank(x.note) ? '' : String(x.note).trim() });
+  });
+  if(problems.length) return bad('Nothing was changed, because the file needs fixing first:', problems);
+  return { rows };
+}
+/* Which boxes of a row are on the wishlist already, bought ones included. */
+function wimpHave(id){
+  const out = [];
+  wishItems().forEach(w=>{
+    if(!w.sourceId || !w.sourceId.startsWith(id + '#')) return;
+    const n = w.sourceId.slice(id.length + 1);
+    if(/^\d+$/.test(n)) out.push(Number(n));
+  });
+  return out;
+}
+/* The wishes a row would add: as many as are missing, in the lowest free box numbers. */
+function wimpNew(r, date){
+  const have = new Set(wimpHave(r.id)), nums = [];
+  for(let k = 1; have.size + nums.length < r.boxes; k++) if(!have.has(k)) nums.push(k);
+  const of = Math.max(r.boxes, ...have, ...nums);
+  const own = r.date && r.date >= isoDate(TODAY) && r.date <= wishMaxDate() ? r.date : '';
+  return nums.map(k=>{
+    const w = { id:uid(), createdAt:new Date().toISOString(), bought:false, name:of > 1 ? `${r.name} (box ${k} of ${of})` : r.name,
+      price:r.price === null ? 0 : r.price, currency:r.currency, targetDate:date || own, priority:r.priority, link:r.link, photo:r.photo, note:r.note, sourceId:`${r.id}#${k}` };
+    if(r.price === null) w.noPrice = true;
+    return w;
+  });
+}
+
+function openWishImport(){
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+    <div class="modal-backdrop">
+      <div class="modal" role="dialog" aria-label="Import wishes" style="max-width:520px;">
+        <h2>Import wishes</h2>
+        <p class="muted wimp-lead">Choose a wishlist file, or paste its text. You pick what to add on the next screen.</p>
+        <button type="button" class="btn secondary" id="wiPick">Choose file</button>
+        <input type="file" id="wiFile" accept=".json,application/json,text/plain" hidden>
+        <label class="field wimp-paste">Or paste the text <textarea id="wiText" rows="5" spellcheck="false" autocapitalize="off"></textarea></label>
+        <div class="wimp-err" id="wiErr" role="alert"></div>
+        <div class="form-actions">
+          <button type="button" class="btn secondary" id="wiCancel">Cancel</button>
+          <button type="button" class="btn" id="wiNext">Continue</button>
+        </div>
+      </div>
+    </div>`;
+  const $ = i=> document.getElementById(i);
+  const read = text=>{
+    const r = wimpParse(text);
+    if(!r.error){ openWishImportPick(r.rows); return; }
+    $('wiErr').innerHTML = `<p>${escHTML(r.error)}</p>${r.more.length ? `<ul>${r.more.slice(0, 6).map(m=> `<li>${escHTML(m)}</li>`).join('')}${r.more.length > 6 ? `<li>and ${r.more.length - 6} more</li>` : ''}</ul>` : ''}`;
+  };
+  $('wiCancel').onclick = ()=> root.innerHTML = '';
+  $('wiPick').onclick = ()=> $('wiFile').click();
+  $('wiFile').onchange = async e=>{
+    const f = e.target.files[0]; e.target.value = '';
+    if(!f) return;
+    let text = null;
+    try{ text = f.size > WIMP_CHARS * 4 ? 'x'.repeat(WIMP_CHARS + 1) : await f.text(); }catch(err){}
+    if(!$('wiErr')) return;               // closed while the file was being read
+    if(text === null) $('wiErr').textContent = 'That file could not be opened.';
+    else read(text);
+  };
+  $('wiNext').onclick = ()=> read($('wiText').value);
+}
+
+function openWishImportPick(rows){
+  const root = document.getElementById('modalRoot'), today = isoDate(TODAY), max = wishMaxDate();
+  rows.forEach(r=>{ r.have = wimpHave(r.id).length; r.boxes = Math.max(r.boxes, r.have); r.ask = r.price === null; r.on = false; });
+  const left = r=> r.boxes - r.have;
+  const only = [['all', 'All']].concat(WISH_PRI.filter(([k])=> rows.some(r=> r.priority === k)), [['none', 'None']]);
+  root.innerHTML = `
+    <div class="modal-backdrop">
+      <div class="modal wimp" role="dialog" aria-label="Choose what to import">
+        <h2>Choose what to import</h2>
+        <div class="wimp-top">
+          <div class="wimp-tick" role="group" aria-label="Tick"><span class="muted">Tick</span>${only.map(([k, l])=> `<button type="button" class="btn secondary" data-witick="${k}">${l}</button>`).join('')}</div>
+          <label class="field">Target date for the ticked ones <input type="date" id="wiDate" min="${today}" max="${max}">
+            <span class="muted" style="font-size:11px;">Up to ${formatDateShort(max)}. Leave it blank for anything later.</span></label>
+        </div>
+        <div class="wimp-list">${rows.map((r, i)=> `
+          <div class="wimp-row" data-wirow="${i}">
+            <input type="checkbox" id="wiOn${i}" data-wion="${i}" aria-describedby="wiSt${i}">
+            <div class="wimp-main">
+              <label for="wiOn${i}" class="wimp-name">${escHTML(r.name)}</label>
+              <div class="wimp-meta"><span class="wish-pri ${r.priority}">${wishPriLabel(r.priority)}</span>
+                ${r.ask ? `<label class="wimp-price">${r.currency} <input type="number" min="0" step="0.01" inputmode="decimal" placeholder="price" data-wiprice="${i}" aria-label="Price of ${escHTML(r.name)}"></label>`
+                  : `<span class="num-font">${moneyCur(r.price, r.currency, r.price % 1 ? 2 : 0)}</span>`}
+                ${r.date ? `<span class="muted">${r.date >= today && r.date <= max ? `by ${formatDateShort(r.date)}` : 'file’s date is outside 6 months'}</span>` : ''}
+                <span class="muted" id="wiSt${i}"></span></div>
+              ${r.note ? `<div class="wimp-note muted">${escHTML(r.note)}</div>` : ''}
+            </div>
+            <div class="wimp-box" role="group" aria-label="Boxes of ${escHTML(r.name)}">
+              <button type="button" data-wiless="${i}" aria-label="One box fewer">−</button><b class="num-font" data-win="${i}" aria-live="polite"></b><button type="button" data-wimore="${i}" aria-label="One box more">+</button></div>
+          </div>`).join('')}</div>
+        <div class="form-actions wimp-foot">
+          <span class="muted" id="wiSum" aria-live="polite"></span>
+          <button type="button" class="btn secondary" id="wiCancel">Cancel</button>
+          <button type="button" class="btn" id="wiAdd"></button>
+        </div>
+      </div>
+    </div>`;
+  const $ = i=> document.getElementById(i), q = s=> root.querySelector(s);
+  const paint = ()=>{
+    rows.forEach((r, i)=>{
+      const n = left(r), cb = $('wiOn' + i);
+      if(!n) r.on = false;
+      cb.checked = r.on; cb.disabled = !n;
+      q(`[data-wirow="${i}"]`).classList.toggle('done', !n);
+      q(`[data-win="${i}"]`).textContent = r.boxes;
+      q(`[data-wiless="${i}"]`).disabled = r.boxes <= Math.max(1, r.have);
+      q(`[data-wimore="${i}"]`).disabled = r.boxes >= WIMP_BOXES;
+      $('wiSt' + i).textContent = !n ? 'already added' : r.have ? `${r.have} already added, ${n} more` : r.boxes > 1 ? `${r.boxes} boxes` : '';
+    });
+    const on = rows.filter(r=> r.on), n = on.reduce((t, r)=> t + left(r), 0);
+    const total = on.reduce((t, r)=> t + left(r) * toAUD(r.price || 0, r.currency), 0), unp = on.reduce((t, r)=> t + (r.price === null ? left(r) : 0), 0);
+    $('wiSum').textContent = n ? `${moneyWhole(total)}${unp ? ` + ${unp} without a price` : ''}` : 'Nothing ticked yet';
+    $('wiAdd').textContent = n ? `Add ${n} wish${n === 1 ? '' : 'es'}` : 'Add wishes';
+    $('wiAdd').disabled = !n;
+  };
+  root.querySelectorAll('[data-wion]').forEach(b=> b.onchange = ()=>{ rows[b.dataset.wion].on = b.checked; paint(); });
+  root.querySelectorAll('[data-wiless]').forEach(b=> b.onclick = ()=>{ rows[b.dataset.wiless].boxes--; paint(); });
+  root.querySelectorAll('[data-wimore]').forEach(b=> b.onclick = ()=>{ rows[b.dataset.wimore].boxes++; paint(); });
+  root.querySelectorAll('[data-witick]').forEach(b=> b.onclick = ()=>{ const k = b.dataset.witick; rows.forEach(r=> r.on = k === 'all' || r.priority === k); paint(); });
+  root.querySelectorAll('[data-wiprice]').forEach(b=> b.oninput = ()=>{
+    const v = Number(b.value), r = rows[b.dataset.wiprice];
+    r.bad = b.validity.badInput || !(v >= 0 && v < 1e9);
+    r.price = b.value.trim() === '' || r.bad ? null : v; paint();
+  });
+  $('wiCancel').onclick = ()=> root.innerHTML = '';
+  $('wiAdd').onclick = ()=>{
+    const wrong = rows.findIndex(r=> r.on && r.bad);
+    if(wrong >= 0){ toast(`Check the price of ${rows[wrong].name}.`); q(`[data-wiprice="${wrong}"]`).focus(); return; }
+    const typed = $('wiDate').value.trim(), date = !typed ? '' : dpIsISO(typed) ? typed : dpParse(typed) || '';
+    if(typed && !date){ toast('That date doesn’t look right.'); return; }
+    if(date && (date < today || date > max)){ toast(`Pick a date between today and ${formatDateShort(max)}, or leave it blank.`); return; }
+    const add = rows.filter(r=> r.on).flatMap(r=> wimpNew(r, date));
+    if(!add.length) return;
+    captureRestorePoint('Before importing wishes', true);
+    wishItems().push(...add);
+    saveState(); root.innerHTML = ''; render();
+    const pid = profiles.activeId, ids = new Set(add.map(w=> w.id));
+    toast(`${add.length} wish${add.length === 1 ? '' : 'es'} added.`, ()=>{
+      if(profiles.activeId !== pid){ toast('That was in another profile, so nothing was undone.'); return; }
+      state.wishes = wishItems().filter(w=> !ids.has(w.id));
+      saveState(); render(); toast('Import undone.');
+    });
+  };
+  paint();
+}
+
 
 const VERSION_LOG = [
   {
-    no: 'V4.43', name: 'Sync fixed for the iPad', date: 'Jan 2027', current: true,
+    no: 'V4.44', name: 'Import a wishlist', date: 'Jan 2027', current: true,
+    items: [
+      'Wishlist has an Import button: choose a wishlist file or paste its text, see every row, tick what you want, and add it in one go. Nothing is ticked to start with.',
+      'Some things need more than one box. Each row has a box count you can change, and each box becomes its own wish, so it has its own date and its own Bought tick.',
+      'Importing the same file again never adds a box twice. Rows you have are shown as already added, and raising the count adds only the extra ones. Wishes already on the list are never changed.',
+      'One target date can be set for everything ticked, up to 6 months ahead. Leave it blank for anything later.',
+      'A wish can now have no price. It says No price yet, and totals say how many are left out instead of counting them as $0. A price of 0 you entered before stays 0.',
+      'Undo takes back the whole import for 10 seconds, and a restore point is kept from just before it. A file with a mistake in it changes nothing and says what to fix.',
+      'Only index.html changed. A device still on an older version shows a missing price as $0 until it opens this one.'
+    ]
+  },
+  {
+    no: 'V4.43', name: 'Sync fixed for the iPad', date: 'Jan 2027', current: false,
     items: [
       'Fixed: a device that rarely reached the cloud, such as an iPad, could still hold an upload queued by V4.30 or older. The next time it connected, that old book would be sent over the cloud copy without a check. Anything left in that queue is now deleted unsent.',
       'Fixed: an iPad can say it is offline with a working connection, and Ledger believed it and never tried. It now always tries, and only says it can’t reach the cloud when a request really fails.',
@@ -17467,10 +17715,10 @@ function astOverview(inp){
   if(topic === 'wishlist'){
     const open = wishItems().filter(w=> !w.bought).sort((a,b)=> (a.targetDate || '9999').localeCompare(b.targetDate || '9999'));
     if(!open.length) return { title:'Wishlist', lines:['The wishlist is empty.'] };
-    lines.push(`${open.length} item${open.length === 1 ? '' : 's'} on the wishlist, ${money(open.reduce((s,w)=> s + wishAUD(w), 0))} in total (Australian dollars).`);
+    lines.push(`${open.length} item${open.length === 1 ? '' : 's'} on the wishlist, ${money(open.reduce((s,w)=> s + wishAUD(w), 0))} in total (Australian dollars)${wishUnpriced(open, ', not counting ')}.`);
     open.slice(0, 20).forEach(w=>{
       const cur = w.currency || 'AUD';
-      lines.push(`- "${w.name}": ${cur === 'AUD' ? money(w.price) : `${moneyCur(w.price, cur, 2)} ${cur} (${money(wishAUD(w))} AUD)`} · ${wishPriLabel(w.priority).toLowerCase()}${w.targetDate ? ` · by ${astDay(w.targetDate)}` : ''}`);
+      lines.push(`- "${w.name}": ${wishNoPrice(w) ? 'no price yet' : cur === 'AUD' ? money(w.price) : `${moneyCur(w.price, cur, 2)} ${cur} (${money(wishAUD(w))} AUD)`} · ${wishPriLabel(w.priority).toLowerCase()}${w.targetDate ? ` · by ${astDay(w.targetDate)}` : ''}`);
     });
     if(open.length > 20) lines.push(`- and ${open.length - 20} more`);
     return { title:'Wishlist', lines };
@@ -17691,6 +17939,7 @@ function astPlanWish(inp, err){
   const priority = /need/.test(pk) && /need|must|have to/i.test(ask) ? 'need' : /really/.test(pk) && /really/i.test(ask) ? 'really' : 'want';
   const url = wishUrl(inp.link), link = url && ask.includes(wishHost(url)) ? url : '', note = String(inp.note || '').trim();
   const w = { id:uid(), createdAt:new Date().toISOString(), bought:false, name, price, currency, targetDate:by || '', priority, link, photo:'', note };
+  if(!given) w.noPrice = true;
   const rows = [['Wish', name], ['Price', price ? `${moneyCur(price, currency, 2)}${currency === 'AUD' ? '' : ` (about ${money(wishAUD(w))} AUD)`}` : 'Not given'], ['Priority', wishPriLabel(priority)], ['By', by ? astDay(by) : 'No date']];
   if(link) rows.push(['Link', wishHost(link)]);
   if(note) rows.push(['Note', note]);
@@ -19318,7 +19567,7 @@ function gsFind(q){
     .map(({ e, next })=> ({ id:e.id, title:e.title, sub:[next ? gsDate(next) : gsDate(e.startDate) + ', past', repeatSummary(e), !hit(e.title) && e.note ? gsBit(e.note, w, 70) : ''].filter(Boolean).join(' · ') })));
   group('note', 'Notes', ntSorted().filter(n=> hit([n.title, n.text])).map(n=> ({ id:n.id, title:ntTitle(n), sub:gsBit(n.text, w) })));
   group('bill', 'Bills', (state.bills || []).filter(b=> hit([b.name, b.notes], [b.amount])).map(b=>{ const s = billStatus(b); return { id:b.id, title:b.name, sub:[billFreqLabel(b), s.next ? `next ${gsDate(s.next)}` : '', b.notes].filter(Boolean).join(' · '), side:cash(b.amount, b.currency) }; }));
-  group('wish', 'Wishlist', wishItems().filter(x=> hit([x.name, x.note], [x.price], [x.targetDate])).sort((a, b)=> (a.bought ? 1 : 0) - (b.bought ? 1 : 0)).map(x=> ({ id:x.id, title:x.name, sub:[x.bought ? 'bought' : wishPriLabel(x.priority), x.note ? gsBit(x.note, w, 70) : ''].filter(Boolean).join(' · '), side:cash(x.price, x.currency), done:!!x.bought })));
+  group('wish', 'Wishlist', wishItems().filter(x=> hit([x.name, x.note], [x.price], [x.targetDate])).sort((a, b)=> (a.bought ? 1 : 0) - (b.bought ? 1 : 0)).map(x=> ({ id:x.id, title:x.name, sub:[x.bought ? 'bought' : wishPriLabel(x.priority), x.note ? gsBit(x.note, w, 70) : ''].filter(Boolean).join(' · '), side:wishNoPrice(x) ? 'No price yet' : cash(x.price, x.currency), done:!!x.bought })));
   group('tag', 'Tags', (state.tags || []).filter(g=> hit(g.name)).map(g=>{ const S = tagSum(g.id); return { id:g.id, title:g.name, sub:[tagDates(g), `${S.n} record${S.n === 1 ? '' : 's'}`, g.archived ? 'archived' : ''].filter(Boolean).join(' · '), side:moneyWhole(S.net) }; }));
   group('acc', 'Accounts', (state.accounts || []).flatMap(a=> [{ a, name:a.name, v:accountBalanceAUD(a), sub:a.group }].concat((a.subCategories || []).map(s=> ({ a, name:s.name, v:toAUD(unitBalanceAsOf(s, today), s.currency || a.currency), sub:a.name })))).filter(x=> hit([x.name, x.sub])).map(x=> ({ id:x.a.id, title:x.name, sub:x.sub || '', side:moneyWhole(x.v) })));
   return out;
